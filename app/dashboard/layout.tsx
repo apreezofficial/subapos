@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ChefHat, ExternalLink, LayoutGrid, Palette, QrCode } from "lucide-react";
 import Logo from "@/components/Logo";
 import SoundToggle from "@/components/SoundToggle";
@@ -12,8 +13,29 @@ const nav = [
   ["/dashboard/qr", "QR menus", QrCode],
 ] as const;
 
+/** Orders still in the kitchen (placed, preparing or ready). */
+function useActiveOrders() {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () => fetch("/api/orders?store=a-plus-restaurant").then((r) => r.json())
+      .then((d) => { if (alive) setN((d.orders ?? []).filter((o: { status: string }) => o.status !== "picked_up").length); })
+      .catch(() => {});
+    load();
+    const t = setInterval(load, 4000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  return n;
+}
+
+function Badge({ n }: { n: number }) {
+  if (!n) return null;
+  return <span key={n} aria-label={`${n} active orders`} className="pop ml-auto flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ink bg-tangerine px-1.5 text-xs font-extrabold text-white">{n}</span>;
+}
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const active = useActiveOrders();
   return (
     <div className="flex h-screen bg-cream text-ink print:block print:h-auto">
       <aside className="hidden w-64 shrink-0 flex-col border-r-2 border-ink bg-white p-5 md:flex print:hidden">
@@ -25,6 +47,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             return (
               <Link key={href} href={href} className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-bold transition ${on ? "border-ink bg-butter shadow-[3px_3px_0_#0b130f]" : "border-transparent text-ink/60 hover:bg-cream hover:text-ink"}`}>
                 <Icon size={18} /> {label}
+                {href === "/dashboard/kitchen" && <Badge n={active} />}
               </Link>
             );
           })}
@@ -43,7 +66,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex min-w-0 flex-1 flex-col print:block">
         <div className="flex items-center gap-2 overflow-x-auto border-b-2 border-ink bg-white p-2 md:hidden print:hidden">
           {nav.map(([href, label]) => (
-            <Link key={href} href={href} className={`shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${path === href ? "border-ink bg-butter" : "border-transparent text-ink/60"}`}>{label}</Link>
+            <Link key={href} href={href} className={`shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${path === href ? "border-ink bg-butter" : "border-transparent text-ink/60"}`}>{label}{href === "/dashboard/kitchen" && active > 0 && <span className="ml-1.5 rounded-full bg-tangerine px-1.5 text-[11px] font-extrabold text-white">{active}</span>}</Link>
           ))}
           <SoundToggle className="ml-auto !h-9 !w-9 shrink-0" />
         </div>
