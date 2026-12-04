@@ -22,7 +22,7 @@ const sections = [
 
 export default function Features() {
   return (
-    <main className="snap-page overflow-x-clip">
+    <main className="overflow-x-clip">
       <Nav />
       <PageHero tag="Features" title={<>Ten tools. <span className="text-forest">One screen.</span></>} sub="Everything a restaurant needs, from the first order at the table to the last receipt of the night.">
         <Link href="/setup" className="btn btn-green">Start your store</Link>

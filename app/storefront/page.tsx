@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Storefront | SubaPOS", description: 
 
 export default function Storefront() {
   return (
-    <main className="snap-page overflow-x-clip">
+    <main className="overflow-x-clip">
       <Nav />
       <PageHero tag="Storefront" title={<>Your own branded <span className="text-forest">website.</span></>} sub="Design it in minutes, then take orders online. No developer needed.">
         <Link href="/setup" className="btn btn-green">Build my store</Link>

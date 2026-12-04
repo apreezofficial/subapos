@@ -189,7 +189,7 @@ export function CtaSection({ title = "Your storefront is ready when you are.", s
 
 export function Footer() {
   return (
-    <footer className="bg-ink px-5 py-12 text-white/70">
+    <footer className="relative bg-ink px-5 py-12 text-white/70">
       <div className="mx-auto grid max-w-6xl gap-8 text-sm font-medium sm:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo dark size={34} />
