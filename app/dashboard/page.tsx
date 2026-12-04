@@ -10,6 +10,8 @@ import ProductModal from "@/components/ProductModal";
 const SLUG = "a-plus-restaurant";
 const STORE_KEY = "subapos:pos-lines";
 const HIDE_KEY = "subapos:hide-sales";
+const COLS_KEY = "subapos:pos-cols";
+const COLS = [2, 3, 4, 5] as const;
 const CAT_ICON: Record<string, typeof Soup> = { All: LayoutGrid, Chicken: Drumstick, Noodles: Soup, Rice: Wheat, Local: UtensilsCrossed };
 const TYPES = [["dine_in", "Dine-in", Utensils], ["takeaway", "Takeaway", ShoppingBag], ["delivery", "Delivery", Bike]] as const;
 const PAY = [["cash", "Cash", Banknote], ["momo", "MoMo", Smartphone], ["card", "Card", CreditCard]] as const;
@@ -24,6 +26,7 @@ export default function Terminal() {
   const [lines, setLines] = useState<Line[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [hideSales, setHideSales] = useState(false);
+  const [cols, setCols] = useState<number | null>(null); // null = responsive default
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [cat, setCat] = useState("All");
@@ -52,6 +55,8 @@ export default function Terminal() {
       setLines(raw.map((l) => ({ ...l, extras: l.extras.map((e) => (typeof e === "string" ? { id: e, qty: l.qty } : e)) })));
     } catch {}
     setHideSales(localStorage.getItem(HIDE_KEY) === "1");
+    const c = Number(localStorage.getItem(COLS_KEY));
+    if (COLS.includes(c as (typeof COLS)[number])) setCols(c);
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
@@ -98,6 +103,7 @@ export default function Terminal() {
   const total = priced.reduce((s, l) => s + l.total, 0);
   const itemCount = priced.reduce((s, l) => s + l.line.qty, 0);
   const inCart = (id: string) => lines.filter((l) => l.itemId === id).reduce((s, l) => s + l.qty, 0);
+  const pickCols = (n: number) => { setCols(n); localStorage.setItem(COLS_KEY, String(n)); };
   const toggleHide = () => setHideSales((h) => { localStorage.setItem(HIDE_KEY, h ? "0" : "1"); return !h; });
   const sales = orders.reduce((s, o) => s + o.total, 0);
   const active = orders.filter((o) => o.status !== "picked_up").length;
@@ -179,9 +185,12 @@ export default function Terminal() {
       {/* LEFT: menu (compact) */}
       <section className="min-w-0 p-3 sm:p-5 lg:overflow-y-auto">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="mr-auto">
-            <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-forest"><span className="pulse-ring h-1.5 w-1.5 rounded-full bg-leaf" /> Terminal · online</p>
-            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">New order</h1>
+          <h1 className="mr-auto text-xl font-extrabold tracking-tight sm:text-2xl">New order</h1>
+          <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-white p-1" role="group" aria-label="Menu grid columns">
+            <LayoutGrid size={14} className="ml-1.5 text-ink/50" />
+            {COLS.map((n) => (
+              <button key={n} data-sound="toggle" onClick={() => pickCols(n)} aria-label={`${n} columns`} aria-pressed={cols === n} className={`h-6 w-6 rounded-full text-[11px] font-extrabold transition ${cols === n ? "bg-ink text-white" : "text-ink/60 hover:bg-cream"}`}>{n}</button>
+            ))}
           </div>
           <div className="relative w-full sm:w-60">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
@@ -220,7 +229,7 @@ export default function Terminal() {
           })}
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+        <div className={`mt-3 grid gap-2.5 ${cols ? "" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"}`} style={cols ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}>
           {shown.map((m, i) => (
             <div key={m.id} className="nb nb-lift group relative cursor-pointer overflow-hidden bg-white text-left !rounded-2xl" style={{ animation: `rise .5s ${Math.min(i, 8) * 0.04}s both` }} onClick={() => setOpen(m)}>
               <div className="relative overflow-hidden">
