@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, MessageCircle, Gift } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Nav from "@/components/Nav";
-import PosMockup from "@/components/PosMockup";
+import HeroDemo from "@/components/HeroDemo";
 import { CtaSection, FaqSection, FeatureGrid, Footer, Marquee, PricingSection, StackCards } from "@/components/marketing";
 
 export default function Home() {
@@ -36,17 +36,7 @@ export default function Home() {
           </div>
 
           <div className="relative mt-4 min-w-0 lg:mt-0">
-            <div className="rise" style={{ animationDelay: ".2s" }}><PosMockup /></div>
-            <div className="float absolute -left-6 -top-6 hidden rounded-2xl border-2 border-ink bg-white px-4 py-3 shadow-[4px_4px_0_#0b130f] sm:block" style={{ ["--r" as string]: "-5deg" }}>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-forest">New order</p>
-              <p className="text-sm font-extrabold">ORD-098070 · GH₵160</p>
-            </div>
-            <div className="float absolute -right-3 bottom-16 hidden rounded-2xl border-2 border-ink bg-sun px-4 py-3 shadow-[4px_4px_0_#0b130f] sm:block" style={{ ["--r" as string]: "4deg", animationDelay: "-2s" }}>
-              <p className="flex items-center gap-1.5 text-sm font-extrabold"><Gift size={16} /> 10% OFF unlocked</p>
-            </div>
-            <div className="float absolute -bottom-6 left-10 hidden items-center gap-2 rounded-full border-2 border-ink bg-leaf px-4 py-2 text-sm font-extrabold shadow-[4px_4px_0_#0b130f] sm:flex" style={{ animationDelay: "-4s" }}>
-              <MessageCircle size={16} /> WhatsApp agent online
-            </div>
+            <div className="rise" style={{ animationDelay: ".2s" }}><HeroDemo /></div>
           </div>
         </div>
       </section>
