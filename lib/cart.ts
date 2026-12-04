@@ -32,9 +32,14 @@ export function useCart(slug: string) {
     else n[id]--;
     save(n);
   };
+  const addMany = (ids: string[]) => {
+    const n = { ...cart };
+    for (const id of ids) n[id] = (n[id] ?? 0) + 1;
+    save(n);
+  };
   const clear = () => save({});
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
-  return { cart, add, remove, clear, count, ready };
+  return { cart, add, addMany, remove, clear, count, ready };
 }
 
 export const ghs = (n: number) => `GH₵${n.toFixed(2)}`;

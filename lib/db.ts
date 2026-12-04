@@ -40,6 +40,11 @@ export const MENU: MenuItem[] = [
   { id: "m7", name: "Beef & Green Pepper Noodles", price: 110, category: "Noodles", image: img("photo-1582878826629-29b7ad1cdc43"), description: "Stir-fried noodles with beef strips." },
   { id: "m8", name: "Beef & Green Pepper Sauce", price: 95, category: "Local", image: img("photo-1544025162-d76694265947"), description: "Beef in green pepper sauce." },
   { id: "m9", name: "Beef Stew", price: 60, category: "Local", image: img("photo-1547592166-23ac45744acd"), description: "Rich tomato beef stew." },
+  // Extras: shown as "Additions" in the product modal, hidden from the main grid.
+  { id: "x1", name: "Pepper", price: 3, category: "Extras", image: "", description: "" },
+  { id: "x2", name: "Fried Egg", price: 5, category: "Extras", image: "", description: "" },
+  { id: "x3", name: "Extra Rice", price: 15, category: "Extras", image: "", description: "" },
+  { id: "x4", name: "Plantain", price: 10, category: "Extras", image: "", description: "" },
 ];
 
 const g = globalThis as unknown as { __subapos?: { stores: Map<string, StoreSettings>; orders: Map<string, Order>; seq: number } };

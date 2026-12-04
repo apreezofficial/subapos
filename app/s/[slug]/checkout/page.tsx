@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, Bike, Store, Smartphone, CreditCard, Banknote, Gift, Ticket } from "lucide-react";
 import type { MenuItem } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
 
@@ -47,14 +48,8 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        storeSlug: slug,
-        customer: { name, phone },
-        fulfilment,
-        payment,
-        note,
-        code,
-        pointsUsed: pts,
-        rewardAmount: rewardDisc,
+        storeSlug: slug, customer: { name, phone }, fulfilment, payment, note, code,
+        pointsUsed: pts, rewardAmount: rewardDisc,
         lines: lines.map((l) => ({ itemId: l.id, qty: l.qty })),
       }),
     });
@@ -66,91 +61,80 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
     router.push(`/s/${slug}/track/${d.order.id}`);
   }
 
-  const card = "rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5";
-  const input = "w-full rounded-xl border px-3 py-2 text-sm";
-
   if (ready && !lines.length && menu.length)
     return (
-      <div className="p-10 text-center">
-        <p>Your cart is empty.</p>
-        <Link href={`/s/${slug}`} className="text-emerald-600 underline">Back to menu</Link>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cream">
+        <p className="text-xl font-extrabold">Your cart is empty.</p>
+        <Link href={`/s/${slug}`} className="btn btn-green">Back to menu</Link>
       </div>
     );
 
   return (
-    <div className="min-h-screen bg-[#f6faf7] px-4 py-8">
-      <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-[1fr_340px]">
-        <div className="space-y-5">
-          <Link href={`/s/${slug}`} className="text-sm text-neutral-500">← Back to menu</Link>
-          <h1 className="text-2xl font-bold">Complete your order</h1>
-
-          <section className={card}>
-            <h2 className="mb-3 font-semibold">Contact information</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input className={input} placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
-              <input className={input} placeholder="Phone / WhatsApp" value={phone} onChange={(e) => setPhone(e.target.value)} />
-            </div>
-          </section>
-
-          <section className={card}>
-            <h2 className="mb-3 font-semibold">How would you like to receive your order?</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {(["pickup", "delivery"] as const).map((f) => (
-                <button key={f} onClick={() => setFulfilment(f)} className={`rounded-xl border-2 p-3 text-left text-sm ${fulfilment === f ? "border-emerald-500 bg-emerald-50" : ""}`}>
-                  <b className="capitalize">{f}</b>
-                  <p className="text-xs text-neutral-500">{f === "pickup" ? "Collect at the branch" : "Delivered to you"}</p>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className={card}>
-            <h2 className="mb-3 font-semibold">Payment method</h2>
-            {[["pay_at_pickup", "Pay at pickup"], ["momo", "Mobile money"], ["card", "Card"]].map(([v, l]) => (
-              <label key={v} className={`mb-2 flex items-center gap-2 rounded-xl border-2 p-3 text-sm ${payment === v ? "border-emerald-500 bg-emerald-50" : ""}`}>
-                <input type="radio" checked={payment === v} onChange={() => setPayment(v)} /> {l}
-              </label>
-            ))}
-          </section>
-
-          <section className={card}>
-            <h2 className="mb-3 font-semibold">Special instructions (optional)</h2>
-            <textarea className={input} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
-          </section>
-        </div>
-
-        <aside className="space-y-5 md:pt-9">
-          <section className={card}>
-            <h2 className="mb-3 font-semibold">Points &amp; discounts</h2>
-            <div className="mb-3 flex items-center justify-between rounded-xl border px-3 py-2 text-sm">
-              <span>{POINTS} points available</span>
-              <button onClick={() => setUsePoints((u) => !u)} className="rounded-full bg-black px-3 py-1 text-xs font-bold text-white">
-                {usePoints ? "Remove" : "Use points"}
-              </button>
-            </div>
-            <input className={input} placeholder="Discount code (try WELCOME)" value={code} onChange={(e) => setCode(e.target.value)} />
-            {reward && rewardDisc > 0 && <p className="mt-2 text-xs text-amber-600">🎡 Spin reward applied: {reward.kind === "percent" ? `${reward.value}% off` : `GH₵${reward.value} off`}</p>}
-          </section>
-
-          <section className={card}>
-            <h2 className="mb-3 font-semibold">Order summary</h2>
-            {lines.map((l) => (
-              <div key={l.id} className="flex justify-between py-1 text-sm">
-                <span>{l.qty} × {l.name}</span>
-                <span>{ghs(l.price * l.qty)}</span>
+    <div className="min-h-screen bg-cream px-4 py-8">
+      <div className="mx-auto max-w-5xl">
+        <Link href={`/s/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-ink/60 hover:text-ink"><ArrowLeft size={16} /> Back to menu</Link>
+        <h1 className="mb-6 mt-3 text-3xl font-extrabold tracking-tight">Complete your order</h1>
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          <div className="space-y-5">
+            <section className="nb bg-white p-6">
+              <h2 className="mb-4 font-extrabold">1. Contact information</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input className="field" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
+                <input className="field" placeholder="Phone / WhatsApp" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
-            ))}
-            <hr className="my-3" />
-            <Row l="Subtotal" v={ghs(subtotal)} />
-            {pts > 0 && <Row l="Points" v={`− ${ghs(pts * POINT_VALUE)}`} green />}
-            {codeDisc + rewardDisc > 0 && <Row l="Discount" v={`− ${ghs(codeDisc + rewardDisc)}`} green />}
-            <div className="mt-2 flex justify-between text-lg font-bold"><span>Total</span><span>{ghs(total)}</span></div>
-            {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
-            <button onClick={place} disabled={busy} className="mt-4 w-full rounded-full bg-emerald-600 py-3 font-bold text-white disabled:opacity-60">
-              {busy ? "Placing…" : `Place order · ${ghs(total)}`}
-            </button>
-          </section>
-        </aside>
+            </section>
+            <section className="nb bg-white p-6">
+              <h2 className="mb-4 font-extrabold">2. How do you want your order?</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Opt on={fulfilment === "pickup"} onClick={() => setFulfilment("pickup")} icon={Store} title="Pickup" sub="Collect at the branch" />
+                <Opt on={fulfilment === "delivery"} onClick={() => setFulfilment("delivery")} icon={Bike} title="Delivery" sub="Brought to you" />
+              </div>
+            </section>
+            <section className="nb bg-white p-6">
+              <h2 className="mb-4 font-extrabold">3. Payment method</h2>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Opt on={payment === "pay_at_pickup"} onClick={() => setPayment("pay_at_pickup")} icon={Banknote} title="Pay at pickup" />
+                <Opt on={payment === "momo"} onClick={() => setPayment("momo")} icon={Smartphone} title="Mobile money" />
+                <Opt on={payment === "card"} onClick={() => setPayment("card")} icon={CreditCard} title="Card" />
+              </div>
+            </section>
+            <section className="nb bg-white p-6">
+              <h2 className="mb-4 font-extrabold">Special instructions <span className="font-medium text-ink/40">(optional)</span></h2>
+              <textarea className="field" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="No pepper, extra napkins…" />
+            </section>
+          </div>
+
+          <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+            <section className="nb bg-lilac p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-extrabold"><Gift size={18} /> Points &amp; discounts</h2>
+              <div className="mb-3 flex items-center justify-between rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-semibold">
+                <span>{POINTS} points available</span>
+                <button onClick={() => setUsePoints((u) => !u)} className="btn btn-ink btn-sm !px-3.5">{usePoints ? "Remove" : "Use points"}</button>
+              </div>
+              <div className="relative">
+                <Ticket size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
+                <input className="field !pl-10" placeholder="Discount code (try WELCOME)" value={code} onChange={(e) => setCode(e.target.value)} />
+              </div>
+              {rewardDisc > 0 && <p className="pop mt-3 rounded-xl bg-sun px-3 py-2 text-xs font-extrabold">🎡 Spin reward applied: {reward?.kind === "percent" ? `${reward.value}% off` : `GH₵${reward?.value} off`}</p>}
+            </section>
+
+            <section className="nb nb-shadow bg-white p-6">
+              <h2 className="mb-4 font-extrabold">Order summary</h2>
+              <div className="space-y-2">
+                {lines.map((l) => (
+                  <div key={l.id} className="flex justify-between text-sm font-semibold"><span>{l.qty} × {l.name}</span><span>{ghs(l.price * l.qty)}</span></div>
+                ))}
+              </div>
+              <hr className="my-4 border-dashed border-ink/25" />
+              <Row l="Subtotal" v={ghs(subtotal)} />
+              {pts > 0 && <Row l="Points" v={`− ${ghs(pts * POINT_VALUE)}`} green />}
+              {codeDisc + rewardDisc > 0 && <Row l="Discount" v={`− ${ghs(codeDisc + rewardDisc)}`} green />}
+              <div className="mt-3 flex justify-between text-xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
+              {err && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
+              <button onClick={place} disabled={busy} className="btn btn-green mt-5 w-full !py-4">{busy ? "Placing order…" : `Place order · ${ghs(total)}`}</button>
+            </section>
+          </aside>
+        </div>
       </div>
     </div>
   );
@@ -158,9 +142,18 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
 
 function Row({ l, v, green }: { l: string; v: string; green?: boolean }) {
   return (
-    <div className={`flex justify-between py-0.5 text-sm ${green ? "text-emerald-600" : ""}`}>
+    <div className={`flex justify-between py-0.5 text-sm font-semibold ${green ? "text-forest" : "text-ink/70"}`}>
       <span>{l}</span>
       <span>{v}</span>
     </div>
+  );
+}
+
+function Opt({ on, onClick, icon: Icon, title, sub }: { on: boolean; onClick: () => void; icon: typeof Store; title: string; sub?: string }) {
+  return (
+    <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-2xl border-2 border-ink p-3.5 text-left transition hover:-translate-y-0.5 ${on ? "bg-butter shadow-[3px_3px_0_#0b130f]" : "bg-white"}`}>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${on ? "bg-forest text-white" : "bg-neutral-100"}`}><Icon size={18} /></span>
+      <span><b className="block text-sm">{title}</b>{sub && <span className="text-xs font-medium text-ink/55">{sub}</span>}</span>
+    </button>
   );
 }

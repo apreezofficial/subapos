@@ -1,11 +1,11 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ExternalLink, Upload } from "lucide-react";
 import type { MenuItem, StoreSettings } from "@/lib/db";
 import Storefront from "@/app/s/[slug]/Storefront";
 
 const SLUG = "a-plus-restaurant"; // TODO: from the signed-in business once auth exists
-const COLORS = ["#1fb57a", "#f26a1b", "#e11d8f", "#0ea5e9"];
+const COLORS = ["#0c513f", "#ff884d", "#8c77ec", "#e11d8f", "#0ea5e9", "#0b130f"];
 const HEADERS = [
   "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=70",
   "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=70",
@@ -20,7 +20,7 @@ export default function Builder() {
   useEffect(() => {
     fetch(`/api/store/${SLUG}`).then((r) => r.json()).then((d) => { setStore(d.store); setMenu(d.menu); });
   }, []);
-  if (!store) return <p className="p-10">Loading…</p>;
+  if (!store) return <p className="p-10 font-bold text-white/60">Loading…</p>;
 
   const set = <K extends keyof StoreSettings>(k: K, v: StoreSettings[K]) => { setStore({ ...store, [k]: v }); setSaved(false); };
   const upload = (f?: File) => {
@@ -33,52 +33,51 @@ export default function Builder() {
     await fetch(`/api/store/${SLUG}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(store) });
     setSaved(true);
   };
-  const label = "mb-1 mt-5 block text-[10px] font-bold uppercase tracking-widest text-neutral-500";
+  const label = "mb-2 mt-6 block text-[10px] font-extrabold uppercase tracking-widest text-white/40";
+  const input = "w-full rounded-2xl border border-white/10 bg-night px-3 py-2.5 text-sm font-medium outline-none transition focus:border-sun";
 
   return (
-    <div className="flex h-screen flex-col">
-      <div className="flex items-center justify-between border-b px-4 py-2 text-sm">
-        <b>Website builder</b>
-        <div className="flex items-center gap-4">
-          <Link href={`/s/${SLUG}`} target="_blank" className="text-neutral-500">View store</Link>
-          <Link href={`/s/${SLUG}/qr`} target="_blank" className="text-neutral-500">QR menu</Link>
-          <button onClick={publish} className="rounded-full bg-orange-500 px-4 py-1.5 font-bold text-white">{saved ? "Published ✓" : "Publish"}</button>
+    <div className="flex h-full flex-col lg:flex-row">
+      <aside className="w-full shrink-0 overflow-y-auto border-b border-white/10 p-6 lg:w-80 lg:border-b-0 lg:border-r">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-extrabold">Storefront</h1>
+          <a href={`/s/${SLUG}`} target="_blank" className="flex items-center gap-1 text-xs font-bold text-white/50 hover:text-sun">View <ExternalLink size={12} /></a>
         </div>
-      </div>
-      <div className="flex min-h-0 flex-1">
-        <aside className="w-64 shrink-0 overflow-y-auto border-r p-4">
-          <label className={label}>Store name</label>
-          <input className="w-full rounded-lg border px-2 py-1.5 text-sm" value={store.name} onChange={(e) => set("name", e.target.value)} />
-          <label className={label}>Logo</label>
-          <input type="file" accept="image/*" onChange={(e) => upload(e.target.files?.[0])} className="text-xs" />
-          <label className={label}>Header</label>
-          <div className="grid grid-cols-3 gap-2">
-            {HEADERS.map((h) => (
-              <button key={h} onClick={() => set("headerImage", h)} className={`h-12 rounded bg-cover ${store.headerImage === h ? "ring-2 ring-orange-500" : ""}`} style={{ backgroundImage: `url(${h})` }} />
-            ))}
-          </div>
-          <label className={label}>Primary color</label>
-          <div className="flex gap-2">
-            {COLORS.map((c) => (
-              <button key={c} onClick={() => set("primaryColor", c)} className={`h-7 w-7 rounded-md ${store.primaryColor === c ? "ring-2 ring-black ring-offset-2" : ""}`} style={{ background: c }} />
-            ))}
-          </div>
-          <label className={label}>Heading font</label>
-          <select className="w-full rounded-lg border px-2 py-1.5 text-sm" value={store.headingFont} onChange={(e) => set("headingFont", e.target.value as StoreSettings["headingFont"])}>
-            <option value="sans">Modern</option>
-            <option value="serif">Classic</option>
-            <option value="mono">Mono</option>
-          </select>
-          <label className={label}>Type</label>
-          <select className="w-full rounded-lg border px-2 py-1.5 text-sm" value={store.type} onChange={(e) => set("type", e.target.value as StoreSettings["type"])}>
-            <option value="restaurant">Restaurant</option>
-            <option value="cafe">Cafe</option>
-            <option value="retail">Retail</option>
-          </select>
-        </aside>
-        <div className="min-w-0 flex-1 overflow-y-auto bg-neutral-100">
-          <Storefront store={store} menu={menu} preview />
+        <label className={label}>Store name</label>
+        <input className={input} value={store.name} onChange={(e) => set("name", e.target.value)} />
+        <label className={label}>Logo</label>
+        <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-white/20 p-3 text-sm font-bold text-white/70 transition hover:border-sun hover:text-sun">
+          <Upload size={16} /> Upload logo
+          <input type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
+        </label>
+        <label className={label}>Header</label>
+        <div className="grid grid-cols-3 gap-2">
+          {HEADERS.map((h) => (
+            <button key={h} onClick={() => set("headerImage", h)} className={`h-14 rounded-xl bg-cover bg-center transition hover:scale-105 ${store.headerImage === h ? "ring-2 ring-sun ring-offset-2 ring-offset-night" : ""}`} style={{ backgroundImage: `url(${h})` }} />
+          ))}
         </div>
+        <label className={label}>Primary color</label>
+        <div className="flex gap-2.5">
+          {COLORS.map((c) => (
+            <button key={c} onClick={() => set("primaryColor", c)} className={`h-9 w-9 rounded-xl border border-white/20 transition hover:scale-110 ${store.primaryColor === c ? "ring-2 ring-sun ring-offset-2 ring-offset-night" : ""}`} style={{ background: c }} />
+          ))}
+        </div>
+        <label className={label}>Heading font</label>
+        <select className={input} value={store.headingFont} onChange={(e) => set("headingFont", e.target.value as StoreSettings["headingFont"])}>
+          <option value="sans">Modern</option>
+          <option value="serif">Classic</option>
+          <option value="mono">Mono</option>
+        </select>
+        <label className={label}>Type</label>
+        <select className={input} value={store.type} onChange={(e) => set("type", e.target.value as StoreSettings["type"])}>
+          <option value="restaurant">Restaurant</option>
+          <option value="cafe">Cafe</option>
+          <option value="retail">Retail</option>
+        </select>
+        <button onClick={publish} className={`btn mt-8 w-full ${saved ? "btn-white" : "btn-sun"}`}>{saved ? "Published ✓" : "Publish changes"}</button>
+      </aside>
+      <div className="min-w-0 flex-1 overflow-y-auto bg-cream text-ink">
+        <Storefront store={store} menu={menu} preview />
       </div>
     </div>
   );

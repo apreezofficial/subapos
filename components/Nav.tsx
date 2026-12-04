@@ -1,0 +1,51 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+import Logo from "./Logo";
+
+const links = [
+  ["Features", "#features"],
+  ["Storefront", "#storefront"],
+  ["Pricing", "#pricing"],
+  ["FAQ", "#faq"],
+];
+
+export default function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 20);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
+      <nav className={`flex w-full max-w-5xl items-center justify-between rounded-full border-2 border-ink bg-white px-3 py-2 transition-all duration-300 ${scrolled ? "shadow-[4px_4px_0_#0b130f]" : ""}`}>
+        <Link href="/" className="pl-1"><Logo size={36} /></Link>
+        <div className="hidden items-center gap-1 md:flex">
+          {links.map(([l, h]) => (
+            <a key={l} href={h} className="rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-butter">{l}</a>
+          ))}
+        </div>
+        <div className="hidden items-center gap-2 md:flex">
+          <Link href="/dashboard" className="rounded-full px-4 py-2 text-sm font-semibold hover:bg-butter">Log in</Link>
+          <Link href="/setup" className="btn btn-green btn-sm">Get started</Link>
+        </div>
+        <button className="rounded-full p-2 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+          {open ? <X /> : <Menu />}
+        </button>
+      </nav>
+      {open && (
+        <div className="pop absolute left-4 right-4 top-[72px] rounded-3xl border-2 border-ink bg-white p-4 shadow-[5px_5px_0_#0b130f] md:hidden">
+          {links.map(([l, h]) => (
+            <a key={l} href={h} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 font-semibold hover:bg-butter">{l}</a>
+          ))}
+          <Link href="/setup" className="btn btn-green mt-2 w-full">Get started</Link>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 import { use, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { Printer } from "lucide-react";
 
 export default function QrMenu({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -11,18 +12,21 @@ export default function QrMenu({ params }: { params: Promise<{ slug: string }> }
   const url = `${origin}/s/${slug}?table=${table}`;
 
   return (
-    <div className="min-h-screen bg-[#f1ece6] p-6 text-center print:bg-white">
-      <div className="mx-auto max-w-sm rounded-2xl border-4 border-black bg-[#fbf3e0] p-6 shadow-[6px_6px_0_#000]">
-        <p className="text-xs font-bold text-orange-600">{slug.replaceAll("-", " ").toUpperCase()}</p>
-        <h1 className="mb-4 text-2xl font-extrabold">Scan for the menu</h1>
-        {origin && <QRCodeSVG value={url} size={220} className="mx-auto" />}
-        <p className="mt-4 break-all text-[11px] text-neutral-600">{url}</p>
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-sky p-6 print:bg-white">
+      <div className="drift absolute -left-16 top-10 h-60 w-60 rounded-full bg-tangerine print:hidden" />
+      <div className="drift absolute -right-10 bottom-10 h-52 w-52 rounded-full bg-[#c4f23a] print:hidden" style={{ animationDelay: "-4s" }} />
+      <div className="nb nb-shadow pop relative w-full max-w-sm bg-cream p-8 text-center">
+        <p className="text-xs font-extrabold uppercase tracking-widest text-tangerine">{slug.replaceAll("-", " ")}</p>
+        <h1 className="mb-5 mt-1 text-3xl font-extrabold tracking-tight">Scan for the menu</h1>
+        <div className="mx-auto w-fit rounded-3xl border-2 border-ink bg-white p-4">{origin && <QRCodeSVG value={url} size={210} />}</div>
+        <p className="mt-5 inline-block rounded-full border-2 border-ink bg-sun px-4 py-1.5 text-sm font-extrabold">Table {table} · Order here</p>
+        <p className="mt-3 break-all text-[11px] font-medium text-ink/45">{url}</p>
       </div>
-      <div className="mt-6 flex items-center justify-center gap-3 print:hidden">
-        <label className="text-sm">Table
-          <input type="number" min={1} value={table} onChange={(e) => setTable(+e.target.value || 1)} className="ml-2 w-16 rounded border px-2 py-1" />
+      <div className="relative mt-6 flex items-center gap-3 print:hidden">
+        <label className="flex items-center gap-2 rounded-full border-2 border-ink bg-white px-4 py-2 text-sm font-bold">Table
+          <input type="number" min={1} value={table} onChange={(e) => setTable(+e.target.value || 1)} className="w-14 bg-transparent text-center outline-none" />
         </label>
-        <button onClick={() => window.print()} className="rounded-full bg-black px-4 py-2 text-sm font-bold text-white">Print</button>
+        <button onClick={() => window.print()} className="btn btn-ink"><Printer size={16} /> Print</button>
       </div>
     </div>
   );

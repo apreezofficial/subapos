@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
+import { Check, ClipboardList, CookingPot, BellRing, PackageCheck } from "lucide-react";
 import type { Order } from "@/lib/db";
 
 const STEPS = [
-  ["placed", "Placed"],
-  ["preparing", "Preparing"],
-  ["ready", "Ready"],
-  ["picked_up", "Picked up"],
+  ["placed", "Placed", "We've got your order", ClipboardList],
+  ["preparing", "Preparing", "The kitchen is on it", CookingPot],
+  ["ready", "Ready", "Your order is ready", BellRing],
+  ["picked_up", "Picked up", "Enjoy your meal!", PackageCheck],
 ] as const;
 
 export default function Track({ params }: { params: Promise<{ slug: string; id: string }> }) {
@@ -24,33 +25,50 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
       else setMissing(true);
     };
     load();
-    const t = setInterval(load, 3000); // live status polling
+    const t = setInterval(load, 3000);
     return () => {
       alive = false;
       clearInterval(t);
     };
   }, [id]);
 
-  if (missing) return <p className="p-10 text-center">Order not found.</p>;
-  if (!order) return <p className="p-10 text-center">Loading…</p>;
+  if (missing) return <p className="p-10 text-center font-bold">Order not found.</p>;
+  if (!order) return <p className="p-10 text-center font-bold">Loading…</p>;
   const current = STEPS.findIndex(([s]) => s === order.status);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0f1410] p-4">
-      <div className="w-full max-w-sm rounded-3xl bg-white p-6">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600">Order {order.id}</p>
-        <h1 className="mt-1 text-2xl font-extrabold">{order.lines.map((l) => l.name).join(", ")}</h1>
-        <p className="text-xs text-neutral-500 capitalize">{order.fulfilment} · {order.payment.replaceAll("_", " ")}</p>
-        <ol className="mt-6 space-y-4">
-          {STEPS.map(([s, label], i) => (
-            <li key={s} className={`flex items-center gap-3 ${i <= current ? "font-semibold" : "text-neutral-300"}`}>
-              <span className={`h-3 w-3 rounded-full ${i <= current ? "bg-emerald-500" : "bg-neutral-200"}`} />
-              {label}
-            </li>
-          ))}
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-night p-4">
+      <div className="drift absolute -left-20 top-10 h-72 w-72 rounded-full bg-tangerine" />
+      <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-[#c4f23a]" style={{ animationDelay: "-4s" }} />
+      <div className="nb nb-shadow pop relative w-full max-w-md bg-white p-7 shadow-[8px_8px_0_#ffc501]">
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-forest">Order {order.id}</p>
+        <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight">{order.lines.map((l) => l.name).join(", ")}</h1>
+        <p className="mt-1 text-xs font-semibold capitalize text-ink/50">{order.fulfilment} · {order.payment.replaceAll("_", " ")}</p>
+
+        <ol className="mt-7">
+          {STEPS.map(([s, label, sub, Icon], i) => {
+            const done = i < current || order.status === "picked_up";
+            const active = i === current && order.status !== "picked_up";
+            return (
+              <li key={s} className="relative flex gap-4 pb-6 last:pb-0">
+                {i < STEPS.length - 1 && <span className={`absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 transition-colors duration-700 ${i < current ? "bg-leaf" : "bg-ink/10"}`} />}
+                <span className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink transition-all duration-500 ${done ? "bg-leaf" : active ? "pulse-ring bg-sun" : "bg-white text-ink/30"}`}>
+                  {done ? <Check size={18} strokeWidth={3} /> : <Icon size={18} />}
+                </span>
+                <div className={i > current ? "opacity-35" : ""}>
+                  <p className="font-extrabold">{label}</p>
+                  <p className="text-sm font-medium text-ink/55">{sub}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
-        <p className="mt-6 text-sm">Total: <b>GH₵{order.total.toFixed(2)}</b></p>
-        <Link href={`/s/${slug}`} className="mt-4 block text-center text-sm text-emerald-600 underline">Back to menu</Link>
+
+        <div className="mt-7 flex items-center justify-between rounded-2xl bg-butter px-4 py-3">
+          <span className="text-sm font-bold">Total</span>
+          <b className="text-lg">GH₵{order.total.toFixed(2)}</b>
+        </div>
+        <Link href={`/s/${slug}`} className="btn btn-white mt-4 w-full">Back to menu</Link>
       </div>
     </div>
   );

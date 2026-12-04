@@ -2,99 +2,119 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Plus, Search, ShoppingBag, Star, Clock, Gift, QrCode } from "lucide-react";
 import type { MenuItem, StoreSettings } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
 import SpinWheel from "./SpinWheel";
+import ProductModal from "@/components/ProductModal";
 
 const fonts = { sans: "font-sans", serif: "font-serif", mono: "font-mono" } as const;
 
 export default function Storefront({ store, menu, preview = false }: { store: StoreSettings; menu: MenuItem[]; preview?: boolean }) {
-  const { cart, add, remove, count } = useCart(store.slug);
+  const { cart, addMany, count } = useCart(store.slug);
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [spin, setSpin] = useState(false);
-  const cats = ["All", ...Array.from(new Set(menu.map((m) => m.category)))];
+  const [open, setOpen] = useState<MenuItem | null>(null);
+
+  const dishes = menu.filter((m) => m.category !== "Extras");
+  const extras = menu.filter((m) => m.category === "Extras");
+  const cats = ["All", ...Array.from(new Set(dishes.map((m) => m.category)))];
   const items = useMemo(
-    () => menu.filter((m) => (cat === "All" || m.category === cat) && m.name.toLowerCase().includes(q.toLowerCase())),
-    [menu, cat, q],
+    () => dishes.filter((m) => (cat === "All" || m.category === cat) && m.name.toLowerCase().includes(q.toLowerCase())),
+    [dishes, cat, q],
   );
   const total = menu.reduce((s, m) => s + (cart[m.id] ?? 0) * m.price, 0);
+  const brand = store.primaryColor;
 
   return (
-    <div className="min-h-screen bg-[#f6faf7]" style={{ ["--brand" as string]: store.primaryColor }}>
+    <div className="min-h-screen bg-cream">
       <header className="relative">
-        <div className="h-44 bg-cover bg-center" style={{ backgroundImage: `url(${store.headerImage})` }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-        <div className="absolute bottom-4 left-4 right-4 mx-auto flex max-w-5xl items-center gap-3 text-white">
-          <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white text-2xl font-black" style={{ color: store.primaryColor }}>
-            {store.logo ? <img src={store.logo} alt="" className="h-full w-full object-cover" /> : store.name[0]}
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-widest text-white/80">Official storefront</p>
-            <h1 className={`text-2xl font-bold ${fonts[store.headingFont]}`}>{store.name}</h1>
-          </div>
-          {!preview && (
-            <button onClick={() => setSpin(true)} className="ml-auto rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-black">
-              🎡 Play &amp; win
-            </button>
-          )}
-        </div>
+        <div className="h-52 bg-cover bg-center sm:h-64" style={{ backgroundImage: `url(${store.headerImage})` }} />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-28 pt-6">
-        <h2 className={`mb-3 text-xl font-bold ${fonts[store.headingFont]}`}>Our Menu</h2>
-        <div className="mb-5 flex flex-wrap items-center gap-2">
+      <div className="relative mx-auto -mt-16 max-w-5xl px-4">
+        <div className="nb nb-shadow flex flex-wrap items-center gap-4 bg-white p-4 sm:p-5">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink text-3xl font-extrabold text-white" style={{ background: brand }}>
+            {store.logo ? <img src={store.logo} alt="" className="h-full w-full object-cover" /> : store.name[0]}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: brand }}>
+              <span className="pulse-ring inline-block h-2 w-2 rounded-full bg-leaf" /> Open for orders
+            </p>
+            <h1 className={`truncate text-2xl font-extrabold tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink/60">
+              <span className="flex items-center gap-1"><Star size={13} className="fill-sun text-sun" /> 4.8 (320)</span>
+              <span className="flex items-center gap-1"><Clock size={13} /> 20–30 min</span>
+            </p>
+          </div>
+          {!preview && (
+            <div className="flex gap-2">
+              <button onClick={() => setSpin(true)} className="btn btn-sun btn-sm"><Gift size={15} /> Play &amp; win</button>
+              <Link href={`/s/${store.slug}/qr`} className="btn btn-white btn-sm hidden sm:inline-flex"><QrCode size={15} /> QR</Link>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-5xl px-4 pb-32 pt-8">
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <h2 className={`mr-auto text-2xl font-extrabold tracking-tight ${fonts[store.headingFont]}`}>Our Menu</h2>
+          <div className="relative w-full sm:w-64">
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search menu" className="field !rounded-full !py-2.5 !pl-10" />
+          </div>
+        </div>
+        <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-1">
           {cats.map((c) => (
             <button
               key={c}
               onClick={() => setCat(c)}
-              className="rounded-full border px-3 py-1 text-sm"
-              style={cat === c ? { background: store.primaryColor, borderColor: store.primaryColor, color: "#fff" } : {}}
+              className="shrink-0 rounded-full border-2 border-ink px-4 py-1.5 text-sm font-bold transition hover:-translate-y-0.5"
+              style={cat === c ? { background: brand, color: "#fff" } : { background: "#fff" }}
             >
               {c}
             </button>
           ))}
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search menu" className="ml-auto rounded-full border bg-white px-4 py-1.5 text-sm" />
         </div>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {items.map((m) => (
-            <div key={m.id} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.image} alt={m.name} className="h-32 w-full object-cover" />
-              <div className="p-3">
-                <p className="text-sm font-semibold leading-tight">{m.name}</p>
-                <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500">{m.description}</p>
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-sm font-bold" style={{ color: store.primaryColor }}>{ghs(m.price)}</span>
-                  {cart[m.id] ? (
-                    <div className="flex items-center gap-2 text-sm">
-                      <button onClick={() => remove(m.id)} className="h-6 w-6 rounded-full border">−</button>
-                      {cart[m.id]}
-                      <button onClick={() => add(m.id)} className="h-6 w-6 rounded-full text-white" style={{ background: store.primaryColor }}>+</button>
-                    </div>
-                  ) : (
-                    <button onClick={() => add(m.id)} className="rounded-full px-3 py-1 text-xs font-bold text-white" style={{ background: store.primaryColor }}>
-                      + Add
-                    </button>
-                  )}
-                </div>
+        <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3">
+          {items.map((m, i) => (
+            <button
+              key={m.id}
+              onClick={() => setOpen(m)}
+              className="nb nb-lift group overflow-hidden bg-white text-left !rounded-3xl"
+              style={{ animation: `rise .55s ${Math.min(i, 8) * 0.05}s both` }}
+            >
+              <div className="relative overflow-hidden">
+                <img src={m.image} alt={m.name} className="h-36 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-44" />
+                <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-white transition group-hover:rotate-90" style={{ color: brand }}>
+                  <Plus size={18} strokeWidth={3} />
+                </span>
               </div>
-            </div>
+              <div className="p-3.5">
+                <p className="truncate font-extrabold">{m.name}</p>
+                <p className="mt-0.5 line-clamp-1 text-xs font-medium text-ink/55">{m.description}</p>
+                <p className="mt-2 font-extrabold" style={{ color: brand }}>{ghs(m.price)}</p>
+              </div>
+            </button>
           ))}
         </div>
+        {!items.length && <p className="py-16 text-center font-semibold text-ink/50">No dishes match your search.</p>}
       </main>
 
       {!preview && count > 0 && (
         <Link
           href={`/s/${store.slug}/checkout`}
-          className="fixed bottom-4 left-1/2 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between rounded-full px-6 py-4 font-bold text-white shadow-xl"
-          style={{ background: store.primaryColor }}
+          className="pop btn btn-ink fixed bottom-5 left-1/2 z-40 !w-[calc(100%-2rem)] max-w-md -translate-x-1/2 !justify-between !py-4 !text-base"
+          style={{ background: brand }}
         >
-          <span>View cart · {count} item{count > 1 ? "s" : ""}</span>
+          <span className="flex items-center gap-2"><ShoppingBag size={18} /> View cart · {count}</span>
           <span>{ghs(total)}</span>
         </Link>
       )}
+      {open && <ProductModal item={open} extras={extras} brand={brand} onClose={() => setOpen(null)} onAdd={(ids) => !preview && addMany(ids)} />}
       {spin && <SpinWheel onClose={() => setSpin(false)} slug={store.slug} />}
     </div>
   );
