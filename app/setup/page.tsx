@@ -171,7 +171,7 @@ export default function Setup() {
                 <div className="mt-8 grid gap-3">
                   <Link href={`/s/${STORE}`} className="btn btn-green !py-4">View my storefront</Link>
                   <Link href="/dashboard" className="btn btn-white !py-4">Open the POS terminal</Link>
-                  <Link href={`/s/${STORE}/qr`} className="btn btn-sun !py-4">Get my QR menu</Link>
+                  <Link href="/dashboard/qr" className="btn btn-sun !py-4">Get my QR menu</Link>
                 </div>
               </div>
             )}

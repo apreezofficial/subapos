@@ -117,3 +117,13 @@ export function play(name: SoundName) {
     case "spinTick": tone(c, t, { f: 1500, f2: 1100, d: 0.025, type: "square", g: 0.05 }); break;
   }
 }
+
+/** Reads a message aloud (kitchen call-outs). Respects the sound mute switch. */
+export function speak(text: string) {
+  if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.95;
+  u.pitch = 1;
+  window.speechSynthesis.speak(u);
+}

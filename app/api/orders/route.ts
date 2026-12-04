@@ -30,6 +30,7 @@ export async function POST(req: Request) {
   const id = `ORD-${String(++db.seq).padStart(6, "0")}`;
   const order: Order = {
     id,
+    tag: String(b.tag ?? "").trim().slice(0, 6) || String(db.seq % 1000).padStart(3, "0"),
     storeSlug: b.storeSlug,
     customer: b.customer,
     fulfilment: b.fulfilment === "delivery" ? "delivery" : "pickup",

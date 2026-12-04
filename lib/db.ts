@@ -12,6 +12,8 @@ export type StoreSettings = {
 export type OrderStatus = "placed" | "preparing" | "ready" | "picked_up";
 export type Order = {
   id: string;
+  /** Short call-out number shown big on the kitchen ticket, e.g. "071" or a pager number. */
+  tag: string;
   storeSlug: string;
   customer: { name: string; phone: string };
   fulfilment: "pickup" | "delivery";

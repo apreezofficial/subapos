@@ -35,6 +35,7 @@ export default function Terminal() {
   const [table, setTable] = useState("4");
   const [pay, setPay] = useState("cash");
   const [note, setNote] = useState("");
+  const [tag, setTag] = useState("");
   const [open, setOpen] = useState<MenuItem | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -148,7 +149,7 @@ export default function Terminal() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          storeSlug: SLUG, customer: { name: label, phone: "in-store" }, fulfilment: type === "delivery" ? "delivery" : "pickup",
+          storeSlug: SLUG, tag: tag.trim(), customer: { name: label, phone: "in-store" }, fulfilment: type === "delivery" ? "delivery" : "pickup",
           payment: pay === "cash" ? "pay_at_pickup" : pay, note: [label, extrasNote, note].filter(Boolean).join(" · "),
           lines: Object.entries(totals).map(([itemId, qty]) => ({ itemId, qty })),
         }),
@@ -157,7 +158,7 @@ export default function Terminal() {
       if (!res.ok) throw new Error(d.error ?? "Could not send the order");
       setTimeout(() => play("success"), 180);
       toast(`${d.order.id} sent to the kitchen (${ghs(d.order.total)})`, "ok");
-      setLines([]); setNote("");
+      setLines([]); setNote(""); setTag("");
       loadOrders();
     } catch (e) {
       play("error");
@@ -316,7 +317,10 @@ export default function Terminal() {
           ))}
         </div>
 
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note for the kitchen" className="field mt-3 !rounded-xl !py-2 text-[13px]" />
+        <div className="mt-3 flex gap-2">
+          <input value={tag} onChange={(e) => setTag(e.target.value.replace(/[^\w-]/g, "").slice(0, 6))} placeholder="Call #" aria-label="Call number for the kitchen" title="Number the kitchen will call out (leave empty for an automatic one)" className="field !w-[88px] shrink-0 !rounded-xl !py-2 text-center text-[13px] font-extrabold" />
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the kitchen" className="field !rounded-xl !py-2 text-[13px]" />
+        </div>
 
         <div className="mt-3 grid grid-cols-3 gap-1.5">
           {PAY.map(([id, label, Icon]) => (

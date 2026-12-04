@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Plus, Search, ShoppingBag, Star, Clock, Gift, QrCode } from "lucide-react";
+import { Plus, Search, ShoppingBag, Star, Clock, Gift } from "lucide-react";
 import type { MenuItem, StoreSettings } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
 import SpinWheel from "./SpinWheel";
@@ -54,7 +54,6 @@ export default function Storefront({ store, menu, preview = false }: { store: St
             <div className="flex w-full gap-2 sm:w-auto">
               <SoundToggle className="!h-[38px] !w-[38px] shrink-0" />
               <button onClick={() => setSpin(true)} className="btn btn-sun btn-sm flex-1 sm:flex-none"><Gift size={15} /> Play &amp; win</button>
-              <Link href={`/s/${store.slug}/qr`} className="btn btn-white btn-sm flex-1 sm:flex-none"><QrCode size={15} /> QR</Link>
             </div>
           )}
         </div>

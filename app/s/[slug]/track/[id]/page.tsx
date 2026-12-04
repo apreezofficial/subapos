@@ -50,7 +50,7 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
       <div className="drift absolute -left-20 top-10 h-72 w-72 rounded-full bg-tangerine" />
       <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-[#c4f23a]" style={{ animationDelay: "-4s" }} />
       <div className="nb nb-shadow pop relative w-full max-w-md bg-white p-7 shadow-[8px_8px_0_#ffc501]">
-        <p className="text-[11px] font-extrabold uppercase tracking-widest text-forest">Order {order.id}</p>
+        <div className="flex items-center justify-between"><p className="text-[11px] font-extrabold uppercase tracking-widest text-forest">Order {order.id}</p><span className="rounded-full border-2 border-ink bg-ink px-3 py-1 text-sm font-extrabold text-sun">#{order.tag || order.id.slice(-3)}</span></div>
         <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight">{order.lines.map((l) => l.name).join(", ")}</h1>
         <p className="mt-1 text-xs font-semibold capitalize text-ink/50">{order.fulfilment} · {order.payment.replaceAll("_", " ")}</p>
 
