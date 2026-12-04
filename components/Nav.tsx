@@ -1,17 +1,19 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import Logo from "./Logo";
 
 const links = [
-  ["Features", "#features"],
-  ["Storefront", "#storefront"],
-  ["Pricing", "#pricing"],
-  ["FAQ", "#faq"],
+  ["Features", "/features"],
+  ["Storefront", "/storefront"],
+  ["Pricing", "/pricing"],
+  ["FAQ", "/faq"],
 ];
 
 export default function Nav() {
+  const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -22,28 +24,29 @@ export default function Nav() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
-      <nav className={`flex w-full max-w-5xl items-center justify-between rounded-full border-2 border-ink bg-white px-3 py-2 transition-all duration-300 ${scrolled ? "shadow-[4px_4px_0_#0b130f]" : ""}`}>
-        <Link href="/" className="pl-1"><Logo size={36} /></Link>
+    <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-4 sm:pt-4">
+      <nav className={`flex w-full max-w-5xl items-center justify-between rounded-full border-2 border-ink bg-white px-2.5 py-2 transition-all duration-300 ${scrolled ? "shadow-[4px_4px_0_#0b130f]" : ""}`}>
+        <Link href="/" className="pl-1"><Logo size={34} /></Link>
         <div className="hidden items-center gap-1 md:flex">
           {links.map(([l, h]) => (
-            <a key={l} href={h} className="rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-butter">{l}</a>
+            <Link key={l} href={h} className={`rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-butter ${path === h ? "bg-butter" : ""}`}>{l}</Link>
           ))}
         </div>
         <div className="hidden items-center gap-2 md:flex">
           <Link href="/dashboard" className="rounded-full px-4 py-2 text-sm font-semibold hover:bg-butter">Log in</Link>
           <Link href="/setup" className="btn btn-green btn-sm">Get started</Link>
         </div>
-        <button className="rounded-full p-2 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+        <button className="rounded-full p-2 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
           {open ? <X /> : <Menu />}
         </button>
       </nav>
       {open && (
-        <div className="pop absolute left-4 right-4 top-[72px] rounded-3xl border-2 border-ink bg-white p-4 shadow-[5px_5px_0_#0b130f] md:hidden">
+        <div className="pop absolute left-3 right-3 top-[68px] rounded-3xl border-2 border-ink bg-white p-3 shadow-[5px_5px_0_#0b130f] sm:left-4 sm:right-4 md:hidden">
           {links.map(([l, h]) => (
-            <a key={l} href={h} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 font-semibold hover:bg-butter">{l}</a>
+            <Link key={l} href={h} onClick={() => setOpen(false)} className={`block rounded-2xl px-4 py-3 font-semibold hover:bg-butter ${path === h ? "bg-butter" : ""}`}>{l}</Link>
           ))}
-          <Link href="/setup" className="btn btn-green mt-2 w-full">Get started</Link>
+          <Link href="/dashboard" onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 font-semibold hover:bg-butter">Log in</Link>
+          <Link href="/setup" onClick={() => setOpen(false)} className="btn btn-green mt-2 w-full">Get started</Link>
         </div>
       )}
     </header>

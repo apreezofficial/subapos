@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Business extends Model
+{
+    protected $fillable = ['name', 'slug', 'type', 'phone', 'city', 'plan', 'trial_ends_at'];
+
+    protected function casts(): array
+    {
+        return ['trial_ends_at' => 'datetime'];
+    }
+
+    public function storefront(): HasOne { return $this->hasOne(Storefront::class); }
+    public function users(): HasMany { return $this->hasMany(User::class); }
+    public function categories(): HasMany { return $this->hasMany(Category::class); }
+    public function products(): HasMany { return $this->hasMany(Product::class); }
+    public function orders(): HasMany { return $this->hasMany(Order::class); }
+    public function customers(): HasMany { return $this->hasMany(Customer::class); }
+    public function discountCodes(): HasMany { return $this->hasMany(DiscountCode::class); }
+    public function spinPrizes(): HasMany { return $this->hasMany(SpinPrize::class); }
+}

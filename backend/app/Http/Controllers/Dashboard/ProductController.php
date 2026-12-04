@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Models\Product;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ProductController extends DashboardController
+{
+    private const MANAGERS = ['owner', 'manager'];
+
+    public function index(Request $r): JsonResponse
+    {
+        return response()->json(['data' => $this->business($r)->products()->with('category:id,name')->orderBy('sort_order')->orderBy('id')->get()]);
+    }
+
+    public function store(Request $r): JsonResponse
+    {
+        $this->allow($r, self::MANAGERS);
+        $p = $this->business($r)->products()->create($this->rules($r));
+        $this->audit($r, 'product.created', $p);
+        return response()->json(['data' => $p], 201);
+    }
+
+    public function show(Request $r, Product $product): JsonResponse
+    {
+        return response()->json(['data' => $this->owned($r, $product)]);
+    }
+
+    public function update(Request $r, Product $product): JsonResponse
+    {
+        $this->allow($r, self::MANAGERS);
+        $this->owned($r, $product)->update($this->rules($r, true));
+        $this->audit($r, 'product.updated', $product);
+        return response()->json(['data' => $product->fresh()]);
+    }
+
+    public function destroy(Request $r, Product $product): JsonResponse
+    {
+        $this->allow($r, self::MANAGERS);
+        $this->owned($r, $product)->delete();
+        $this->audit($r, 'product.deleted', null, ['id' => $product->id, 'name' => $product->name]);
+        return response()->json(['ok' => true]);
+    }
+
+    private function rules(Request $r, bool $partial = false): array
+    {
+        $req = $partial ? 'sometimes|' : 'required|';
+        $businessId = $this->business($r)->id;
+        return $r->validate([
+            'name' => $req.'string|max:120',
+            'price' => $req.'numeric|min:0|max:1000000',
+            'description' => 'nullable|string|max:1000',
+            'image_url' => 'nullable|url|max:2000',
+            'category_id' => ['nullable', \Illuminate\Validation\Rule::exists('categories', 'id')->where('business_id', $businessId)],
+            'is_extra' => 'sometimes|boolean',
+            'is_available' => 'sometimes|boolean',
+            'stock' => 'nullable|integer|min:0',
+            'barcode' => 'nullable|string|max:60',
+            'sort_order' => 'sometimes|integer|min:0',
+        ]);
+    }
+}

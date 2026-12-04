@@ -39,20 +39,20 @@ export default function Storefront({ store, menu, preview = false }: { store: St
           <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink text-3xl font-extrabold text-white" style={{ background: brand }}>
             {store.logo ? <img src={store.logo} alt="" className="h-full w-full object-cover" /> : store.name[0]}
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[9rem] flex-1">
             <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: brand }}>
               <span className="pulse-ring inline-block h-2 w-2 rounded-full bg-leaf" /> Open for orders
             </p>
-            <h1 className={`truncate text-2xl font-extrabold tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
+            <h1 className={`text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink/60">
               <span className="flex items-center gap-1"><Star size={13} className="fill-sun text-sun" /> 4.8 (320)</span>
               <span className="flex items-center gap-1"><Clock size={13} /> 20–30 min</span>
             </p>
           </div>
           {!preview && (
-            <div className="flex gap-2">
-              <button onClick={() => setSpin(true)} className="btn btn-sun btn-sm"><Gift size={15} /> Play &amp; win</button>
-              <Link href={`/s/${store.slug}/qr`} className="btn btn-white btn-sm hidden sm:inline-flex"><QrCode size={15} /> QR</Link>
+            <div className="flex w-full gap-2 sm:w-auto">
+              <button onClick={() => setSpin(true)} className="btn btn-sun btn-sm flex-1 sm:flex-none"><Gift size={15} /> Play &amp; win</button>
+              <Link href={`/s/${store.slug}/qr`} className="btn btn-white btn-sm flex-1 sm:flex-none"><QrCode size={15} /> QR</Link>
             </div>
           )}
         </div>

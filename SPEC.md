@@ -49,3 +49,7 @@ Not yet: auth/tenants, real database, payments (MoMo/card), POS/waiter/inventory
 ## Repo layout
 - `/` (root): Next.js frontend (currently also hosts demo route handlers in `app/api`, to be replaced by the Laravel API).
 - `backend/`: Laravel 13 API with Sanctum (`php artisan serve`, then `GET /api/health`). Next step: port the store, menu and order models and endpoints here.
+
+## Update: marketing pages + Laravel API
+- Marketing site now has its own pages: `/features`, `/storefront`, `/pricing`, `/faq` (shared sections in `components/marketing.tsx`), responsive down to 390px.
+- `backend/` has the full multi-tenant schema, auth, public store/order/spin endpoints, dashboard CRUD and 15 passing tests. See `backend/README.md`. **Not connected to the frontend yet.**
