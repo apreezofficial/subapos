@@ -41,3 +41,7 @@ Plans: GH₵300/month or GH₵3,000/year (save 17%).
 5. QR menus, points and discounts, Spin-It game.
 6. Reports, shifts, audit logs, offline sync.
 7. WhatsApp AI agent.
+
+## Status (MVP built from the promo video)
+Done (demo data, in-memory store in `lib/db.ts`): landing, public storefront `/s/[slug]` (categories, search, cart), website builder `/dashboard/builder` (logo, header, color, font, type, live preview, publish), checkout with points + discount code (`WELCOME`) + Spin-It reward, live order tracking, kitchen board `/dashboard/kitchen`, QR menu `/s/[slug]/qr`. Backend = Next route handlers under `app/api`.
+Not yet: auth/tenants, real database, payments (MoMo/card), POS/waiter/inventory/reports, subdomains, offline sync, WhatsApp AI agent.
