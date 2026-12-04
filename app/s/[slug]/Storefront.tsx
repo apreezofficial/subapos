@@ -7,6 +7,7 @@ import type { MenuItem, StoreSettings } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
 import SpinWheel from "./SpinWheel";
 import ProductModal from "@/components/ProductModal";
+import SoundToggle from "@/components/SoundToggle";
 
 const fonts = { sans: "font-sans", serif: "font-serif", mono: "font-mono" } as const;
 
@@ -51,6 +52,7 @@ export default function Storefront({ store, menu, preview = false }: { store: St
           </div>
           {!preview && (
             <div className="flex w-full gap-2 sm:w-auto">
+              <SoundToggle className="!h-[38px] !w-[38px] shrink-0" />
               <button onClick={() => setSpin(true)} className="btn btn-sun btn-sm flex-1 sm:flex-none"><Gift size={15} /> Play &amp; win</button>
               <Link href={`/s/${store.slug}/qr`} className="btn btn-white btn-sm flex-1 sm:flex-none"><QrCode size={15} /> QR</Link>
             </div>

@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChefHat } from "lucide-react";
 import type { Order } from "@/lib/db";
+import { play } from "@/lib/sounds";
 
 const SLUG = "a-plus-restaurant";
 const NEXT: Record<string, string> = { placed: "Start preparing", preparing: "Mark ready", ready: "Mark picked up" };
@@ -9,13 +10,23 @@ const COLS = [["placed", "Placed", "bg-sun"], ["preparing", "Preparing", "bg-tan
 
 export default function Kitchen() {
   const [orders, setOrders] = useState<Order[]>([]);
-  const load = () => fetch(`/api/orders?store=${SLUG}`).then((r) => r.json()).then((d) => setOrders(d.orders));
+  const known = useRef<Set<string> | null>(null);
+  const load = () => fetch(`/api/orders?store=${SLUG}`).then((r) => r.json()).then((d) => {
+    const list: Order[] = d.orders ?? [];
+    if (known.current && list.some((o) => !known.current!.has(o.id))) play("newOrder");
+    known.current = new Set(list.map((o) => o.id));
+    setOrders(list);
+  }).catch(() => {});
   useEffect(() => {
     load();
     const t = setInterval(load, 3000);
     return () => clearInterval(t);
   }, []);
-  const advance = async (id: string) => { await fetch(`/api/orders/${id}`, { method: "PATCH" }); load(); };
+  const advance = async (id: string, status: string) => {
+    play(status === "preparing" ? "bell" : "whoosh");
+    await fetch(`/api/orders/${id}`, { method: "PATCH" });
+    load();
+  };
   const active = orders.filter((o) => o.status !== "picked_up");
 
   return (
@@ -43,7 +54,7 @@ export default function Kitchen() {
                     <p className="mt-1 text-lg font-extrabold leading-tight">{o.customer.name}</p>
                     <ul className="my-3 space-y-1">{o.lines.map((l) => <li key={l.itemId} className="flex gap-2 text-sm font-semibold"><span className="font-extrabold text-tangerine">{l.qty}×</span>{l.name}</li>)}</ul>
                     {o.note && <p className="mb-3 rounded-xl bg-butter px-3 py-2 text-xs font-semibold">Note: {o.note}</p>}
-                    <button onClick={() => advance(o.id)} className="btn btn-green btn-sm w-full">{NEXT[o.status]}</button>
+                    <button data-sound="off" onClick={() => advance(o.id, o.status)} className="btn btn-green btn-sm w-full">{NEXT[o.status]}</button>
                   </div>
                 ))}
                 {!list.length && <p className="px-2 py-6 text-center text-xs font-semibold text-ink/35">Nothing here</p>}

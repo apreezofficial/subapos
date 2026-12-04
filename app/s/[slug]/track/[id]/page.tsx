@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { Check, ClipboardList, CookingPot, BellRing, PackageCheck } from "lucide-react";
 import type { Order } from "@/lib/db";
+import { play } from "@/lib/sounds";
 
 const STEPS = [
   ["placed", "Placed", "We've got your order", ClipboardList],
@@ -15,13 +16,21 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
   const { slug, id } = use(params);
   const [order, setOrder] = useState<Order | null>(null);
   const [missing, setMissing] = useState(false);
+  const prev = useRef<string | null>(null);
 
   useEffect(() => {
     let alive = true;
     const load = async () => {
       const r = await fetch(`/api/orders/${id}`);
       if (!alive) return;
-      if (r.ok) setOrder((await r.json()).order);
+      if (r.ok) {
+        const o: Order = (await r.json()).order;
+        if (prev.current && prev.current !== o.status) {
+          play(o.status === "ready" ? "bell" : o.status === "picked_up" ? "delivery" : "pop");
+        }
+        prev.current = o.status;
+        setOrder(o);
+      }
       else setMissing(true);
     };
     load();

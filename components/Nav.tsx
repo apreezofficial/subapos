@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import Logo from "./Logo";
+import SoundToggle from "./SoundToggle";
 
 const links = [
   ["Features", "/features"],
@@ -44,6 +45,7 @@ export default function Nav() {
           ))}
         </div>
         <div className="hidden items-center gap-2 md:flex">
+          <SoundToggle className="!h-9 !w-9 !border-transparent hover:!bg-butter" />
           <Link href="/dashboard" className="rounded-full px-4 py-2 text-sm font-semibold hover:bg-butter">Log in</Link>
           <Link href="/setup" className="btn btn-green btn-sm">Get started</Link>
         </div>
@@ -57,6 +59,7 @@ export default function Nav() {
             <Link key={l} href={h} onClick={() => setOpen(false)} className={`block rounded-2xl px-4 py-3 font-semibold hover:bg-butter ${path === h ? "bg-butter" : ""}`}>{l}</Link>
           ))}
           <Link href="/dashboard" onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 font-semibold hover:bg-butter">Log in</Link>
+          <div className="flex items-center justify-between rounded-2xl px-4 py-2 font-semibold">Sounds <SoundToggle /></div>
           <Link href="/setup" onClick={() => setOpen(false)} className="btn btn-green mt-2 w-full">Get started</Link>
         </div>
       )}

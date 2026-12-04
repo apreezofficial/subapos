@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Star, X } from "lucide-react";
 import { SPIN_PRIZES } from "@/lib/prizes";
+import { play } from "@/lib/sounds";
 
 const COLORS = ["#16b3a0", "#ff884d", "#8c77ec", "#ffc501"];
 
@@ -18,9 +19,13 @@ export default function SpinWheel({ onClose, slug }: { onClose: () => void; slug
     const { index, prize } = await fetch("/api/spin", { method: "POST" }).then((r) => r.json());
     const target = 360 * 6 + (360 - (index * seg + seg / 2));
     setRot((r) => r - (r % 360) + target);
+    // Decelerating ticks that follow the wheel slowing down.
+    const N = 32;
+    for (let i = 1; i <= N; i++) setTimeout(() => play("spinTick"), 4200 * (1 - Math.pow(1 - i / N, 2.2)));
     setTimeout(() => {
       setBusy(false);
       const win = prize.kind !== "none";
+      play(win ? "win" : "lose");
       setResult({ text: win ? `You won ${prize.label}!` : "Not this time. Try again!", win });
       if (prize.kind === "percent" || prize.kind === "amount") localStorage.setItem(`subapos:reward:${slug}`, JSON.stringify(prize));
     }, 4300);
@@ -45,7 +50,7 @@ export default function SpinWheel({ onClose, slug }: { onClose: () => void; slug
           </div>
           <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-sun bg-night text-sun"><Star size={20} fill="currentColor" /></div>
         </div>
-        <button onClick={spin} disabled={busy} className="btn btn-sun mt-6 w-44">{busy ? "Spinning…" : "SPIN"}</button>
+        <button data-sound="off" onClick={() => { play("whoosh"); spin(); }} disabled={busy} className="btn btn-sun mt-6 w-44">{busy ? "Spinning…" : "SPIN"}</button>
         <p className={`mt-4 h-6 text-sm font-extrabold ${result?.win ? "pop text-sun" : "text-white/70"}`}>{result?.text}</p>
       </div>
     </div>

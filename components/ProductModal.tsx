@@ -3,26 +3,33 @@ import { useState } from "react";
 import { Check, Minus, Plus, X, Flame, Egg, Wheat, Banana } from "lucide-react";
 import type { MenuItem } from "@/lib/db";
 import { ghs } from "@/lib/cart";
+import { play } from "@/lib/sounds";
 
 const extraIcon: Record<string, typeof Flame> = { Pepper: Flame, "Fried Egg": Egg, "Extra Rice": Wheat, Plantain: Banana };
 
 /** Product detail modal inspired by the Dribbble POS shot: image left, details + additions right. */
 export default function ProductModal({
-  item, extras, onClose, onAdd, brand = "#0c513f",
+  item, extras, onClose, onAdd, onAddLine, brand = "#0c513f",
 }: {
-  item: MenuItem; extras: MenuItem[]; onClose: () => void; onAdd: (ids: string[]) => void; brand?: string;
+  item: MenuItem; extras: MenuItem[]; onClose: () => void; onAdd?: (ids: string[]) => void;
+  /** Structured add: keeps extras attached to the dish (used by the POS terminal). */
+  onAddLine?: (itemId: string, qty: number, extras: string[]) => void; brand?: string;
 }) {
   const [qty, setQty] = useState(1);
   const [picked, setPicked] = useState<string[]>([]);
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const toggle = (id: string) => { play("toggle"); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); };
   const extrasTotal = extras.filter((e) => picked.includes(e.id)).reduce((s, e) => s + e.price, 0);
   const total = (item.price + extrasTotal) * qty;
 
   const [first, ...rest] = item.name.split(" ");
   const add = () => {
-    const ids: string[] = [];
-    for (let i = 0; i < qty; i++) ids.push(item.id, ...picked);
-    onAdd(ids);
+    if (onAddLine) onAddLine(item.id, qty, picked);
+    else {
+      const ids: string[] = [];
+      for (let i = 0; i < qty; i++) ids.push(item.id, ...picked);
+      onAdd?.(ids);
+    }
+    play("add");
     onClose();
   };
 
@@ -59,7 +66,7 @@ export default function ProductModal({
                   const Icon = extraIcon[e.name] ?? Plus;
                   const on = picked.includes(e.id);
                   return (
-                    <button key={e.id} onClick={() => toggle(e.id)} className="text-left">
+                    <button key={e.id} data-sound="off" onClick={() => toggle(e.id)} className="text-left">
                       <span className={`relative flex aspect-square items-center justify-center rounded-2xl transition ${on ? "text-white" : "bg-neutral-100 text-ink"}`} style={on ? { background: brand } : {}}>
                         <Icon size={24} />
                         {on && <span className="pop absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] text-white"><Check size={11} strokeWidth={3} /></span>}
@@ -75,11 +82,11 @@ export default function ProductModal({
 
           <div className="mt-auto pt-6">
             <div className="flex items-center justify-between rounded-full bg-neutral-100 p-1.5">
-              <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition active:scale-90"><Minus size={16} /></button>
+              <button data-sound="off" onClick={() => { play("tick"); setQty((q) => Math.max(1, q - 1)); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition active:scale-90"><Minus size={16} /></button>
               <span key={qty} className="pop font-extrabold">{qty}</span>
-              <button onClick={() => setQty((q) => q + 1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition active:scale-90"><Plus size={16} /></button>
+              <button data-sound="off" onClick={() => { play("tick"); setQty((q) => q + 1); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition active:scale-90"><Plus size={16} /></button>
             </div>
-            <button onClick={add} className="mt-3 w-full rounded-full bg-ink py-4 font-bold text-white transition hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0">
+            <button data-sound="off" onClick={add} className="mt-3 w-full rounded-full bg-ink py-4 font-bold text-white transition hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0">
               Add to order · {ghs(total)}
             </button>
           </div>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Bike, Store, Smartphone, CreditCard, Banknote, Gift, Ticket } from "lucide-react";
 import type { MenuItem } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
+import { play } from "@/lib/sounds";
 
 const POINTS = 240;
 const POINT_VALUE = 0.1;
@@ -55,7 +56,8 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
     });
     const d = await res.json();
     setBusy(false);
-    if (!res.ok) return setErr(d.error ?? "Something went wrong");
+    if (!res.ok) { play("error"); return setErr(d.error ?? "Something went wrong"); }
+    play("success");
     clear();
     localStorage.removeItem(`subapos:reward:${slug}`);
     router.push(`/s/${slug}/track/${d.order.id}`);
@@ -109,7 +111,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               <h2 className="mb-4 flex items-center gap-2 font-extrabold"><Gift size={18} /> Points &amp; discounts</h2>
               <div className="mb-3 flex items-center justify-between rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-semibold">
                 <span>{POINTS} points available</span>
-                <button onClick={() => setUsePoints((u) => !u)} className="btn btn-ink btn-sm !px-3.5">{usePoints ? "Remove" : "Use points"}</button>
+                <button data-sound="toggle" onClick={() => setUsePoints((u) => !u)} className="btn btn-ink btn-sm !px-3.5">{usePoints ? "Remove" : "Use points"}</button>
               </div>
               <div className="relative">
                 <Ticket size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
@@ -131,7 +133,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               {codeDisc + rewardDisc > 0 && <Row l="Discount" v={`− ${ghs(codeDisc + rewardDisc)}`} green />}
               <div className="mt-3 flex justify-between text-xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
               {err && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
-              <button onClick={place} disabled={busy} className="btn btn-green mt-5 w-full !py-4">{busy ? "Placing order…" : `Place order · ${ghs(total)}`}</button>
+              <button data-sound="off" onClick={place} disabled={busy} className="btn btn-green mt-5 w-full !py-4">{busy ? "Placing order…" : `Place order · ${ghs(total)}`}</button>
             </section>
           </aside>
         </div>

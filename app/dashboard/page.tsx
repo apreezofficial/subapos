@@ -1,19 +1,27 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useMemo, useState } from "react";
-import { Banknote, Bike, Check, CreditCard, Drumstick, LayoutGrid, Minus, Plus, Search, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, BellRing, Banknote, Bike, Check, CreditCard, Drumstick, LayoutGrid, Minus, Plus, Search, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat, X } from "lucide-react";
 import type { MenuItem, Order } from "@/lib/db";
-import { ghs, useCart } from "@/lib/cart";
+import { ghs } from "@/lib/cart";
+import { play } from "@/lib/sounds";
 import ProductModal from "@/components/ProductModal";
 
 const SLUG = "a-plus-restaurant";
+const STORE_KEY = "subapos:pos-lines";
 const CAT_ICON: Record<string, typeof Soup> = { All: LayoutGrid, Chicken: Drumstick, Noodles: Soup, Rice: Wheat, Local: UtensilsCrossed };
 const TYPES = [["dine_in", "Dine-in", Utensils], ["takeaway", "Takeaway", ShoppingBag], ["delivery", "Delivery", Bike]] as const;
 const PAY = [["cash", "Cash", Banknote], ["momo", "MoMo", Smartphone], ["card", "Card", CreditCard]] as const;
 const TABLES = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
+/** One ticket line: a dish with its attached extras. Same dish + same extras merge. */
+type Line = { itemId: string; qty: number; extras: string[] };
+type Toast = { id: number; text: string; tone: "ok" | "bell" | "err" };
+const sameExtras = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
 export default function Terminal() {
-  const { cart, addMany, add, remove, clear } = useCart(`pos-${SLUG}`);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [cat, setCat] = useState("All");
@@ -23,52 +31,135 @@ export default function Terminal() {
   const [pay, setPay] = useState("cash");
   const [note, setNote] = useState("");
   const [open, setOpen] = useState<MenuItem | null>(null);
-  const [sent, setSent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const seen = useRef<{ ready: boolean; ids: Set<string>; status: Record<string, string> }>({ ready: false, ids: new Set(), status: {} });
 
-  const loadOrders = () => fetch(`/api/orders?store=${SLUG}`).then((r) => r.json()).then((d) => setOrders(d.orders ?? []));
-  useEffect(() => {
-    fetch(`/api/store/${SLUG}`).then((r) => r.json()).then((d) => setMenu(d.menu ?? []));
-    loadOrders();
-    const t = setInterval(loadOrders, 5000);
-    return () => clearInterval(t);
+  const toast = useCallback((text: string, tone: Toast["tone"] = "ok") => {
+    const id = Date.now() + Math.random();
+    setToasts((t) => [...t.slice(-2), { id, text, tone }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 5200);
   }, []);
 
+  // Restore an unfinished ticket after a refresh.
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- hydrate from localStorage after mount */
+    try { setLines(JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]")); } catch {}
+    setLoaded(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  useEffect(() => { if (loaded) localStorage.setItem(STORE_KEY, JSON.stringify(lines)); }, [lines, loaded]);
+
+  const loadOrders = useCallback(async () => {
+    try {
+      const d = await fetch(`/api/orders?store=${SLUG}`).then((r) => r.json());
+      const list: Order[] = d.orders ?? [];
+      setOrders(list);
+      const s = seen.current;
+      if (s.ready) {
+        for (const o of list) {
+          if (!s.ids.has(o.id) && o.customer.phone !== "in-store") { play("newOrder"); toast(`New online order ${o.id} from ${o.customer.name}`, "bell"); }
+          if (s.status[o.id] && s.status[o.id] !== "ready" && o.status === "ready") { play("bell"); toast(`${o.id} is ready for ${o.customer.name}`, "bell"); }
+        }
+      }
+      s.ids = new Set(list.map((o) => o.id));
+      s.status = Object.fromEntries(list.map((o) => [o.id, o.status]));
+      s.ready = true;
+    } catch { /* offline: keep what we have */ }
+  }, [toast]);
+
+  useEffect(() => {
+    fetch(`/api/store/${SLUG}`).then((r) => r.json()).then((d) => setMenu(d.menu ?? []));
+    const first = setTimeout(loadOrders, 0);
+    const t = setInterval(loadOrders, 4000);
+    return () => { clearTimeout(first); clearInterval(t); };
+  }, [loadOrders]);
+
+  const byId = useMemo(() => new Map(menu.map((m) => [m.id, m])), [menu]);
   const dishes = menu.filter((m) => m.category !== "Extras");
   const extras = menu.filter((m) => m.category === "Extras");
   const cats = ["All", ...Array.from(new Set(dishes.map((m) => m.category)))];
   const shown = useMemo(() => dishes.filter((m) => (cat === "All" || m.category === cat) && m.name.toLowerCase().includes(q.toLowerCase())), [dishes, cat, q]);
-  const lines = menu.filter((m) => cart[m.id]).map((m) => ({ ...m, qty: cart[m.id] }));
-  const itemCount = lines.reduce((s, l) => s + l.qty, 0);
-  const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
+
+  const priced = lines.flatMap((l) => {
+    const item = byId.get(l.itemId);
+    if (!item) return [];
+    const ex = l.extras.map((id) => byId.get(id)).filter(Boolean) as MenuItem[];
+    const unit = item.price + ex.reduce((s, e) => s + e.price, 0);
+    return [{ ...l, item, ex, unit, total: unit * l.qty }];
+  });
+  const total = priced.reduce((s, l) => s + l.total, 0);
+  const itemCount = priced.reduce((s, l) => s + l.qty, 0);
+  const inCart = (id: string) => lines.filter((l) => l.itemId === id).reduce((s, l) => s + l.qty, 0);
   const sales = orders.reduce((s, o) => s + o.total, 0);
   const active = orders.filter((o) => o.status !== "picked_up").length;
 
-  async function send() {
-    setBusy(true);
-    const label = type === "dine_in" ? `Table ${table}` : type === "takeaway" ? "Takeaway" : "Delivery";
-    const res = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        storeSlug: SLUG, customer: { name: label, phone: "in-store" }, fulfilment: type === "delivery" ? "delivery" : "pickup",
-        payment: pay === "cash" ? "pay_at_pickup" : pay, note: [label, note].filter(Boolean).join(" · "),
-        lines: lines.map((l) => ({ itemId: l.id, qty: l.qty })),
-      }),
+  const addLine = (itemId: string, qty = 1, ex: string[] = []) => {
+    setError("");
+    setLines((ls) => {
+      const i = ls.findIndex((l) => l.itemId === itemId && sameExtras(l.extras, ex));
+      if (i >= 0) return ls.map((l, k) => (k === i ? { ...l, qty: l.qty + qty } : l));
+      return [...ls, { itemId, qty, extras: ex }];
     });
-    const d = await res.json();
-    setBusy(false);
-    if (res.ok) {
-      clear();
-      setNote("");
-      setSent(d.order.id);
+  };
+  const bump = (idx: number, d: number) => {
+    play(d > 0 ? "tick" : "remove");
+    setLines((ls) => ls.flatMap((l, k) => (k !== idx ? [l] : l.qty + d <= 0 ? [] : [{ ...l, qty: l.qty + d }])));
+  };
+  const removeLine = (idx: number) => { play("remove"); setLines((ls) => ls.filter((_, k) => k !== idx)); };
+  const clear = () => { play("remove"); setLines([]); setNote(""); setError(""); };
+
+  async function send() {
+    if (!priced.length) { play("error"); setError("Add at least one item first."); return; }
+    setBusy(true);
+    setError("");
+    // The API prices from its own menu, so flatten dish + extras into plain lines.
+    const totals: Record<string, number> = {};
+    for (const l of priced) {
+      totals[l.itemId] = (totals[l.itemId] ?? 0) + l.qty;
+      for (const e of l.ex) totals[e.id] = (totals[e.id] ?? 0) + l.qty;
+    }
+    const label = type === "dine_in" ? `Table ${table}` : type === "takeaway" ? "Takeaway" : "Delivery";
+    const extrasNote = priced.filter((l) => l.ex.length).map((l) => `${l.item.name}: ${l.ex.map((e) => `+${e.name}`).join(", ")}`).join("; ");
+    play("whoosh");
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storeSlug: SLUG, customer: { name: label, phone: "in-store" }, fulfilment: type === "delivery" ? "delivery" : "pickup",
+          payment: pay === "cash" ? "pay_at_pickup" : pay, note: [label, extrasNote, note].filter(Boolean).join(" · "),
+          lines: Object.entries(totals).map(([itemId, qty]) => ({ itemId, qty })),
+        }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error ?? "Could not send the order");
+      setTimeout(() => play("success"), 180);
+      toast(`${d.order.id} sent to the kitchen (${ghs(d.order.total)})`, "ok");
+      setLines([]); setNote("");
       loadOrders();
-      setTimeout(() => setSent(null), 3500);
+    } catch (e) {
+      play("error");
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
     <div className="grid min-h-full lg:h-full lg:grid-cols-[minmax(0,1fr)_400px]">
+      {/* toasts */}
+      <div className="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(92vw,360px)] flex-col gap-2">
+        {toasts.map((t) => (
+          <div key={t.id} className={`pop pointer-events-auto flex items-start gap-2.5 rounded-2xl border-2 border-ink px-4 py-3 text-sm font-extrabold shadow-[4px_4px_0_#0b130f] ${t.tone === "err" ? "bg-blush" : t.tone === "bell" ? "bg-sun" : "bg-leaf"}`}>
+            {t.tone === "bell" ? <BellRing size={16} className="mt-0.5 shrink-0" /> : t.tone === "err" ? <AlertCircle size={16} className="mt-0.5 shrink-0" /> : <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0" />}
+            <span className="flex-1">{t.text}</span>
+            <button data-sound="off" aria-label="Dismiss" onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}><X size={14} /></button>
+          </div>
+        ))}
+      </div>
+
       {/* LEFT: menu */}
       <section className="min-w-0 p-4 sm:p-7 lg:overflow-y-auto">
         <div className="flex flex-wrap items-center gap-3">
@@ -106,17 +197,17 @@ export default function Terminal() {
 
         <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-3">
           {shown.map((m, i) => (
-            <button key={m.id} onClick={() => setOpen(m)} className="nb nb-lift group relative overflow-hidden bg-white text-left !rounded-3xl" style={{ animation: `rise .5s ${Math.min(i, 8) * 0.04}s both` }}>
+            <div key={m.id} className="nb nb-lift group relative cursor-pointer overflow-hidden bg-white text-left !rounded-3xl" style={{ animation: `rise .5s ${Math.min(i, 8) * 0.04}s both` }} onClick={() => setOpen(m)}>
               <div className="relative overflow-hidden">
                 <img src={m.image} alt={m.name} className="h-32 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-40" />
                 <span className="absolute left-2.5 top-2.5 rounded-full border-2 border-ink bg-white px-2.5 py-1 text-xs font-extrabold">{ghs(m.price)}</span>
-                {cart[m.id] ? <span className="pop absolute right-2.5 top-2.5 flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-ink bg-forest px-1.5 text-xs font-extrabold text-white">×{cart[m.id]}</span> : null}
+                {inCart(m.id) > 0 && <span key={inCart(m.id)} className="pop absolute right-2.5 top-2.5 flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-ink bg-forest px-1.5 text-xs font-extrabold text-white">×{inCart(m.id)}</span>}
               </div>
               <div className="flex items-center gap-2 p-3.5">
-                <div className="min-w-0 flex-1"><p className="truncate font-extrabold">{m.name}</p><p className="truncate text-xs font-medium text-ink/55">{m.category}</p></div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun transition group-hover:rotate-90"><Plus size={17} strokeWidth={3} /></span>
+                <div className="min-w-0 flex-1"><p className="truncate font-extrabold">{m.name}</p><p className="truncate text-xs font-medium text-ink/55">{m.category} · tap for extras</p></div>
+                <button data-sound="off" aria-label={`Quick add ${m.name}`} onClick={(e) => { e.stopPropagation(); addLine(m.id); play("add"); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun transition hover:rotate-90 active:scale-90"><Plus size={17} strokeWidth={3} /></button>
               </div>
-            </button>
+            </div>
           ))}
         </div>
         {!shown.length && menu.length > 0 && <p className="py-16 text-center font-semibold text-ink/50">No dishes match your search.</p>}
@@ -138,7 +229,7 @@ export default function Terminal() {
         </div>
 
         {type === "dine_in" && (
-          <div className="mt-3 flex gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto">
             {TABLES.map((t) => (
               <button key={t} onClick={() => setTable(t)} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink text-sm font-extrabold transition ${table === t ? "bg-sun" : "bg-white"}`}>{t}</button>
             ))}
@@ -146,20 +237,32 @@ export default function Terminal() {
         )}
 
         <div className="mt-4 min-h-[140px] flex-1 space-y-2.5 overflow-y-auto">
-          {!lines.length && (
+          {!priced.length && (
             <div className="flex h-full flex-col items-center justify-center py-8 text-center text-ink/35">
               <Store size={40} strokeWidth={1.5} />
-              <p className="mt-3 text-sm font-bold">No items yet. Tap a dish to start.</p>
+              <p className="mt-3 text-sm font-bold">No items yet. Tap a dish, or the + for a quick add.</p>
             </div>
           )}
-          {lines.map((l) => (
-            <div key={l.id} className="slide-in flex items-center gap-3 rounded-2xl border-2 border-ink bg-cream/60 p-2.5">
-              {l.image ? <img src={l.image} alt="" className="h-12 w-12 rounded-xl object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-butter text-sm font-extrabold">+</span>}
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold">{l.name}</p><p className="text-xs font-semibold text-ink/55">{ghs(l.price)} each</p></div>
-              <div className="flex items-center gap-1.5">
-                <button onClick={() => remove(l.id)} aria-label="Remove one" className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-white transition active:scale-90">{l.qty === 1 ? <Trash2 size={12} /> : <Minus size={12} />}</button>
-                <span className="w-5 text-center text-sm font-extrabold">{l.qty}</span>
-                <button onClick={() => add(l.id)} aria-label="Add one" className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-sun transition active:scale-90"><Plus size={12} /></button>
+          {priced.map((l, idx) => (
+            <div key={`${l.itemId}-${l.extras.join()}`} className="slide-in rounded-2xl border-2 border-ink bg-cream/60 p-2.5">
+              <div className="flex items-center gap-3">
+                {l.item.image ? <img src={l.item.image} alt="" className="h-12 w-12 rounded-xl object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-butter font-extrabold">+</span>}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-extrabold">{l.item.name}</p>
+                  <p className="text-xs font-semibold text-ink/55">{ghs(l.unit)} each</p>
+                </div>
+                <p key={l.total} className="pop text-sm font-extrabold">{ghs(l.total)}</p>
+              </div>
+              {l.ex.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1">{l.ex.map((e) => <span key={e.id} className="rounded-full border border-ink/30 bg-white px-2 py-0.5 text-[10px] font-bold">+ {e.name} · {ghs(e.price)}</span>)}</div>
+              )}
+              <div className="mt-2 flex items-center justify-between">
+                <button data-sound="off" onClick={() => removeLine(idx)} className="flex items-center gap-1 text-[11px] font-bold text-ink/45 hover:text-ink"><Trash2 size={12} /> Remove</button>
+                <div className="flex items-center gap-1.5">
+                  <button data-sound="off" onClick={() => bump(idx, -1)} aria-label="One less" className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-white transition active:scale-90"><Minus size={12} /></button>
+                  <span className="w-5 text-center text-sm font-extrabold">{l.qty}</span>
+                  <button data-sound="off" onClick={() => bump(idx, 1)} aria-label="One more" className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-sun transition active:scale-90"><Plus size={12} /></button>
+                </div>
               </div>
             </div>
           ))}
@@ -169,7 +272,7 @@ export default function Terminal() {
 
         <div className="mt-4 grid grid-cols-3 gap-1.5">
           {PAY.map(([id, label, Icon]) => (
-            <button key={id} onClick={() => setPay(id)} className={`flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink px-2 py-2 text-xs font-extrabold transition ${pay === id ? "bg-forest text-white" : "bg-white"}`}>
+            <button key={id} data-sound="toggle" onClick={() => setPay(id)} className={`flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink px-2 py-2 text-xs font-extrabold transition ${pay === id ? "bg-forest text-white" : "bg-white"}`}>
               <Icon size={14} /> {label}
             </button>
           ))}
@@ -178,13 +281,13 @@ export default function Terminal() {
         <div className="mt-4 border-t-2 border-dashed border-ink/20 pt-4">
           <div className="flex justify-between text-sm font-semibold text-ink/60"><span>Subtotal</span><span>{ghs(total)}</span></div>
           <div className="mt-1 flex justify-between text-2xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
-          <button onClick={send} disabled={!lines.length || busy} className="btn btn-green mt-4 w-full !py-4">{busy ? "Sending…" : `Send to kitchen · ${ghs(total)}`}</button>
-          {lines.length > 0 && <button onClick={clear} className="mt-2 w-full text-center text-xs font-bold text-ink/50 hover:text-ink">Clear order</button>}
+          {error && <p className="pop mt-3 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {error}</p>}
+          <button data-sound="off" onClick={send} disabled={busy} className="btn btn-green mt-4 w-full !py-4">{busy ? "Sending…" : `Send to kitchen · ${ghs(total)}`}</button>
+          {priced.length > 0 && <button data-sound="off" onClick={clear} className="mt-2 w-full text-center text-xs font-bold text-ink/50 hover:text-ink">Clear order</button>}
         </div>
-        {sent && <div className="pop mt-3 flex items-center gap-2 rounded-2xl border-2 border-ink bg-leaf px-4 py-3 text-sm font-extrabold"><Check size={16} strokeWidth={3} /> {sent} sent to the kitchen</div>}
       </aside>
 
-      {open && <ProductModal item={open} extras={extras} brand="#0c513f" onClose={() => setOpen(null)} onAdd={addMany} />}
+      {open && <ProductModal item={open} extras={extras} brand="#0c513f" onClose={() => setOpen(null)} onAddLine={addLine} />}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Coffee, ShoppingBag, UtensilsCrossed, Upload } from "lucide-react";
 import Logo from "@/components/Logo";
+import { play } from "@/lib/sounds";
 
 const STORE = "a-plus-restaurant"; // demo tenant until auth + multi-tenancy land
 const TYPES = [
@@ -48,6 +49,7 @@ export default function Setup() {
       body: JSON.stringify({ name: name || "My Restaurant", primaryColor: color, logo, type }),
     });
     setBusy(false);
+    play("success");
     setStep(4);
   }
   const next = () => (step === 3 ? finish() : setStep((s) => s + 1));
