@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BellRing } from "lucide-react";
+import { enableNotifications, listen, notify } from "@/lib/realtime";
 import { ChefHat, ExternalLink, LayoutGrid, Palette, QrCode } from "lucide-react";
 import Logo from "@/components/Logo";
 import SoundToggle from "@/components/SoundToggle";
@@ -36,6 +38,19 @@ function Badge({ n }: { n: number }) {
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const active = useActiveOrders();
+  const [perm, setPerm] = useState<string>("default");
+
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- read browser permission after mount */
+    if (typeof Notification !== "undefined") setPerm(Notification.permission);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // Live alerts: online orders and kitchen-ready tickets raise a system notification.
+    return listen("a-plus-restaurant", (ev, d) => {
+      const tag = String(d.tag ?? "");
+      if (ev === "order.created" && d.source === "online") notify("New online order", `#${tag} · ${String(d.customer && (d.customer as { name?: string }).name)} · GH₵${Number(d.total).toFixed(2)}`, `order-${d.id}`);
+      if (ev === "order.updated" && d.status === "ready") notify("Order ready", `#${tag} is ready to call out`, `ready-${d.id}`);
+    });
+  }, []);
   return (
     <div className="flex h-screen bg-cream text-ink print:block print:h-auto">
       <aside className="hidden w-64 shrink-0 flex-col border-r-2 border-ink bg-white p-5 md:flex print:hidden">
@@ -61,6 +76,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="min-w-0 flex-1 leading-tight"><p className="text-sm font-extrabold">Demo Owner</p><p className="truncate text-xs font-medium text-ink/50">A Plus Restaurant</p></div>
             <SoundToggle className="!h-9 !w-9" />
           </div>
+          {perm === "default" && (
+            <button onClick={async () => setPerm(await enableNotifications())} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-white px-3 py-2 text-xs font-extrabold transition hover:-translate-y-0.5"><BellRing size={14} /> Turn on order alerts</button>
+          )}
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col print:block">

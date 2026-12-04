@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { announce } from "@/lib/pusher";
 import { db, MENU, POINTS_BALANCE, POINT_VALUE, WELCOME_CODE, type Order } from "@/lib/db";
 
 export async function GET(req: Request) {
@@ -45,5 +46,9 @@ export async function POST(req: Request) {
     createdAt: Date.now(),
   };
   db.orders.set(id, order);
+  await announce(order.storeSlug, "order.created", {
+    id, tag: order.tag, status: order.status, total: order.total,
+    customer: order.customer, fulfilment: order.fulfilment, source: order.customer.phone === "in-store" ? "pos" : "online",
+  });
   return NextResponse.json({ order }, { status: 201 });
 }

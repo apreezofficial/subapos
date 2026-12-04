@@ -1,0 +1,15 @@
+{
+  "name": "SubaPOS",
+  "short_name": "SubaPOS",
+  "description": "The all-in-one restaurant POS: terminal, kitchen, storefront, QR menus and WhatsApp.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff8e1",
+  "theme_color": "#0c513f",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
