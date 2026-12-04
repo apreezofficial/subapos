@@ -24,7 +24,7 @@ export default function Features() {
   return (
     <main className="overflow-x-clip">
       <Nav />
-      <PageHero tag="Features" title={<>Ten tools. <span className="text-forest">One screen.</span></>} sub="Everything a restaurant needs, from the first order at the table to the last receipt of the night.">
+      <PageHero tag="Features" title={<>From the first order to the <span className="text-forest">last receipt.</span></>} sub="Your waiters, kitchen, online shop and WhatsApp line all work off the same live order, so nothing gets lost between them.">
         <Link href="/setup" className="btn btn-green">Start your store</Link>
         <Link href="/pricing" className="btn btn-white">See pricing</Link>
       </PageHero>

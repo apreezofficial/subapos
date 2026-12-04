@@ -13,28 +13,35 @@ const nav = [
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   return (
-    <div className="flex h-screen bg-night text-white">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 p-5 md:flex">
-        <Link href="/"><Logo dark /></Link>
-        <nav className="mt-10 space-y-1.5">
+    <div className="flex h-screen bg-cream text-ink">
+      <aside className="hidden w-64 shrink-0 flex-col border-r-2 border-ink bg-white p-5 md:flex">
+        <Link href="/"><Logo /></Link>
+        <p className="mb-2 mt-9 px-3 text-[10px] font-extrabold uppercase tracking-widest text-ink/40">Workspace</p>
+        <nav className="space-y-1.5">
           {nav.map(([href, label, Icon]) => {
             const on = path === href;
             return (
-              <Link key={href} href={href} className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition ${on ? "bg-sun text-ink" : "text-white/65 hover:bg-white/5 hover:text-white"}`}>
+              <Link key={href} href={href} className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-bold transition ${on ? "border-ink bg-butter shadow-[3px_3px_0_#0b130f]" : "border-transparent text-ink/60 hover:bg-cream hover:text-ink"}`}>
                 <Icon size={18} /> {label}
               </Link>
             );
           })}
-          <Link href="/s/a-plus-restaurant/qr" target="_blank" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold text-white/65 transition hover:bg-white/5 hover:text-white"><QrCode size={18} /> QR menus</Link>
+          <Link href="/s/a-plus-restaurant/qr" target="_blank" className="flex items-center gap-3 rounded-2xl border-2 border-transparent px-4 py-3 text-sm font-bold text-ink/60 transition hover:bg-cream hover:text-ink"><QrCode size={18} /> QR menus</Link>
         </nav>
-        <Link href="/s/a-plus-restaurant" target="_blank" className="mt-auto flex items-center justify-between rounded-2xl border border-white/10 bg-night-2 p-4 text-sm font-bold transition hover:border-sun">
-          <span>View live store</span><ExternalLink size={16} />
-        </Link>
+        <div className="mt-auto space-y-3">
+          <Link href="/s/a-plus-restaurant" target="_blank" className="flex items-center justify-between rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-extrabold transition hover:-translate-y-0.5">
+            View live store <ExternalLink size={15} />
+          </Link>
+          <div className="flex items-center gap-3 rounded-2xl bg-cream p-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-tangerine font-extrabold text-white">D</span>
+            <div className="leading-tight"><p className="text-sm font-extrabold">Demo Owner</p><p className="text-xs font-medium text-ink/50">A Plus Restaurant</p></div>
+          </div>
+        </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex gap-1 overflow-x-auto border-b border-white/10 p-2 md:hidden">
+        <div className="flex gap-2 overflow-x-auto border-b-2 border-ink bg-white p-2 md:hidden">
           {nav.map(([href, label]) => (
-            <Link key={href} href={href} className={`rounded-full px-4 py-2 text-sm font-bold ${path === href ? "bg-sun text-ink" : "text-white/70"}`}>{label}</Link>
+            <Link key={href} href={href} className={`shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${path === href ? "border-ink bg-butter" : "border-transparent text-ink/60"}`}>{label}</Link>
           ))}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>

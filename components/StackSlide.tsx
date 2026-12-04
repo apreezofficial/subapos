@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
  * Sticky stacking: each slide pins to the top while the next one slides over it.
  * Slides taller than the screen (phones) get a negative `top` so their bottom can be read before they pin.
  */
-export default function StackSlide({ children, z = 0 }: { children: React.ReactNode; z?: number }) {
+export default function StackSlide({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -18,7 +18,7 @@ export default function StackSlide({ children, z = 0 }: { children: React.ReactN
     return () => { ro.disconnect(); window.removeEventListener("resize", set); };
   }, []);
   return (
-    <div ref={ref} className="sticky top-0 rounded-t-[2rem] border-t-2 border-ink bg-cream shadow-[0_-12px_30px_rgba(11,19,15,.12)]" style={{ zIndex: z }}>
+    <div ref={ref} className="sticky top-0 rounded-t-[2rem] border-t-2 border-ink bg-cream shadow-[0_-12px_30px_rgba(11,19,15,.12)]">
       <div className="overflow-hidden rounded-t-[calc(2rem-2px)]">{children}</div>
     </div>
   );

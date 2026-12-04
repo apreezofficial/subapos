@@ -9,7 +9,7 @@ export default function FeatureSection({
   n?: number; tag: string; title: string; sub: string; body: string; points: string[]; bg: string; flip?: boolean; children?: React.ReactNode; mock?: React.ReactNode;
 }) {
   return (
-    <StackSlide z={n ?? 1}>
+    <StackSlide>
     <section className={`${bg} flex min-h-[100svh] items-center px-5 pb-16 pt-28 sm:pb-20`}>
       <div className={`mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16 ${flip ? "lg:[&>*:first-child]:order-2" : ""}`}>
         <Reveal>

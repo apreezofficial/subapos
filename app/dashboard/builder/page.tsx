@@ -20,7 +20,7 @@ export default function Builder() {
   useEffect(() => {
     fetch(`/api/store/${SLUG}`).then((r) => r.json()).then((d) => { setStore(d.store); setMenu(d.menu); });
   }, []);
-  if (!store) return <p className="p-10 font-bold text-white/60">Loading…</p>;
+  if (!store) return <p className="p-10 font-bold text-ink/60">Loading…</p>;
 
   const set = <K extends keyof StoreSettings>(k: K, v: StoreSettings[K]) => { setStore({ ...store, [k]: v }); setSaved(false); };
   const upload = (f?: File) => {
@@ -33,33 +33,33 @@ export default function Builder() {
     await fetch(`/api/store/${SLUG}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(store) });
     setSaved(true);
   };
-  const label = "mb-2 mt-6 block text-[10px] font-extrabold uppercase tracking-widest text-white/40";
-  const input = "w-full rounded-2xl border border-white/10 bg-night px-3 py-2.5 text-sm font-medium outline-none transition focus:border-sun";
+  const label = "mb-2 mt-6 block text-[10px] font-extrabold uppercase tracking-widest text-ink/45";
+  const input = "w-full rounded-2xl border border-ink/15 bg-white px-3 py-2.5 text-sm font-medium outline-none transition focus:border-ink";
 
   return (
     <div className="flex h-full flex-col lg:flex-row">
-      <aside className="w-full shrink-0 overflow-y-auto border-b border-white/10 p-6 lg:w-80 lg:border-b-0 lg:border-r">
+      <aside className="w-full shrink-0 overflow-y-auto border-b-2 border-ink bg-white p-6 lg:w-80 lg:border-b-0 lg:border-r-2">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-extrabold">Storefront</h1>
-          <a href={`/s/${SLUG}`} target="_blank" className="flex items-center gap-1 text-xs font-bold text-white/50 hover:text-sun">View <ExternalLink size={12} /></a>
+          <a href={`/s/${SLUG}`} target="_blank" className="flex items-center gap-1 text-xs font-bold text-ink/55 hover:text-ink">View <ExternalLink size={12} /></a>
         </div>
         <label className={label}>Store name</label>
         <input className={input} value={store.name} onChange={(e) => set("name", e.target.value)} />
         <label className={label}>Logo</label>
-        <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-white/20 p-3 text-sm font-bold text-white/70 transition hover:border-sun hover:text-sun">
+        <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-ink/30 p-3 text-sm font-bold text-ink/70 transition hover:border-ink hover:text-ink">
           <Upload size={16} /> Upload logo
           <input type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
         </label>
         <label className={label}>Header</label>
         <div className="grid grid-cols-3 gap-2">
           {HEADERS.map((h) => (
-            <button key={h} onClick={() => set("headerImage", h)} className={`h-14 rounded-xl bg-cover bg-center transition hover:scale-105 ${store.headerImage === h ? "ring-2 ring-sun ring-offset-2 ring-offset-night" : ""}`} style={{ backgroundImage: `url(${h})` }} />
+            <button key={h} onClick={() => set("headerImage", h)} className={`h-14 rounded-xl bg-cover bg-center transition hover:scale-105 ${store.headerImage === h ? "ring-2 ring-sun ring-offset-2 ring-offset-white" : ""}`} style={{ backgroundImage: `url(${h})` }} />
           ))}
         </div>
         <label className={label}>Primary color</label>
         <div className="flex gap-2.5">
           {COLORS.map((c) => (
-            <button key={c} onClick={() => set("primaryColor", c)} className={`h-9 w-9 rounded-xl border border-white/20 transition hover:scale-110 ${store.primaryColor === c ? "ring-2 ring-sun ring-offset-2 ring-offset-night" : ""}`} style={{ background: c }} />
+            <button key={c} onClick={() => set("primaryColor", c)} className={`h-9 w-9 rounded-xl border border-ink/30 transition hover:scale-110 ${store.primaryColor === c ? "ring-2 ring-sun ring-offset-2 ring-offset-white" : ""}`} style={{ background: c }} />
           ))}
         </div>
         <label className={label}>Heading font</label>
