@@ -206,7 +206,6 @@ export function Footer() {
           <p className="font-extrabold text-white">Contact</p>
           <p>0545514179</p>
           <a className="block break-all hover:text-sun" href="mailto:info@subapos.com">info@subapos.com</a>
-          <a className="block break-all hover:text-sun" href="mailto:info@clevertech.studio">info@clevertech.studio</a>
         </div>
       </div>
     </footer>

@@ -31,7 +31,7 @@ Plans: GH₵300/month or GH₵3,000/year (save 17%).
 
 ## Brand
 - Green primary, orange CTA (`#F26A1B`-ish), light green surfaces; video uses dark bg with orange/lime/pink/blue accents.
-- Domain: subapos.com. Contact: 0545514179, info@clevertech.studio.
+- Domain: subapos.com. Contact: 0545514179, info@subapos.com.
 
 ## Suggested build order
 1. Auth, tenant (business) model, branches, roles (owner, waiter, kitchen).
