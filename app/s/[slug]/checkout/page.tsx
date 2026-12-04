@@ -115,7 +115,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
                 <Ticket size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
                 <input className="field !pl-10" placeholder="Discount code (try WELCOME)" value={code} onChange={(e) => setCode(e.target.value)} />
               </div>
-              {rewardDisc > 0 && <p className="pop mt-3 rounded-xl bg-sun px-3 py-2 text-xs font-extrabold">🎡 Spin reward applied: {reward?.kind === "percent" ? `${reward.value}% off` : `GH₵${reward?.value} off`}</p>}
+              {rewardDisc > 0 && <p className="pop mt-3 rounded-xl bg-sun px-3 py-2 text-xs font-extrabold">Spin reward applied: {reward?.kind === "percent" ? `${reward.value}% off` : `GH₵${reward?.value} off`}</p>}
             </section>
 
             <section className="nb nb-shadow bg-white p-6">

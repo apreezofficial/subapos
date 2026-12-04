@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Minus, Plus, X, Flame, Egg, Wheat, Banana } from "lucide-react";
+import { Check, Minus, Plus, X, Flame, Egg, Wheat, Banana } from "lucide-react";
 import type { MenuItem } from "@/lib/db";
 import { ghs } from "@/lib/cart";
 
@@ -62,7 +62,7 @@ export default function ProductModal({
                     <button key={e.id} onClick={() => toggle(e.id)} className="text-left">
                       <span className={`relative flex aspect-square items-center justify-center rounded-2xl transition ${on ? "text-white" : "bg-neutral-100 text-ink"}`} style={on ? { background: brand } : {}}>
                         <Icon size={24} />
-                        {on && <span className="pop absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] text-white">✓</span>}
+                        {on && <span className="pop absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] text-white"><Check size={11} strokeWidth={3} /></span>}
                       </span>
                       <span className="mt-1 block text-[11px] font-bold leading-tight">{e.name}</span>
                       <span className="text-[11px] text-ink/50">+{ghs(e.price)}</span>

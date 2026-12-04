@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { Check, ChefHat, CloudOff, Gift, Search, Send, Wifi } from "lucide-react";
+import { Bot, Check, ChefHat, CloudOff, Gift, Search, Send, Star, Wifi } from "lucide-react";
 
 const ph = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=300&q=60`;
 const DISH = {
@@ -108,7 +108,7 @@ export function OnlineMock() {
   return (
     <div className="flex items-end gap-4">
       <Phone tilt={-3}>
-        <Bar><span>Checkout</span><span>🛒 3</span></Bar>
+        <Bar><span>Checkout</span><span>Cart · 3</span></Bar>
         <div className="space-y-1.5 p-2.5">
           {["Full name", "Phone / WhatsApp"].map((f) => <div key={f} className="rounded-xl border-2 border-ink px-2.5 py-2 text-ink/40">{f}</div>)}
           <div className="grid grid-cols-2 gap-1.5 pt-1"><div className="rounded-xl border-2 border-ink bg-butter p-2 font-bold">Pickup</div><div className="rounded-xl border-2 border-ink p-2 font-bold">Delivery</div></div>
@@ -134,7 +134,7 @@ export function LoyaltyMock() {
           <p className="text-left text-[8px] font-extrabold uppercase tracking-widest text-sun">Spin to win</p>
           <p className="mb-3 text-left text-sm font-extrabold">Spin-It</p>
           <div className="relative mx-auto h-32 w-32 rounded-full border-4 border-sun" style={{ background: "conic-gradient(#16b3a0 0 90deg,#ff884d 90deg 180deg,#8c77ec 180deg 270deg,#ffc501 270deg 360deg)", transform: "rotate(24deg)" }}>
-            <span className="absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-night text-sun">★</span>
+            <span className="absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-night text-sun"><Star size={13} fill="currentColor" /></span>
           </div>
           <div className="mx-auto mt-4 w-24 rounded-full bg-sun py-1.5 font-extrabold text-ink">SPIN</div>
           <p className="mt-2 font-bold text-sun">10% off your next order!</p>
@@ -165,7 +165,7 @@ export function InventoryMock() {
             <span className="w-14 text-right font-extrabold">{q} left</span>
           </div>
         ))}
-        <p className="rounded-xl bg-tangerine/20 px-2.5 py-1.5 font-bold text-ink">⚠ 2 items are running low</p>
+        <p className="rounded-xl bg-tangerine/20 px-2.5 py-1.5 font-bold text-ink">2 items are running low</p>
       </div>
     </Tablet>
   );
@@ -196,7 +196,7 @@ export function ReportsMock() {
   const bars = [35, 52, 44, 70, 62, 88, 76];
   return (
     <Tablet>
-      <Bar><span>Today</span><span className="rounded-full bg-mint px-2 py-0.5 text-forest">▲ 18%</span></Bar>
+      <Bar><span>Today</span><span className="rounded-full bg-mint px-2 py-0.5 text-forest">+18%</span></Bar>
       <div className="grid grid-cols-3 gap-2 p-2.5">
         {[["Sales", "GH₵ 6,420"], ["Orders", "256"], ["Avg. order", "GH₵ 25"]].map(([a, b]) => <div key={a} className="rounded-xl border-2 border-ink bg-white p-2"><p className="text-ink/50">{a}</p><p className="text-sm font-extrabold">{b}</p></div>)}
       </div>
@@ -223,7 +223,7 @@ export function OfflineMock() {
         <div className="space-y-1.5 p-2.5">
           {["ORD-098071", "ORD-098072", "ORD-098073"].map((o) => <div key={o} className="flex items-center justify-between rounded-xl border-2 border-ink p-2 font-bold">{o}<span className="flex h-4 w-4 items-center justify-center rounded-full bg-leaf"><Check size={9} strokeWidth={3} /></span></div>)}
         </div>
-        <p className="px-3 text-center font-bold text-forest">All synced ✓</p>
+        <p className="px-3 text-center font-bold text-forest">All synced</p>
       </Phone>
     </div>
   );
@@ -234,12 +234,12 @@ export function WhatsappMock() {
   const m = (me: boolean, t: string) => <div className={`max-w-[85%] rounded-2xl px-2.5 py-1.5 font-medium ${me ? "ml-auto rounded-br-sm bg-[#d9fdd3]" : "rounded-bl-sm bg-white"}`}>{t}</div>;
   return (
     <Phone tilt={2}>
-      <div className="flex items-center gap-2 bg-forest px-3 py-2 text-white"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">🤖</span><div><p className="font-extrabold">A Plus · AI agent</p><p className="text-[8px] opacity-70">online</p></div></div>
+      <div className="flex items-center gap-2 bg-forest px-3 py-2 text-white"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20"><Bot size={14} /></span><div><p className="font-extrabold">A Plus · AI agent</p><p className="text-[8px] opacity-70">online</p></div></div>
       <div className="h-full space-y-1.5 bg-[#efe7dc] p-2.5">
         {m(true, "Hi, what's good today?")}
-        {m(false, "Welcome! 🍜 Try our Assorted Meat Noodles (GH₵160) or Grilled Chicken (GH₵82).")}
+        {m(false, "Welcome! Try our Assorted Meat Noodles (GH₵160) or Grilled Chicken (GH₵82).")}
         {m(true, "1 noodles for pickup please")}
-        {m(false, "Done! Order ORD-098074 placed. Pay at pickup. Ready in ~20 min ✅")}
+        {m(false, "Done! Order ORD-098074 placed. Pay at pickup. Ready in about 20 min.")}
         <div className="flex items-center gap-1.5 pt-1"><span className="flex-1 rounded-full bg-white px-3 py-1.5 text-ink/40">Message</span><span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white"><Send size={11} /></span></div>
       </div>
     </Phone>

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Star, X } from "lucide-react";
 import { SPIN_PRIZES } from "@/lib/prizes";
 
 const COLORS = ["#16b3a0", "#ff884d", "#8c77ec", "#ffc501"];
@@ -43,7 +43,7 @@ export default function SpinWheel({ onClose, slug }: { onClose: () => void; slug
               </span>
             ))}
           </div>
-          <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-sun bg-night text-xl text-sun">★</div>
+          <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-sun bg-night text-sun"><Star size={20} fill="currentColor" /></div>
         </div>
         <button onClick={spin} disabled={busy} className="btn btn-sun mt-6 w-44">{busy ? "Spinning…" : "SPIN"}</button>
         <p className={`mt-4 h-6 text-sm font-extrabold ${result?.win ? "pop text-sun" : "text-white/70"}`}>{result?.text}</p>

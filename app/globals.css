@@ -78,5 +78,11 @@ body { background: var(--color-cream); color: var(--color-ink); font-family: var
   .reveal { opacity: 1; transform: none; }
 }
 
+/* Full-screen snapping sections (add class "snap-page" to <main>). Gentle on phones, strict on desktop. */
+html:has(.snap-page) { scroll-snap-type: y proximity; }
+@media (min-width: 1024px) { html:has(.snap-page) { scroll-snap-type: y mandatory; } }
+.snap-page > section, .snap-page > div { scroll-snap-align: start; }
+.snap-page > footer { scroll-snap-align: end; }
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }

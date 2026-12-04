@@ -65,7 +65,7 @@ export function Marquee() {
       <div className="marquee-track">
         {[...marquee, ...marquee].map((m, i) => (
           <span key={i} className="mx-5 flex items-center gap-5 whitespace-nowrap text-base font-extrabold sm:mx-6 sm:gap-6 sm:text-lg">
-            {m} <span className="text-sun">✺</span>
+            {m} <span className="h-2.5 w-2.5 rotate-45 bg-sun" />
           </span>
         ))}
       </div>

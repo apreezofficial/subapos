@@ -74,7 +74,7 @@ export default function Builder() {
           <option value="cafe">Cafe</option>
           <option value="retail">Retail</option>
         </select>
-        <button onClick={publish} className={`btn mt-8 w-full ${saved ? "btn-white" : "btn-sun"}`}>{saved ? "Published ✓" : "Publish changes"}</button>
+        <button onClick={publish} className={`btn mt-8 w-full ${saved ? "btn-white" : "btn-sun"}`}>{saved ? "Published" : "Publish changes"}</button>
       </aside>
       <div className="min-w-0 flex-1 overflow-y-auto bg-cream text-ink">
         <Storefront store={store} menu={menu} preview />

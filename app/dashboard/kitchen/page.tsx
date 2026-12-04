@@ -45,7 +45,7 @@ export default function Kitchen() {
                   <li key={l.itemId} className="flex gap-2 text-sm font-semibold"><span className="font-extrabold text-sun">{l.qty}×</span>{l.name}</li>
                 ))}
               </ul>
-              {o.note && <p className="mb-4 rounded-xl bg-sun/10 px-3 py-2 text-xs font-semibold text-sun">📝 {o.note}</p>}
+              {o.note && <p className="mb-4 rounded-xl bg-sun/10 px-3 py-2 text-xs font-semibold text-sun">Note: {o.note}</p>}
               <button onClick={() => advance(o.id)} className="btn btn-sun w-full">{NEXT[o.status]}</button>
             </div>
           </div>
