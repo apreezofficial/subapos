@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
-import { CtaSection, FaqSection, Footer, PageHero, PricingSection } from "@/components/marketing";
+import { Footer, PageHero, PricingSection } from "@/components/marketing";
 
 export const metadata: Metadata = { title: "Pricing | SubaPOS", description: "GH₵300 per month or GH₵3,000 per year. Everything included." };
 
@@ -26,8 +26,6 @@ export default function Pricing() {
           </ul>
         </div>
       </section>
-      <FaqSection limit={4} />
-      <CtaSection title="Start selling with SubaPOS." />
       <Footer />
     </main>
   );

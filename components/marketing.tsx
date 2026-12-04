@@ -1,10 +1,8 @@
 import Link from "next/link";
-import {
-  ArrowRight, BarChart3, Bot, ChefHat, CloudOff, Globe, HandPlatter, MonitorSmartphone, QrCode,
-  ReceiptText, ShieldCheck, ShoppingBasket, Users, Check, Store, Gift,
-} from "lucide-react";
+import { ArrowRight, Bot, ChefHat, QrCode, Check, Store } from "lucide-react";
 import Logo from "./Logo";
 import Reveal from "./Reveal";
+import FeatureCards from "./FeatureCards";
 
 export const marquee = ["Kitchen app", "Waiter app", "QR menus", "Online checkout", "Spin-It games", "WhatsApp AI agent", "Loyalty points", "Works offline", "Receipts & invoices", "Audit logs"];
 
@@ -16,7 +14,7 @@ export const stack = [
     icon: ChefHat,
   },
   {
-    bg: "bg-butter", tag: "Storefront", title: "Your own branded website.",
+    bg: "bg-butter", tag: "Storefront", id: "storefront", title: "Your own branded website.",
     body: "Upload a logo, set a header, pick a color. Your online store is live in minutes, with checkout, loyalty points, discount codes and live order tracking.",
     points: ["Logo, header, color & font builder", "Pickup & delivery checkout", "Points and discount codes", "Live order tracking for customers"],
     icon: Store,
@@ -34,19 +32,6 @@ export const stack = [
     icon: Bot,
   },
 ];
-
-export const features = [
-  [HandPlatter, "Waiter app", "Table orders, faster and error-free."],
-  [MonitorSmartphone, "Ready screen", "Preparing, Ready, Picking at a glance."],
-  [ShoppingBasket, "Inventory", "Track stock, barcodes and products live."],
-  [Users, "Customers", "Order history and loyalty in one place."],
-  [ReceiptText, "Receipts & invoices", "Branded, with a full tax breakdown."],
-  [BarChart3, "Reports", "Real-time sales and performance."],
-  [CloudOff, "Works offline", "No internet? No wahala. It syncs later."],
-  [ShieldCheck, "Audit logs", "A secure record of every key action."],
-  [Gift, "Loyalty & games", "Points, codes and Spin-It rewards."],
-  [Globe, "Online orders", "Receive and manage orders directly."],
-] as const;
 
 export const faqs = [
   ["Do I need special hardware?", "No. SubaPOS runs in the browser on any tablet, phone or laptop. Pair it with a receipt printer and card reader if you like."],
@@ -98,7 +83,7 @@ export function StackCards({ id }: { id?: string }) {
         </Reveal>
         <div className="mt-10 space-y-5 sm:mt-14 sm:space-y-6">
           {stack.map((s, i) => (
-            <div key={s.title} className="md:sticky" style={{ top: 96 + i * 18 }}>
+            <div key={s.title} id={"id" in s ? s.id : undefined} className="sticky scroll-mt-24" style={{ top: 84 + i * 14 }}>
               <div className={`nb nb-shadow ${s.bg} grid gap-6 p-6 sm:gap-8 sm:p-10 md:grid-cols-[1.1fr_1fr]`}>
                 <div>
                   <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wider"><s.icon size={14} /> {s.tag}</span>
@@ -123,24 +108,14 @@ export function StackCards({ id }: { id?: string }) {
 
 export function FeatureGrid() {
   return (
-    <section className="bg-night px-4 py-16 text-white sm:px-5 sm:py-24">
-      <div className="mx-auto max-w-6xl">
+    <section className="bg-night py-16 text-white sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-5">
         <Reveal>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">Everything in <span className="text-sun">one place.</span></h2>
-          <p className="mt-3 max-w-lg font-medium text-white/60">More than a POS. SubaPOS gives you the tools to run every part of the business.</p>
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">Built for the <span className="text-sun">whole floor.</span></h2>
+          <p className="mt-3 max-w-lg font-medium text-white/60">From the table to the kitchen to the customer&apos;s phone.</p>
         </Reveal>
-        <div className="mt-10 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-5">
-          {features.map(([Icon, t, d], i) => (
-            <Reveal key={t} delay={(i % 5) * 70}>
-              <div className="group h-full rounded-3xl border-2 border-white/10 bg-night-2 p-5 transition duration-300 hover:-translate-y-1.5 hover:border-sun">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-leaf/15 text-leaf transition group-hover:bg-sun group-hover:text-ink"><Icon size={22} /></span>
-                <h3 className="mt-4 font-extrabold">{t}</h3>
-                <p className="mt-1 text-sm font-medium text-white/55">{d}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </div>
+      <FeatureCards />
     </section>
   );
 }
@@ -222,8 +197,8 @@ export function Footer() {
         </div>
         <div className="space-y-2">
           <p className="font-extrabold text-white">Product</p>
-          <Link className="block hover:text-sun" href="/features">Features</Link>
-          <Link className="block hover:text-sun" href="/storefront">Storefront</Link>
+          <Link className="block hover:text-sun" href="/#features">Features</Link>
+          <Link className="block hover:text-sun" href="/#storefront">Storefront</Link>
           <Link className="block hover:text-sun" href="/pricing">Pricing</Link>
           <Link className="block hover:text-sun" href="/faq">FAQ</Link>
         </div>
