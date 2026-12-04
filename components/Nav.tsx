@@ -15,16 +15,27 @@ const links = [
 export default function Nav() {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const isHome = path === "/";
+
+  // Home: always visible. Other pages: hide while scrolling down, reveal as soon as you scroll up.
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 20);
+    let last = window.scrollY;
+    const on = () => {
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      if (!isHome) setHidden(y > last && y > 90);
+      last = y;
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
-  }, []);
+  }, [isHome]);
+  const away = hidden && !isHome && !open;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-4 sm:pt-4">
+    <header className={`fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 transition-transform duration-300 ease-out sm:px-4 sm:pt-4 ${away ? "-translate-y-[140%]" : "translate-y-0"}`}>
       <nav className={`flex w-full max-w-5xl items-center justify-between rounded-full border-2 border-ink bg-white px-2.5 py-2 transition-all duration-300 ${scrolled ? "shadow-[4px_4px_0_#0b130f]" : ""}`}>
         <Link href="/" className="pl-1"><Logo size={34} /></Link>
         <div className="hidden items-center gap-1 md:flex">
