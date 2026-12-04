@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, BellRing, Banknote, Bike, Check, CreditCard, Drumstick, LayoutGrid, Minus, Plus, Search, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat, X } from "lucide-react";
+import { AlertCircle, BellRing, Eye, EyeOff, Banknote, Bike, Check, CreditCard, Drumstick, LayoutGrid, Minus, Plus, Search, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat, X } from "lucide-react";
 import type { MenuItem, Order } from "@/lib/db";
 import { ghs } from "@/lib/cart";
 import { play } from "@/lib/sounds";
@@ -9,6 +9,7 @@ import ProductModal from "@/components/ProductModal";
 
 const SLUG = "a-plus-restaurant";
 const STORE_KEY = "subapos:pos-lines";
+const HIDE_KEY = "subapos:hide-sales";
 const CAT_ICON: Record<string, typeof Soup> = { All: LayoutGrid, Chicken: Drumstick, Noodles: Soup, Rice: Wheat, Local: UtensilsCrossed };
 const TYPES = [["dine_in", "Dine-in", Utensils], ["takeaway", "Takeaway", ShoppingBag], ["delivery", "Delivery", Bike]] as const;
 const PAY = [["cash", "Cash", Banknote], ["momo", "MoMo", Smartphone], ["card", "Card", CreditCard]] as const;
@@ -22,6 +23,7 @@ const sameExtras = (a: string[], b: string[]) => a.length === b.length && [...a]
 export default function Terminal() {
   const [lines, setLines] = useState<Line[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [hideSales, setHideSales] = useState(false);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [cat, setCat] = useState("All");
@@ -46,6 +48,7 @@ export default function Terminal() {
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- hydrate from localStorage after mount */
     try { setLines(JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]")); } catch {}
+    setHideSales(localStorage.getItem(HIDE_KEY) === "1");
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
@@ -92,6 +95,7 @@ export default function Terminal() {
   const total = priced.reduce((s, l) => s + l.total, 0);
   const itemCount = priced.reduce((s, l) => s + l.qty, 0);
   const inCart = (id: string) => lines.filter((l) => l.itemId === id).reduce((s, l) => s + l.qty, 0);
+  const toggleHide = () => setHideSales((h) => { localStorage.setItem(HIDE_KEY, h ? "0" : "1"); return !h; });
   const sales = orders.reduce((s, o) => s + o.total, 0);
   const active = orders.filter((o) => o.status !== "picked_up").length;
 
@@ -174,7 +178,16 @@ export default function Terminal() {
         </div>
 
         <div className="mt-5 grid grid-cols-3 gap-3">
-          {[["Today's sales", ghs(sales), "bg-mint"], ["Orders", String(orders.length), "bg-lilac"], ["In kitchen", String(active), "bg-butter"]].map(([l, v, bg]) => (
+          <div className="nb bg-mint px-4 py-3 !rounded-2xl">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-bold text-ink/60">Today&apos;s sales</p>
+              <button data-sound="toggle" onClick={toggleHide} aria-label={hideSales ? "Show sales" : "Hide sales"} title={hideSales ? "Show sales" : "Hide sales"} className="-mr-1 flex h-6 w-6 items-center justify-center rounded-full text-ink/55 transition hover:bg-white/70 hover:text-ink">
+                {hideSales ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+            </div>
+            <p key={String(hideSales)} className="pop text-xl font-extrabold sm:text-2xl">{hideSales ? "GH₵ ••••" : ghs(sales)}</p>
+          </div>
+          {[["Orders", String(orders.length), "bg-lilac"], ["In kitchen", String(active), "bg-butter"]].map(([l, v, bg]) => (
             <div key={l} className={`nb ${bg} px-4 py-3 !rounded-2xl`}>
               <p className="text-[11px] font-bold text-ink/60">{l}</p>
               <p className="text-xl font-extrabold sm:text-2xl">{v}</p>
