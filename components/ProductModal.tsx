@@ -21,7 +21,6 @@ export default function ProductModal({
   const extrasTotal = extras.filter((e) => picked.includes(e.id)).reduce((s, e) => s + e.price, 0);
   const total = (item.price + extrasTotal) * qty;
 
-  const [first, ...rest] = item.name.split(" ");
   const add = () => {
     if (onAddLine) onAddLine(item.id, qty, picked);
     else {
@@ -48,13 +47,7 @@ export default function ProductModal({
           </div>
         </div>
         <div className="flex max-h-[60vh] flex-col overflow-y-auto p-6 md:max-h-none md:p-8">
-          <h2 className="pr-10 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
-            {first} <span className="relative inline-block font-medium">{rest.join(" ") || ""}
-              <svg className="absolute -inset-x-2 -inset-y-1 h-[calc(100%+.5rem)] w-[calc(100%+1rem)]" viewBox="0 0 200 50" preserveAspectRatio="none" fill="none">
-                <ellipse className="draw" cx="100" cy="25" rx="96" ry="21" stroke="#9bc53d" strokeWidth="2.5" />
-              </svg>
-            </span>
-          </h2>
+          <h2 className="pr-10 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{item.name}</h2>
           <p className="mt-2 text-lg font-bold" style={{ color: brand }}>{ghs(item.price)}</p>
           <p className="mt-3 text-sm font-medium leading-relaxed text-ink/70">{item.description}</p>
 
