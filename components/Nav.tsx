@@ -6,8 +6,8 @@ import { Menu, X } from "lucide-react";
 import Logo from "./Logo";
 
 const links = [
-  ["Features", "/#features"],
-  ["Storefront", "/#storefront"],
+  ["Features", "/features"],
+  ["Storefront", "/storefront"],
   ["Pricing", "/pricing"],
   ["FAQ", "/faq"],
 ];

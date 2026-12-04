@@ -1,7 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import { useState } from "react";
-import { Bot, ChefHat, CloudOff, Gift, HandPlatter, Package, QrCode, ReceiptText, Store, BarChart3 } from "lucide-react";
+import { ArrowRight, Bot, ChefHat, CloudOff, Gift, HandPlatter, Package, QrCode, ReceiptText, Store, BarChart3 } from "lucide-react";
 
 // Photos live in /public/features/<slug>.jpg (prompts in docs/IMAGE_PROMPTS.md). Until a photo exists the card shows its gradient + icon.
 const cards = [
@@ -33,10 +34,13 @@ function Card({ slug, Icon, title, desc, grad }: { slug: string; Icon: typeof Bo
 
 export default function FeatureCards() {
   return (
+    <>
     <div className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-6 sm:mx-auto sm:grid sm:max-w-6xl sm:snap-none sm:grid-cols-3 sm:overflow-visible sm:px-5 lg:grid-cols-5">
       {cards.map(([slug, Icon, title, desc, grad]) => (
         <Card key={slug} slug={slug} Icon={Icon} title={title} desc={desc} grad={grad} />
       ))}
     </div>
+    <p className="mt-2 text-center"><Link href="/features" className="btn btn-sun">See every feature <ArrowRight size={16} /></Link></p>
+    </>
   );
 }
