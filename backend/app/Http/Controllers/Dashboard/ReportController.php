@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Models\Shift;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ReportController extends DashboardController
+{
+    /** X-report: an interim snapshot for the open shift (or today). It never closes or resets the shift. */
+    public function x(Request $r): JsonResponse
+    {
+        $this->allow($r, ['owner', 'manager', 'cashier']);
+        $b = $this->business($r);
+        $shift = Shift::where('business_id', $b->id)->whereNull('closed_at')->latest('id')->first();
+        $since = $shift?->opened_at ?? now()->startOfDay();
+        $orders = $b->orders()->where('paid_at', '>=', $since)->get();
+
+        $gross = (int) $orders->sum(fn ($o) => (int) round(((float) $o->subtotal) * 100));
+        $discounts = (int) $orders->sum(fn ($o) => (int) round(((float) $o->discount_total) * 100) + $o->points_used * 10);
+        $refunds = (int) $orders->sum('refunded_minor');
+        $byMethod = ['cash' => 0, 'momo' => 0, 'card' => 0];
+        foreach ($orders as $o) $byMethod[$o->payment_method] = ($byMethod[$o->payment_method] ?? 0) + $o->total_minor - $o->refunded_minor;
+
+        $this->audit($r, 'report.x', $shift);
+
+        return response()->json([
+            'generated_at' => now()->toIso8601String(), 'since' => $since->toIso8601String(), 'shift_id' => $shift?->id,
+            'gross_minor' => $gross, 'discounts_minor' => $discounts, 'refunds_minor' => $refunds,
+            'tax_minor' => 0, 'tax_note' => 'No tax rule configured yet',
+            'net_minor' => $gross - $discounts - $refunds, 'by_method_minor' => $byMethod, 'transactions' => $orders->count(),
+            'drawer' => $shift ? [
+                'float_minor' => (int) $shift->float_minor, 'cash_sales_minor' => (int) $shift->cash_sales_minor,
+                'movements' => $shift->movements()->get(['type', 'amount_minor', 'reason', 'created_at']), 'expected_minor' => $shift->expectedMinor(),
+            ] : null,
+        ]);
+    }
+}

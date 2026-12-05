@@ -58,6 +58,8 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
     Route::post('/shift/movements', [Dashboard\ShiftController::class, 'movement']);
     Route::post('/shift/close', [Dashboard\ShiftController::class, 'close']);
 
+    Route::get('/reports/x', [Dashboard\ReportController::class, 'x']);
+
     Route::get('/payments', [Dashboard\PaymentController::class, 'index']);
     Route::post('/payment-exceptions/{exception}/resolve', [Dashboard\PaymentController::class, 'resolve']);
     Route::get('/qr-tokens', [Dashboard\PaymentController::class, 'qrTokens']);
