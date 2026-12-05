@@ -57,6 +57,7 @@ export type Intent = {
   channel: "online" | "qr" | "pos";
   table?: string;
   customer: { name: string; phone: string };
+  email?: string;
   fulfilment: "pickup" | "delivery";
   note: string;
   tag?: string;
@@ -73,11 +74,11 @@ export type Intent = {
 };
 
 export type AttemptStatus = "initiated" | "pending" | "verified" | "failed" | "expired" | "refund_pending" | "partially_refunded" | "refunded" | "disputed";
-export type Attempt = { id: string; intentId: string; method: PaymentMethod; provider: "mock" | "cashier"; providerTxnId: string; amountMinor: number; currency: "GHS"; status: AttemptStatus; createdAt: number; verifiedAt?: number };
+export type Attempt = { id: string; intentId: string; method: PaymentMethod; provider: "mock" | "cashier" | "paystack"; providerTxnId: string; amountMinor: number; currency: "GHS"; status: AttemptStatus; createdAt: number; verifiedAt?: number; checkoutUrl?: string; lastCheckedAt?: number };
 /** The payment provider's own record. Verification always re-reads this, never trusts the webhook body alone. */
 export type GatewayTxn = { txnId: string; reference: string; merchantId: string; amountMinor: number; currency: string; status: "pending" | "success" | "failed" };
 export type PaymentException = { id: string; type: "amount_mismatch" | "late_payment_unavailable" | "excess_payment"; intentId: string; txnId: string; detail: string; at: number; resolved: boolean };
-export type Refund = { id: string; creditNote: string; orderId: string; amountMinor: number; reason: string; by: string; at: number; status: "confirmed" };
+export type Refund = { id: string; creditNote: string; orderId: string; amountMinor: number; reason: string; by: string; at: number; status: "confirmed"; providerStatus?: string };
 export type AuditEvent = { id: string; at: number; actor: string; action: string; subject?: string; meta?: Record<string, unknown> };
 
 export type TableState = "available" | "reserved" | "occupied" | "cleaning" | "unavailable";

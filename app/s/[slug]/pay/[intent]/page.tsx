@@ -7,7 +7,7 @@ import { play } from "@/lib/sounds";
 
 type State = {
   intent: { id: string; status: "awaiting_payment" | "pending" | "paid" | "failed" | "expired" | "quarantined"; totalMinor: number; expiresAt: number; orderId?: string };
-  attempt: { status: string; method: string } | null;
+  attempt: { status: string; method: string; provider?: string; checkoutUrl?: string } | null;
   txnId?: string;
 };
 const ghs = (m: number) => `GH₵${(m / 100).toFixed(2)}`;
@@ -21,6 +21,14 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState(0);
   const done = useRef(false);
+  const sent = useRef(false);
+  // Paystack appends ?reference= when it sends the customer back. Then we confirm instead of redirecting again.
+  const [returned, setReturned] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the URL once on the client
+    setReturned(q.has("reference") || q.has("trxref"));
+  }, []);
 
   const load = useCallback(async () => {
     const r = await fetch(`/api/checkout-intents/${intentId}`);
@@ -42,6 +50,14 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
     return () => clearInterval(t);
   }, [s]);
 
+  // First visit with an open Paystack payment: send the customer to the hosted checkout (mobile money or card).
+  useEffect(() => {
+    if (s?.intent.status === "pending" && s.attempt?.provider === "paystack" && s.attempt.checkoutUrl && !returned && !sent.current) {
+      sent.current = true;
+      window.location.assign(s.attempt.checkoutUrl);
+    }
+  }, [s, returned]);
+
   // Verified payment: clear the cart and go to live tracking.
   useEffect(() => {
     if (s?.intent.status === "paid" && !done.current) {
@@ -56,7 +72,9 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
   async function start(method: "momo" | "card") {
     setBusy(true); setNote("");
     const r = await fetch(`/api/checkout-intents/${intentId}/payments`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method }) });
-    if (!r.ok) { play("error"); setNote((await r.json()).error ?? "Could not start the payment"); }
+    const d = await r.json();
+    if (!r.ok) { play("error"); setNote(d.error ?? "Could not start the payment"); setBusy(false); return; }
+    if (d.attempt?.checkoutUrl) { sent.current = true; window.location.assign(d.attempt.checkoutUrl); return; }
     setBusy(false); load();
   }
 
@@ -98,8 +116,9 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
         {st === "pending" && (
           <div className="mt-6 text-center">
             <span className="pulse-ring mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink bg-sun"><Method size={26} /></span>
-            <h1 className="mt-4 text-xl font-extrabold"><Loader2 size={18} className="mr-1.5 inline animate-spin" />Waiting for payment</h1>
-            <p className="mt-1 text-sm font-medium text-ink/60">{s.attempt?.method === "card" ? "Complete the card payment in the secure window." : "Approve the payment prompt on your phone."} We update this page automatically.</p>
+            <h1 className="mt-4 text-xl font-extrabold"><Loader2 size={18} className="mr-1.5 inline animate-spin" />{returned ? "Confirming your payment" : "Waiting for payment"}</h1>
+            <p className="mt-1 text-sm font-medium text-ink/60">{returned ? "Checking with Paystack. This usually takes a few seconds." : s.attempt?.provider === "paystack" ? "Finish paying on the Paystack page. You will come back here automatically." : s.attempt?.method === "card" ? "Complete the card payment in the secure window." : "Approve the payment prompt on your phone."} We update this page automatically.</p>
+            {s.attempt?.provider === "paystack" && s.attempt.checkoutUrl && <a href={s.attempt.checkoutUrl} className="btn btn-green mt-4 w-full">{returned ? "Not finished? Continue on Paystack" : "Continue to Paystack"}</a>}
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-butter px-3 py-1 text-xs font-extrabold"><Clock size={12} /> Expires in {mm}:{ss}</p>
           </div>
         )}

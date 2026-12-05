@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { db, fromMinor, MENU, MERCHANT_ID, POINTS_BALANCE, toMinor, WELCOME_CODE, type Attempt, type Intent, type Order, type PaymentMethod, type Station, type Ticket } from "./db";
 import { announce } from "./pusher";
+import { initialize, paystackEnabled, PaystackError, verify as paystackVerify } from "./paystack";
 import { signWebhook, verifyReward, verifyTable, verifyWebhook } from "./token";
 
 export const INTENT_TTL_MS = 15 * 60 * 1000;
@@ -65,6 +66,7 @@ export function priceCart(input: PriceInput): { ok: true; priced: Priced } | { o
 export type IntentInput = PriceInput & {
   channel: "online" | "pos";
   customer: { name: string; phone: string };
+  email?: string;
   fulfilment?: "pickup" | "delivery";
   note?: string;
   table?: string;
@@ -94,7 +96,7 @@ export function createIntent(input: IntentInput, idemKey?: string | null): { ok:
   const now = Date.now();
   const intent: Intent = {
     id, ref: `PP-${id.slice(3).toUpperCase()}`, storeSlug: input.storeSlug, channel, table,
-    customer: { name: input.customer.name.trim(), phone: input.customer.phone.trim() },
+    customer: { name: input.customer.name.trim(), phone: input.customer.phone.trim() }, email: input.email?.trim() || undefined,
     fulfilment: input.fulfilment === "delivery" ? "delivery" : "pickup",
     note: String(input.note ?? "").slice(0, 500), tag: input.tag?.trim().slice(0, 6) || undefined,
     lines: p.priced.lines, subtotalMinor: p.priced.subtotalMinor, pointsUsed: p.priced.pointsUsed, discountMinor: p.priced.discountMinor,
@@ -110,8 +112,11 @@ export function expireIfNeeded(intent: Intent) {
   return intent;
 }
 
-/** Start a gateway attempt. A new attempt is only allowed once the previous one is resolved. */
-export function startPayment(intentId: string, method: PaymentMethod): { ok: true; attempt: Attempt } | { ok: false; error: string; status: number } {
+/**
+ * Start a gateway attempt. A new attempt is only allowed once the previous one is resolved.
+ * With a Paystack key configured this creates a Paystack hosted checkout (mobile money or card); otherwise the local sandbox provider.
+ */
+export async function startPayment(intentId: string, method: PaymentMethod, origin: string): Promise<{ ok: true; attempt: Attempt } | { ok: false; error: string; status: number }> {
   const intent = db.intents.get(intentId);
   if (!intent) return { ok: false, error: "Checkout not found", status: 404 };
   expireIfNeeded(intent);
@@ -120,6 +125,27 @@ export function startPayment(intentId: string, method: PaymentMethod): { ok: tru
   if (intent.status === "pending") return { ok: false, error: "A payment is already in progress. Wait for it to finish.", status: 409 };
   if (intent.status === "expired") return { ok: false, error: "This checkout has expired. Start again.", status: 410 };
   if (intent.status === "quarantined") return { ok: false, error: "This payment is under review.", status: 409 };
+
+  if (paystackEnabled()) {
+    const reference = `PS-${rid(7).toUpperCase()}`; // Paystack allows only alphanumerics, "-", "." and "="
+    const callbackUrl = `${process.env.APP_URL ?? origin}/s/${intent.storeSlug}/pay/${intent.id}`;
+    const digits = intent.customer.phone.replace(/\D/g, "") || intent.id;
+    intent.status = "pending"; // hold the checkout while Paystack is called, so a double tap can't start two
+    try {
+      const data = await initialize({
+        email: intent.email ?? `${digits}@${process.env.PAYSTACK_PLACEHOLDER_EMAIL_DOMAIN ?? "customers.invalid"}`,
+        amountMinor: intent.totalMinor, currency: intent.currency, reference, channels: method === "card" ? ["card"] : ["mobile_money"], callbackUrl,
+        metadata: { intent_reference: intent.ref, intent: intent.id },
+      });
+      if (typeof data.authorization_url !== "string") throw new PaystackError("No checkout link returned");
+      const attempt: Attempt = { id: `PA-${rid(4)}`, intentId, method, provider: "paystack", providerTxnId: reference, amountMinor: intent.totalMinor, currency: "GHS", status: "pending", createdAt: Date.now(), checkoutUrl: data.authorization_url };
+      db.attempts.set(reference, attempt);
+      return { ok: true, attempt };
+    } catch (e) {
+      intent.status = "awaiting_payment"; // nothing was stored; the checkout stays open for a retry
+      return { ok: false, error: e instanceof PaystackError && e.status === undefined ? "Could not reach the payment provider. Try again." : "The payment provider could not start this payment. Try again.", status: 502 };
+    }
+  }
 
   const txnId = `TX-${rid(6).toUpperCase()}`;
   db.gateway.set(txnId, { txnId, reference: intent.ref, merchantId: MERCHANT_ID, amountMinor: intent.totalMinor, currency: "GHS", status: "pending" });
@@ -178,18 +204,46 @@ export const publicOrderEvent = (o: Order) => ({
 /* ---------------- verification ---------------- */
 export type ConfirmResult = { outcome: "released" | "already_released" | "pending" | "failed" | "quarantined" | "ignored"; reason?: string; orderId?: string };
 
+type ProviderView = { status: "pending" | "success" | "failed"; amountMinor: number; currency: string; matches: boolean; unreachable?: boolean };
+
+/** What the provider itself says. Paystack: a live verify call. Sandbox: its own ledger. Never the webhook body. */
+async function providerView(attempt: Attempt, intent: Intent): Promise<ProviderView | null> {
+  if (attempt.provider === "paystack") {
+    try {
+      const d = await paystackVerify(attempt.providerTxnId);
+      const status = d.status === "success" ? "success" : d.status === "failed" || d.status === "reversed" ? "failed" : "pending"; // abandoned/ongoing/pending/processing/queued
+      let meta = d.metadata as Record<string, unknown> | string | null;
+      if (typeof meta === "string") { try { meta = JSON.parse(meta); } catch { meta = null; } }
+      const matches = d.reference === attempt.providerTxnId && !!meta && typeof meta === "object" && (meta as Record<string, unknown>).intent_reference === intent.ref;
+      return { status, amountMinor: Number(d.amount ?? 0), currency: String(d.currency ?? "").toUpperCase(), matches };
+    } catch {
+      return { status: "pending", amountMinor: 0, currency: "", matches: false, unreachable: true }; // never release or fail on a lookup we could not make
+    }
+  }
+  const provider = db.gateway.get(attempt.providerTxnId);
+  if (!provider) return null;
+  return { status: provider.status, amountMinor: provider.amountMinor, currency: provider.currency, matches: provider.merchantId === MERCHANT_ID && provider.reference === intent.ref };
+}
+
 /**
- * Verifies a provider transaction by re-reading the provider's own record (never the webhook body), then releases the order.
- * Everything between the checks and the writes is synchronous, so concurrent webhooks cannot create two orders.
+ * Verifies the provider's own record, then releases the order. The provider lookup may await, so every check that guards the
+ * release is repeated in the synchronous section after it: two concurrent confirmations can never create two orders.
  */
 export async function confirmPayment(txnId: string): Promise<ConfirmResult> {
   const attempt = db.attempts.get(txnId);
-  const provider = db.gateway.get(txnId);
-  if (!attempt || !provider) return { outcome: "ignored", reason: "unknown transaction" };
+  if (!attempt) return { outcome: "ignored", reason: "unknown transaction" };
   const intent = db.intents.get(attempt.intentId);
   if (!intent) return { outcome: "ignored", reason: "unknown checkout" };
-
   if (attempt.status === "verified") return { outcome: "already_released", orderId: intent.orderId };
+
+  attempt.lastCheckedAt = Date.now();
+  const provider = await providerView(attempt, intent);
+  if (!provider) return { outcome: "ignored", reason: "unknown transaction" };
+
+  // ---- synchronous critical section (no awaits until the order exists) ----
+  // Re-read from the store: another confirmation may have released this payment while we were waiting on the provider.
+  if (db.attempts.get(txnId)?.status === "verified") return { outcome: "already_released", orderId: intent.orderId };
+  if (provider.unreachable) return { outcome: "pending", reason: "provider unreachable" };
   if (provider.status === "pending") return { outcome: "pending" };
   if (provider.status === "failed") {
     attempt.status = "failed";
@@ -205,8 +259,8 @@ export async function confirmPayment(txnId: string): Promise<ConfirmResult> {
     return { outcome: "quarantined", reason: detail };
   };
 
-  if (provider.merchantId !== MERCHANT_ID || provider.reference !== intent.ref || provider.currency !== intent.currency || provider.amountMinor !== intent.totalMinor) {
-    return quarantine("amount_mismatch", `Provider reported ${provider.currency} ${fromMinor(provider.amountMinor).toFixed(2)}, expected ${intent.currency} ${fromMinor(intent.totalMinor).toFixed(2)}`);
+  if (!provider.matches || provider.currency !== intent.currency || provider.amountMinor !== intent.totalMinor) {
+    return quarantine("amount_mismatch", `Provider reported ${provider.currency || "?"} ${fromMinor(provider.amountMinor).toFixed(2)}, expected ${intent.currency} ${fromMinor(intent.totalMinor).toFixed(2)}`);
   }
   if (intent.orderId) return quarantine("excess_payment", "A second successful payment arrived for an order that is already released");
 
@@ -222,6 +276,13 @@ export async function confirmPayment(txnId: string): Promise<ConfirmResult> {
   audit("system", "payment.verified", order.id, { txnId, amountMinor: intent.totalMinor });
   await announce(order.storeSlug, "order.created", publicOrderEvent(order));
   return { outcome: "released", orderId: order.id };
+}
+
+/** Customer returned from the provider, or the pay page is polling: verify the open attempt now (throttled), instead of waiting for a webhook. */
+export async function verifyOpenAttempt(intentId: string, minGapMs = 4000): Promise<ConfirmResult | null> {
+  const open = [...db.attempts.values()].filter((a) => a.intentId === intentId && a.status === "pending" && a.provider === "paystack").sort((a, b) => b.createdAt - a.createdAt)[0];
+  if (!open || (open.lastCheckedAt && Date.now() - open.lastCheckedAt < minGapMs)) return null;
+  return confirmPayment(open.providerTxnId);
 }
 
 /** Authenticates and processes a provider webhook. The body's claims are ignored; confirmPayment re-reads the provider record. */

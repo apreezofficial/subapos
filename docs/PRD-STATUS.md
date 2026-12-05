@@ -17,12 +17,12 @@ Source: *PastaPOS PRD v1.1* (Geeks Global Solutions), 03 Dec 2026. This file rec
 | PAY-03 forged webhook / wrong amount, currency or merchant | Done. Signature check, then re-read of the provider record; mismatches are quarantined |
 | PAY-04 duplicate and concurrent webhooks | Done. Event-id dedupe, row locks (Laravel), unique one-order-per-intent |
 | PAY-05 late payment after expiry | Done. Released only if price and stock are unchanged, else quarantined for refund |
-| PAY-06 timeout / lost browser | Done for the customer side: status page resumes by checkout id. Timeout polling backoff and a reconciliation worker are not built |
+| PAY-06 timeout / lost browser | Done: status page resumes by checkout id, the return page verifies immediately, and a scheduled reconcile (Laravel) covers missed webhooks and abandoned payments |
 | PAY-07 refund + chargeback preserve ledger | Refunds: done (partial/full, credit note, capped, audited). Chargeback/dispute flow: not built |
 | Integer minor units | Verified amounts are integer pesewas end to end. Legacy display fields keep decimals |
 | Cash only by an authorised cashier with an open shift | Done |
 | No pay-later | Done. "Pay at pickup" removed everywhere |
-| Real MoMo/card provider | **Not built.** A sandbox provider stands in. Needs your provider choice and merchant credentials |
+| Real MoMo/card provider | **Paystack adapter built** (Next demo and Laravel): hosted checkout, verify-before-release, signed webhooks, refunds, reconciliation. Tested against a faked Paystack API, **not yet with live or test keys**. The sandbox provider remains for local use |
 
 ## Video-derived modules (section 11)
 | ID | Demo | Laravel |
@@ -48,5 +48,6 @@ Inventory ledger, recipes and reservations (INV-01/02), suppliers and purchase o
 ## Run the checks
 ```bash
 npm run dev && npm run test:payments      # 39 payment-gate and operations checks against the demo API
-cd backend && php artisan test            # 55 feature tests
+npm run build && node scripts/paystack-flow.test.mjs   # 29 checks of the Paystack flow against a fake Paystack
+cd backend && php artisan test            # 80 feature tests
 ```

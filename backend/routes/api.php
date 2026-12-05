@@ -35,7 +35,7 @@ Route::post('/checkouts/{publicId}/verify', [Public\CheckoutController::class, '
 
 // Payment provider callbacks. Authenticated by signature, then verified against the provider's own record.
 Route::post('/webhooks/payments/{provider}', [Public\WebhookController::class, 'handle']);
-// Sandbox provider (disabled when PAYMENTS_MODE=live)
+// Sandbox provider (only when PAYMENTS_PROVIDER=mock)
 Route::post('/sandbox/gateway/{txn}', [Sandbox\GatewayController::class, 'act']);
 
 // Dashboard (staff), scoped to the signed-in user's business

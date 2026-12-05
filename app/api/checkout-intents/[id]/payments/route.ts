@@ -4,7 +4,9 @@ import { startPayment } from "@/lib/commerce";
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const b = await req.json().catch(() => ({}));
-  const r = startPayment(id, b.method);
+  const r = await startPayment(id, b.method, new URL(req.url).origin);
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
-  return NextResponse.json({ attempt: { id: r.attempt.id, status: r.attempt.status, method: r.attempt.method } }, { status: 201 });
+  const a = r.attempt;
+  // checkoutUrl is the hosted Paystack page to send the customer to.
+  return NextResponse.json({ attempt: { id: a.id, status: a.status, method: a.method, provider: a.provider, checkoutUrl: a.checkoutUrl } }, { status: 201 });
 }

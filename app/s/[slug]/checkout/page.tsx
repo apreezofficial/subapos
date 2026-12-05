@@ -17,6 +17,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">("pickup");
   const [method, setMethod] = useState<"momo" | "card">("momo");
   const [note, setNote] = useState("");
@@ -48,7 +49,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
     setBusy(true);
     try {
       const body = {
-        storeSlug: slug, customer: { name, phone }, fulfilment, note, code, pointsUsed: pts, rewardToken: reward?.token,
+        storeSlug: slug, customer: { name, phone }, email: email.trim() || undefined, fulfilment, note, code, pointsUsed: pts, rewardToken: reward?.token,
         table: table?.table, tableToken: table?.token, lines: lines.map((l) => ({ itemId: l.id, qty: l.qty })),
       };
       // The same cart + details always maps to the same checkout, so a double tap can't create two.
@@ -91,6 +92,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               <div className="grid gap-3 sm:grid-cols-2">
                 <input className="field" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
                 <input className="field" placeholder="Phone / WhatsApp" value={phone} inputMode="tel" onChange={(e) => setPhone(e.target.value)} />
+                <input className="field sm:col-span-2" type="email" placeholder="Email for your receipt (optional)" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </section>
             <section className="nb bg-white p-6">

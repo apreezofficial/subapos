@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { eventFor, handleWebhook } from "@/lib/commerce";
+import { paystackEnabled } from "@/lib/paystack";
 
 /** Sandbox payment provider. Lets you play the provider's side: approve, decline, wrong amount, duplicate webhooks, late payment. */
 export async function POST(req: Request, { params }: { params: Promise<{ txn: string }> }) {
-  if (process.env.PAYMENTS_MODE === "live") return NextResponse.json({ error: "Sandbox is disabled" }, { status: 404 });
+  if (paystackEnabled()) return NextResponse.json({ error: "Sandbox is disabled" }, { status: 404 }); // the sandbox provider only exists without a Paystack key
   const { txn } = await params;
   const t = db.gateway.get(txn);
   const attempt = db.attempts.get(txn);

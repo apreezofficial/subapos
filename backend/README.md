@@ -6,7 +6,7 @@ Multi-tenant REST API. **Not yet connected to the Next.js frontend**, which stil
 composer install && cp .env.example .env && php artisan key:generate
 php artisan migrate --seed      # seeds the "A Plus Restaurant" demo (demo@subapos.test / password, dev only)
 php artisan serve               # http://localhost:8000
-php artisan test                # 55 feature tests
+php artisan test                # 80 feature tests
 php artisan schedule:work       # runs outbox:publish every minute (or add `schedule:run` to cron)
 ```
 
@@ -29,7 +29,7 @@ Payment state (`pending` → `verified` → `partially_refunded` / `refunded`) i
 | Public store | `GET /stores/{slug}`, `POST /stores/{slug}/spin`, `POST /stores/{slug}/discount-codes/check` | Spin returns a signed, single-use `reward_token` |
 | Checkout | `POST /stores/{slug}/checkouts`, `POST /checkouts/{publicId}/payments`, `GET /checkouts/{publicId}` | `GET` is how a customer resumes and tracks (unguessable id, not the order number). `POST /stores/{slug}/orders` returns 410 |
 | Provider | `POST /webhooks/payments/{provider}` | Signature `X-Signature` = HMAC-SHA256 of the raw body |
-| Sandbox | `POST /sandbox/gateway/{txn}` | actions: `approve`, `decline`, `approve_wrong_amount`, `approve_late`, `replay`, `forged`. Disabled when `PAYMENTS_MODE=live` |
+| Sandbox | `POST /sandbox/gateway/{txn}` | actions: `approve`, `decline`, `approve_wrong_amount`, `approve_late`, `replay`, `forged`. Only exists when `PAYMENTS_PROVIDER=mock` |
 | Public screen | `GET /stores/{slug}/now-serving` | Anonymous call numbers only (ready / preparing). No names, phones or items |
 | Dashboard | `GET/PUT /dashboard/storefront`, `apiResource products, categories, discount-codes` | writes: owner/manager |
 | | `GET/POST /dashboard/orders`, `PATCH /orders/{id}/status`, `POST /orders/{id}/refund` | POS: `method` = cash / momo / card. Cash needs an open shift. Discounts above 10% need owner/manager |
@@ -42,8 +42,18 @@ Payment state (`pending` → `verified` → `partially_refunded` / `refunded`) i
 
 Roles: `owner`, `manager`, `cashier`, `waiter`, `kitchen`. Every dashboard query is scoped to the user's business (other tenants' records return 404). Refunds need owner/manager and a reason, can never exceed the amount paid, and keep the original payment on record with a credit note.
 
-## Configuration (`config/payments.php`)
-`PAYMENTS_MODE` (`mock` until a licensed provider adapter exists), `PAYMENT_MERCHANT_ID`, `PAYMENT_WEBHOOK_SECRET` (**set a real secret outside local dev**).
+## Paystack
+Set `PAYMENTS_PROVIDER=paystack` and `PAYSTACK_SECRET_KEY` (use `sk_test_...` until you go live; never commit it).
+
+- **Start:** `POST /checkouts/{publicId}/payments` creates a Paystack hosted checkout (`/transaction/initialize`, amount in pesewas, `GHS`, channel `mobile_money` or `card`) and returns `attempt.checkout_url`. Send the customer there.
+- **Return page:** Paystack sends the customer back to `PAYSTACK_CALLBACK_URL` (`{slug}` and `{public_id}` are filled in) with `?reference=`. Call `POST /checkouts/{publicId}/verify` to confirm immediately.
+- **Webhook:** set `https://<api-host>/api/webhooks/payments/paystack` in the Paystack dashboard (test and live are separate). It accepts the legacy `x-paystack-signature` (HMAC-SHA512 of the raw body with the secret key) and the newer timestamped `Paystack-Signature` (needs `PAYSTACK_WEBHOOK_SECRET`, rejects anything outside 300 seconds). `PAYSTACK_VERIFY_IPS=true` also restricts senders to Paystack's published IPs. It must be reachable from the internet, so localhost needs a tunnel.
+- **Never trusted:** the webhook body only identifies the transaction. A live `GET /transaction/verify/:reference` must show `status: success`, our exact amount and currency, our reference and our checkout metadata before the order is released. If Paystack can't be reached, the webhook answers 503 so Paystack redelivers (it retries for 72 hours).
+- **Missed webhooks, failures, abandoned payments:** Paystack only sends webhooks for successful charges, so `payments:reconcile` (scheduled every 5 minutes) verifies unresolved attempts and closes ones still unpaid after a day.
+- **Refunds** (`POST /dashboard/orders/{id}/refund`) are sent to Paystack's `/refund` with a unique reference and start as `pending`. If Paystack rejects one, the whole refund (ledger included) is rolled back.
+- **Email:** Paystack requires one. `customer_email` is optional at checkout; without it a placeholder at `PAYSTACK_PLACEHOLDER_EMAIL_DOMAIN` is used. Set that to a domain you own, or collect emails, before going live.
+
+`PAYMENTS_PROVIDER=mock` (default) uses the local sandbox provider and `POST /sandbox/gateway/{txn}`. Both the sandbox and the mock webhook return 404 when Paystack is the provider.
 
 ## Model
 `businesses` → `storefronts`, `users`, `categories`, `products`, `customers`, `discount_codes`, `spin_prizes`, `checkout_intents` → `payment_attempts`, `gateway_transactions` (mock provider ledger), `webhook_events`, `payment_exceptions`, `orders` → `order_items`, `refunds`, `shifts` → `cash_movements`, `outbox_events`, `audit_logs`.
@@ -54,4 +64,4 @@ Roles: `owner`, `manager`, `cashier`, `waiter`, `kitchen`. Every dashboard query
 - **Stations:** `config/kitchen.php`. Each product has a `station`; orders split into one ticket per station.
 
 ## Not built yet (Laravel side)
-A real MoMo/card provider adapter, image uploads, reservations, an inventory ledger and recipes, staff invitations and MFA, subscriptions and the platform admin, tax rules, and a websocket/Pusher listener on the outbox event.
+Live-key testing of the Paystack adapter (it is tested against a faked Paystack API only), Paystack refund webhooks, image uploads, reservations, an inventory ledger and recipes, staff invitations and MFA, subscriptions and the platform admin, tax rules, and a websocket/Pusher listener on the outbox event.

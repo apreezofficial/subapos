@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-/** Sandbox payment provider: play the provider's side to exercise every verification path. Disabled when PAYMENTS_MODE=live. */
+/** Sandbox payment provider: play the provider's side to exercise every verification path. Only exists when PAYMENTS_PROVIDER=mock. */
 class GatewayController extends Controller
 {
     public function act(string $txn, Request $r, WebhookService $webhooks): JsonResponse

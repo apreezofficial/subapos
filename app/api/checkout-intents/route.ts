@@ -6,7 +6,7 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const r = createIntent(
     {
-      channel: "online", storeSlug: b.storeSlug, customer: b.customer, fulfilment: b.fulfilment, note: b.note,
+      channel: "online", storeSlug: b.storeSlug, customer: b.customer, email: typeof b.email === "string" ? b.email : undefined, fulfilment: b.fulfilment, note: b.note,
       table: b.table, tableToken: b.tableToken, lines: b.lines, code: b.code, pointsUsed: b.pointsUsed, rewardToken: b.rewardToken,
     },
     req.headers.get("idempotency-key"),

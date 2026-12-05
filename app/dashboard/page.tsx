@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { AlertCircle, BellRing, Eye, EyeOff, Banknote, Bike, Check, CreditCard, Drumstick, FlaskConical, LayoutGrid, Loader2, Minus, Percent, Plus, ScanBarcode, Search, ShieldCheck, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat, Wallet, X } from "lucide-react";
 import type { MenuItem, Order, TableRow } from "@/lib/db";
 import { ghs } from "@/lib/cart";
@@ -23,7 +24,7 @@ type Extra = { id: string; qty: number };
 type Line = { itemId: string; qty: number; extras: Extra[] };
 type Toast = { id: number; text: string; tone: "ok" | "bell" | "err" };
 type Shift = { id: string; floatMinor: number; cashSalesMinor: number; expectedMinor: number } | null;
-type Pending = { intentId: string; method: "momo" | "card"; totalMinor: number; status: string; txnId?: string; attempt?: string; msg?: string };
+type Pending = { intentId: string; method: "momo" | "card"; totalMinor: number; status: string; txnId?: string; attempt?: string; msg?: string; checkoutUrl?: string };
 
 export default function Terminal() {
   const [lines, setLines] = useState<Line[]>([]);
@@ -199,8 +200,9 @@ export default function Terminal() {
         clear(); loadAll();
       } else { // momo/card: wait for the gateway to confirm before anything reaches the kitchen
         const pr = await fetch(`/api/checkout-intents/${d.intent.id}/payments`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method: pay }) });
-        if (!pr.ok) throw new Error((await pr.json()).error ?? "Could not start the payment");
-        setPending({ intentId: d.intent.id, method: pay as "momo" | "card", totalMinor: d.intent.totalMinor, status: "pending" });
+        const pd = await pr.json();
+        if (!pr.ok) throw new Error(pd.error ?? "Could not start the payment");
+        setPending({ intentId: d.intent.id, method: pay as "momo" | "card", totalMinor: d.intent.totalMinor, status: "pending", checkoutUrl: pd.attempt?.checkoutUrl });
       }
     } catch (e) {
       play("error");
@@ -216,7 +218,7 @@ export default function Terminal() {
       if (!r.ok) return;
       const d = await r.json();
       const failed = d.intent.status === "awaiting_payment" && d.attempt?.status === "failed";
-      setPending((p) => (p ? { ...p, status: failed ? "failed" : d.intent.status, txnId: d.txnId } : p));
+      setPending((p) => (p ? { ...p, status: failed ? "failed" : d.intent.status, txnId: d.txnId, checkoutUrl: d.attempt?.checkoutUrl ?? p.checkoutUrl } : p));
       if (d.intent.status === "paid") { play("success"); toast("Payment confirmed. Order sent to the kitchen.", "ok"); clear(); loadAll(); setTimeout(() => setPending(null), 1200); }
     }, 1500);
     return () => clearInterval(t);
@@ -483,7 +485,14 @@ export default function Terminal() {
                 <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink ${pending.status === "pending" ? "pulse-ring bg-sun" : "bg-blush"}`}>{pending.method === "card" ? <CreditCard size={24} /> : <Smartphone size={24} />}</span>
                 <h2 className="mt-3 text-xl font-extrabold">{pending.status === "pending" ? <><Loader2 size={16} className="mr-1.5 inline animate-spin" />Waiting for payment</> : pending.status === "failed" ? "Payment failed" : pending.status === "expired" ? "Checkout expired" : pending.status === "quarantined" ? "Payment under review" : "Waiting"}</h2>
                 <p className="mt-1 text-2xl font-extrabold">{ghs(pending.totalMinor / 100)}</p>
-                <p className="mt-1 text-sm font-medium text-ink/60">{pending.status === "pending" ? "Ask the customer to approve the prompt. Nothing reaches the kitchen until it is confirmed." : pending.status === "quarantined" ? "The amount did not match. Finance will review it. No order was released." : "No order was created."}</p>
+                <p className="mt-1 text-sm font-medium text-ink/60">{pending.status === "pending" ? pending.checkoutUrl ? "Waiting for the customer to pay. Nothing reaches the kitchen until Paystack confirms it." : "Ask the customer to approve the prompt. Nothing reaches the kitchen until it is confirmed." : pending.status === "quarantined" ? "The amount did not match. Finance will review it. No order was released." : "No order was created."}</p>
+                {pending.status === "pending" && pending.checkoutUrl && (
+                  <div className="mt-4 rounded-2xl border-2 border-ink bg-cream p-3">
+                    <div className="mx-auto w-fit rounded-xl border-2 border-ink bg-white p-2"><QRCodeSVG value={pending.checkoutUrl} size={150} /></div>
+                    <p className="mt-2 text-[11px] font-bold">The customer scans this to pay with mobile money or card on their own phone.</p>
+                    <a href={pending.checkoutUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[11px] font-extrabold underline">Or open the payment page here</a>
+                  </div>
+                )}
                 {pending.msg && <p className="mt-2 rounded-lg bg-cream px-2 py-1 text-[11px] font-bold">{pending.msg}</p>}
                 {pending.status === "pending" && pending.txnId && (
                   <div className="mt-4 rounded-2xl border-2 border-dashed border-ink/40 bg-cream p-3 text-left">

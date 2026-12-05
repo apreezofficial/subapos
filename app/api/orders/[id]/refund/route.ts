@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db, fromMinor } from "@/lib/db";
 import { audit, currentShift } from "@/lib/commerce";
 import { verifyManagerPin } from "@/lib/token";
+import { PaystackError, refund as paystackRefund } from "@/lib/paystack";
 
 /** Refunds need a reason and manager approval, can never exceed what was paid, and keep the original payment intact (credit note + ledger). */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -19,9 +20,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!(amount > 0)) return NextResponse.json({ error: "Enter an amount above zero." }, { status: 400 });
   if (amount > remaining) return NextResponse.json({ error: `You can refund at most GH₵${fromMinor(remaining).toFixed(2)} on this order.` }, { status: 400 });
 
+  // Money paid through Paystack is returned through Paystack first. If that fails nothing changes here.
+  const creditNote = `CN-${String(db.refunds.length + 1).padStart(4, "0")}`;
+  const paid = [...db.attempts.values()].find((a) => a.intentId === order.intentId && a.provider === "paystack" && (a.status === "verified" || a.status === "partially_refunded"));
+  let providerStatus: string | undefined;
+  if (paid) {
+    try {
+      const res = await paystackRefund({ transaction: paid.providerTxnId, amountMinor: amount, reference: creditNote.replace("-", "_") + `_${order.id.slice(-6)}`, merchantNote: reason });
+      providerStatus = String(res.status ?? "pending");
+    } catch (e) {
+      audit("Manager", "refund.provider_failed", order.id, { amount: fromMinor(amount), error: e instanceof PaystackError ? e.message : "error" });
+      return NextResponse.json({ error: "The payment provider could not process this refund. Nothing was changed. Try again." }, { status: 502 });
+    }
+  }
+
   order.refundedMinor += amount;
   order.paymentStatus = order.refundedMinor >= order.totalMinor ? "refunded" : "partially_refunded";
-  const refund = { id: `RF-${crypto.randomBytes(3).toString("hex").toUpperCase()}`, creditNote: `CN-${String(db.refunds.length + 1).padStart(4, "0")}`, orderId: order.id, amountMinor: amount, reason, by: "Manager", at: Date.now(), status: "confirmed" as const };
+  const refund = { id: `RF-${crypto.randomBytes(3).toString("hex").toUpperCase()}`, creditNote, orderId: order.id, amountMinor: amount, reason, by: "Manager", at: Date.now(), status: "confirmed" as const, providerStatus };
   db.refunds.unshift(refund);
   const attempt = [...db.attempts.values()].find((a) => a.intentId === order.intentId && a.status === "verified");
   if (attempt) attempt.status = order.paymentStatus === "refunded" ? "refunded" : "partially_refunded";
