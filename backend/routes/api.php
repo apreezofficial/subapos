@@ -49,6 +49,8 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
     Route::patch('/orders/{order}/tickets/{station}', [Dashboard\TicketController::class, 'advance']);
     Route::post('/orders/{order}/refund', [Dashboard\OrderController::class, 'refund']);
 
+    Route::apiResource('tables', Dashboard\TableController::class)->except('show')->parameters(['tables' => 'table']);
+
     Route::get('/shift', [Dashboard\ShiftController::class, 'show']);
     Route::post('/shift/open', [Dashboard\ShiftController::class, 'open']);
     Route::post('/shift/movements', [Dashboard\ShiftController::class, 'movement']);

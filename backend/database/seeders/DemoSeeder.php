@@ -50,6 +50,10 @@ class DemoSeeder extends Seeder
             $b->products()->updateOrCreate(['name' => $name], ['price' => $price, 'is_extra' => true, 'sort_order' => 100 + $i]);
         }
 
+        foreach (range(1, 8) as $n) {
+            $b->floorTables()->updateOrCreate(['label' => (string) $n], ['zone' => $n <= 5 ? 'Indoor' : 'Patio', 'capacity' => $n <= 2 ? 2 : 4]);
+        }
+
         $b->discountCodes()->updateOrCreate(['code' => 'WELCOME'], ['percent' => 10]);
 
         if ($b->spinPrizes()->doesntExist()) {

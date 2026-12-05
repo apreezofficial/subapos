@@ -53,10 +53,11 @@ class PublicStoreTest extends ApiTestCase
 
     public function test_spin_reward_token_is_single_use(): void
     {
-        $token = null;
-        for ($i = 0; $i < 100 && ! $token; $i++) { // retry until a winning spin
-            $token = $this->postJson('/api/stores/a-plus-restaurant/spin')->assertOk()->json('reward_token');
-        }
+        // Only a winning prize exists, so the spin is deterministic (and never hits the rate limit).
+        $biz = Business::where('slug', 'a-plus-restaurant')->first();
+        $biz->spinPrizes()->delete();
+        $biz->spinPrizes()->create(['label' => '10% OFF', 'kind' => 'percent', 'value' => 10, 'weight' => 1]);
+        $token = $this->postJson('/api/stores/a-plus-restaurant/spin')->assertOk()->json('reward_token');
         $this->assertNotNull($token);
 
         $first = $this->intent($this->items('Beef Stew', 2), ['reward_token' => $token])->assertCreated()->json('intent.total_minor');
@@ -78,12 +79,11 @@ class PublicStoreTest extends ApiTestCase
 
     public function test_a_reward_is_not_lost_when_the_cart_is_rejected(): void
     {
-        // Find a free-item prize, which makes a single-item cart cost GH₵0 and be refused.
-        $token = null;
-        for ($i = 0; $i < 200 && ! $token; $i++) {
-            $res = $this->postJson('/api/stores/a-plus-restaurant/spin')->json();
-            if (($res['prize']['kind'] ?? '') === 'free_item') $token = $res['reward_token'];
-        }
+        // A free-item prize makes a single-item cart cost GH₵0, which is refused.
+        $biz = Business::where('slug', 'a-plus-restaurant')->first();
+        $biz->spinPrizes()->delete();
+        $biz->spinPrizes()->create(['label' => 'FREE ITEM', 'kind' => 'free_item', 'weight' => 1]);
+        $token = $this->postJson('/api/stores/a-plus-restaurant/spin')->assertOk()->json('reward_token');
         $this->assertNotNull($token);
 
         $this->intent($this->items('Beef Stew', 1), ['reward_token' => $token])->assertUnprocessable();

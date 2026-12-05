@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\Models\CheckoutIntent;
 use App\Models\Customer;
+use App\Models\FloorTable;
 use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\OrderTicket;
 use App\Models\OutboxEvent;
 use App\Models\Product;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /** The single place an order is created. Call it only inside the transaction that verified the payment. */
@@ -62,6 +64,11 @@ class OrderReleaseService
         }
         foreach ($groups as $st => $lines) {
             OrderTicket::create(['order_id' => $order->id, 'station' => $st, 'status' => 'queued', 'lines' => $lines]);
+        }
+
+        if ($i->table_label) {
+            FloorTable::where('business_id', $i->business_id)->where('label', $i->table_label)
+                ->update(['state' => 'occupied', 'version' => DB::raw('version + 1')]);
         }
 
         if ($i->discount_code_id) DiscountCode::where('id', $i->discount_code_id)->increment('used_count');
