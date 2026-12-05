@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Public;
+use App\Http\Controllers\Sandbox;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'pastapos-api']));
@@ -22,9 +23,17 @@ Route::prefix('stores/{slug}')->group(function () {
     Route::get('/', [Public\StoreController::class, 'show']);
     Route::post('/spin', [Public\StoreController::class, 'spin'])->middleware('throttle:20,1');
     Route::post('/discount-codes/check', [Public\StoreController::class, 'checkCode'])->middleware('throttle:30,1');
-    Route::post('/orders', [Public\OrderController::class, 'store'])->middleware('throttle:20,1');
-    Route::get('/orders/{code}', [Public\OrderController::class, 'show']);
+    // Payment-first: customers create a checkout intent, never an order.
+    Route::post('/checkouts', [Public\CheckoutController::class, 'store'])->middleware('throttle:20,1');
+    Route::post('/orders', fn () => response()->json(['message' => 'Orders are created only after verified payment. Use /checkouts.'], 410));
 });
+Route::post('/checkouts/{publicId}/payments', [Public\CheckoutController::class, 'pay'])->middleware('throttle:30,1');
+Route::get('/checkouts/{publicId}', [Public\CheckoutController::class, 'show']);
+
+// Payment provider callbacks. Authenticated by signature, then verified against the provider's own record.
+Route::post('/webhooks/payments/{provider}', [Public\WebhookController::class, 'handle']);
+// Sandbox provider (disabled when PAYMENTS_MODE=live)
+Route::post('/sandbox/gateway/{txn}', [Sandbox\GatewayController::class, 'act']);
 
 // Dashboard (staff), scoped to the signed-in user's business
 Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
@@ -36,5 +45,14 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
     Route::apiResource('discount-codes', Dashboard\DiscountCodeController::class)->except('show')->parameters(['discount-codes' => 'discountCode']);
     Route::apiResource('orders', Dashboard\OrderController::class)->only(['index', 'show', 'store']);
     Route::patch('/orders/{order}/status', [Dashboard\OrderController::class, 'updateStatus']);
-    Route::post('/orders/{order}/paid', [Dashboard\OrderController::class, 'markPaid']);
+    Route::post('/orders/{order}/refund', [Dashboard\OrderController::class, 'refund']);
+
+    Route::get('/shift', [Dashboard\ShiftController::class, 'show']);
+    Route::post('/shift/open', [Dashboard\ShiftController::class, 'open']);
+    Route::post('/shift/movements', [Dashboard\ShiftController::class, 'movement']);
+    Route::post('/shift/close', [Dashboard\ShiftController::class, 'close']);
+
+    Route::get('/payments', [Dashboard\PaymentController::class, 'index']);
+    Route::post('/payment-exceptions/{exception}/resolve', [Dashboard\PaymentController::class, 'resolve']);
+    Route::get('/qr-tokens', [Dashboard\PaymentController::class, 'qrTokens']);
 });

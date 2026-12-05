@@ -33,20 +33,76 @@ class DashboardTest extends ApiTestCase
         $this->assertDatabaseHas('products', ['id' => $foreign->id]);
     }
 
-    public function test_pos_order_and_kitchen_status_flow(): void
+    public function test_cash_sale_needs_an_open_shift_then_flows_through_the_kitchen(): void
     {
         $h = $this->owner();
-        $p = Product::where('name', 'Banku')->first();
+        $sale = fn (array $extra = []) => $this->postJson('/api/dashboard/orders', [
+            'kind' => 'dine_in', 'table_label' => '4', 'method' => 'cash', 'items' => $this->items('Banku', 2),
+        ] + $extra, $h);
 
-        $order = $this->postJson('/api/dashboard/orders', [
-            'table_label' => 'Table 4', 'items' => [['product_id' => $p->id, 'quantity' => 2]],
-        ], $h)->assertCreated()->assertJsonPath('data.channel', 'in_store')->assertJsonPath('data.total', '80.00')->json('data');
+        $sale()->assertStatus(409); // no shift yet: no cash
+        $this->postJson('/api/dashboard/shift/open', ['float_minor' => 10000], $h)->assertCreated();
+
+        $order = $sale()->assertCreated()->assertJsonPath('data.channel', 'in_store')->assertJsonPath('data.total_minor', 8000)
+            ->assertJsonPath('data.payment_status', 'verified')->json('data');
 
         foreach (['preparing', 'ready', 'picked_up'] as $expected) {
             $this->patchJson("/api/dashboard/orders/{$order['id']}/status", [], $h)->assertOk()->assertJsonPath('data.status', $expected);
         }
         $this->patchJson("/api/dashboard/orders/{$order['id']}/status", [], $h)->assertUnprocessable();
         $this->getJson('/api/dashboard/stats/today', $h)->assertOk()->assertJsonPath('orders', 1)->assertJsonPath('sales', 80);
+        $this->getJson('/api/dashboard/shift', $h)->assertOk()->assertJsonPath('shift.cash_sales_minor', 8000)->assertJsonPath('shift.expected_minor', 18000);
+    }
+
+    public function test_card_and_momo_at_the_terminal_wait_for_the_gateway(): void
+    {
+        $h = $this->owner();
+        $intent = $this->postJson('/api/dashboard/orders', ['kind' => 'takeaway', 'method' => 'momo', 'items' => $this->items('Banku')], $h)
+            ->assertCreated()->json('intent');
+        $this->assertSame(0, \App\Models\Order::count());
+
+        $txn = $this->startPay($intent['public_id'])->assertCreated()->json('attempt.txn_id');
+        $this->gateway($txn, 'approve')->assertJsonPath('results.0.outcome', 'released');
+        $this->assertSame(1, \App\Models\Order::count());
+    }
+
+    public function test_discounts_above_the_limit_need_a_manager_and_are_audited(): void
+    {
+        $this->postJson('/api/dashboard/shift/open', ['float_minor' => 0], $this->owner())->assertCreated();
+        $biz = Business::where('slug', 'a-plus-restaurant')->first();
+        User::create(['name' => 'Waiter', 'email' => 'w@subapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'waiter']);
+        $waiter = $this->login('w@subapos.test');
+        $owner = $this->owner();
+        $this->app['auth']->forgetGuards();
+
+        $body = fn (int $pct) => ['method' => 'cash', 'items' => $this->items('Assorted Meat Noodles'), 'discount' => ['type' => 'percent', 'value' => $pct, 'reason' => 'Regular guest']];
+        $this->postJson('/api/dashboard/orders', $body(25), $waiter)->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/dashboard/orders', $body(5), $waiter)->assertCreated()->assertJsonPath('data.total_minor', 15200);
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/dashboard/orders', $body(25), $owner)->assertCreated()->assertJsonPath('data.total_minor', 12000);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'discount.denied']);
+    }
+
+    public function test_refunds_need_a_manager_reason_and_never_exceed_what_was_paid(): void
+    {
+        $h = $this->owner();
+        $this->postJson('/api/dashboard/shift/open', ['float_minor' => 0], $h);
+        $order = $this->postJson('/api/dashboard/orders', ['method' => 'cash', 'items' => $this->items('Assorted Meat Noodles')], $h)->json('data');
+        $url = "/api/dashboard/orders/{$order['id']}/refund";
+
+        $biz = Business::where('slug', 'a-plus-restaurant')->first();
+        User::create(['name' => 'Chef', 'email' => 'chef2@subapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'kitchen']);
+        $chef = $this->login('chef2@subapos.test');
+        $this->postJson($url, ['reason' => 'x'], $chef)->assertForbidden();
+        $this->app['auth']->forgetGuards();
+
+        $this->postJson($url, [], $h)->assertUnprocessable(); // reason required
+        $this->postJson($url, ['reason' => 'cold', 'amount_minor' => 99999], $h)->assertUnprocessable();
+        $this->postJson($url, ['reason' => 'cold', 'amount_minor' => 5000], $h)->assertOk()->assertJsonPath('order.payment_status', 'partially_refunded');
+        $this->postJson($url, ['reason' => 'again', 'amount_minor' => 11001], $h)->assertUnprocessable(); // only 11000 left
+        $this->postJson($url, ['reason' => 'rest'], $h)->assertOk()->assertJsonPath('order.payment_status', 'refunded')->assertJsonPath('order.refunded_minor', 16000);
+        $this->assertSame(2, \App\Models\Refund::count());
     }
 
     public function test_kitchen_role_cannot_edit_menu_but_can_move_orders(): void

@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Business;
+use App\Models\CheckoutIntent;
+use App\Services\CheckoutService;
+use App\Services\PaymentService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** Customers never create orders. They create a checkout intent, pay, and the order is released after server verification. */
+class CheckoutController extends Controller
+{
+    public function store(string $slug, Request $r, CheckoutService $checkout): JsonResponse
+    {
+        $business = Business::where('slug', $slug)->firstOrFail();
+        $d = $r->validate([
+            'customer_name' => 'required|string|max:120',
+            'customer_phone' => 'required|string|max:30',
+            'fulfilment' => 'sometimes|in:pickup,delivery',
+            'note' => 'nullable|string|max:500',
+            'table_label' => 'nullable|string|max:30',
+            'table_token' => 'nullable|string|max:64',
+            'items' => 'required|array|min:1|max:100',
+            'items.*.product_id' => 'required|integer',
+            'items.*.quantity' => 'required|integer|min:1|max:99',
+            'points_used' => 'sometimes|integer|min:0',
+            'discount_code' => 'nullable|string|max:40',
+            'reward_token' => 'nullable|string',
+        ]);
+
+        $key = $r->header('Idempotency-Key');
+        $intent = $checkout->create($business, $d, $key ? substr($key, 0, 100) : null);
+
+        return response()->json(['intent' => $this->summary($intent)], $intent->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function pay(string $publicId, Request $r, PaymentService $payments): JsonResponse
+    {
+        $intent = CheckoutIntent::where('public_id', $publicId)->firstOrFail();
+        $d = $r->validate(['method' => 'required|string']);
+        $attempt = $payments->start($intent, $d['method']);
+
+        return response()->json(['attempt' => ['status' => $attempt->status, 'method' => $attempt->method, 'txn_id' => $attempt->provider_txn_id]], 201);
+    }
+
+    /** Payment status and, once released, the order. The unguessable id is the only way to look an order up. */
+    public function show(string $publicId): JsonResponse
+    {
+        $intent = CheckoutIntent::where('public_id', $publicId)->with('order.items')->firstOrFail()->refreshStatus();
+        $attempt = $intent->attempts()->latest('id')->first();
+        $order = $intent->order;
+
+        return response()->json([
+            'intent' => $this->summary($intent),
+            'attempt' => $attempt ? ['status' => $attempt->status, 'method' => $attempt->method] : null,
+            'order' => $order ? [
+                'code' => $order->code, 'status' => $order->status, 'fulfilment' => $order->fulfilment, 'total_minor' => $order->total_minor,
+                'payment_status' => $order->payment_status, 'items' => $order->items,
+                'collection_code' => in_array($order->status, ['ready', 'picked_up'], true) ? $order->collection_code : null,
+            ] : null,
+        ]);
+    }
+
+    private function summary(CheckoutIntent $i): array
+    {
+        return ['public_id' => $i->public_id, 'reference' => $i->reference, 'status' => $i->status, 'total_minor' => (int) $i->total_minor, 'currency' => $i->currency, 'expires_at' => $i->expires_at->toIso8601String(), 'table_label' => $i->table_label];
+    }
+}

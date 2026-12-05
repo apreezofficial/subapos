@@ -2,10 +2,18 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Models\CashMovement;
 use App\Models\Order;
-use App\Services\OrderService;
+use App\Models\PaymentAttempt;
+use App\Models\Product;
+use App\Models\Refund;
+use App\Models\Shift;
+use App\Services\CheckoutService;
+use App\Services\OrderReleaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class OrderController extends DashboardController
@@ -24,27 +32,69 @@ class OrderController extends DashboardController
         return response()->json(['data' => $this->owned($r, $order)->load('items')]);
     }
 
-    /** POS terminal / waiter app: staff create an in-store order. */
-    public function store(Request $r, OrderService $orders): JsonResponse
+    /**
+     * Terminal checkout. Cash is confirmed by the cashier and needs an open shift. Mobile money and card return a checkout
+     * intent that the customer pays through the gateway; the kitchen only sees the order after verification.
+     */
+    public function store(Request $r, CheckoutService $checkout, OrderReleaseService $release): JsonResponse
     {
+        $b = $this->business($r);
         $d = $r->validate([
-            'customer_name' => 'sometimes|string|max:120',
-            'customer_phone' => 'nullable|string|max:30',
+            'kind' => 'sometimes|in:dine_in,takeaway,delivery',
             'table_label' => 'nullable|string|max:30',
-            'fulfilment' => 'sometimes|in:pickup,delivery,dine_in',
-            'payment_method' => 'sometimes|in:pay_at_pickup,momo,card,cash',
+            'method' => 'required|in:cash,momo,card',
+            'tag' => 'nullable|string|max:6',
             'note' => 'nullable|string|max:500',
             'items' => 'required|array|min:1|max:100',
             'items.*.product_id' => 'required|integer',
             'items.*.quantity' => 'required|integer|min:1|max:99',
-            'discount_code' => 'nullable|string|max:40',
+            'discount.type' => 'required_with:discount|in:percent,amount',
+            'discount.value' => 'required_with:discount|numeric|min:0.01',
+            'discount.reason' => 'required_with:discount|string|max:200',
         ]);
-        $d['customer_name'] ??= $d['table_label'] ?? 'Walk-in';
-        $d['channel'] = 'in_store';
+        $kind = $d['kind'] ?? 'dine_in';
 
-        $order = $orders->place($this->business($r), $d, $r->user());
-        $this->audit($r, 'order.created', $order);
-        return response()->json(['data' => $order], 201);
+        $staffDiscount = null;
+        if (! empty($d['discount'])) {
+            $subtotal = (int) Product::where('business_id', $b->id)->whereIn('id', collect($d['items'])->pluck('product_id'))->get()->keyBy('id')
+                ->sum(fn ($p) => (int) round(((float) $p->price) * 100) * (collect($d['items'])->firstWhere('product_id', $p->id)['quantity'] ?? 0));
+            $pct = $d['discount']['type'] === 'percent' ? (float) $d['discount']['value'] : ($subtotal > 0 ? $d['discount']['value'] * 100 * 100 / $subtotal : 0);
+            if ($pct > config('payments.discount_limit_percent')) {
+                $this->audit($r, 'discount.denied', null, ['pct' => round($pct)]);
+                $this->allow($r, ['owner', 'manager']); // above the limit needs a manager
+            }
+            $staffDiscount = ['type' => $d['discount']['type'], 'value' => (float) $d['discount']['value']];
+            $this->audit($r, 'discount.applied', null, $d['discount']);
+        }
+
+        $shift = Shift::where('business_id', $b->id)->whereNull('closed_at')->latest('id')->first();
+        abort_if($d['method'] === 'cash' && ! $shift, 409, 'Open a shift before taking cash.');
+
+        $label = $kind === 'dine_in' ? 'Table '.($d['table_label'] ?? '?') : ($kind === 'takeaway' ? 'Takeaway' : 'Delivery');
+        $intent = $checkout->create($b, [
+            'customer_name' => $label, 'customer_phone' => null, 'fulfilment' => $kind === 'delivery' ? 'delivery' : 'pickup',
+            'note' => $d['note'] ?? null, 'tag' => $d['tag'] ?? null, 'items' => $d['items'], 'table_label' => $kind === 'dine_in' ? ($d['table_label'] ?? null) : null,
+            'staff_discount' => $staffDiscount,
+        ], null, 'pos');
+
+        if ($d['method'] !== 'cash') {
+            return response()->json(['intent' => ['public_id' => $intent->public_id, 'status' => $intent->status, 'total_minor' => (int) $intent->total_minor]], 201);
+        }
+
+        $order = DB::transaction(function () use ($intent, $release, $shift, $r) {
+            PaymentAttempt::create([
+                'checkout_intent_id' => $intent->id, 'method' => 'cash', 'provider' => 'cashier', 'provider_txn_id' => 'CASH-'.strtoupper(Str::random(8)),
+                'amount_minor' => $intent->total_minor, 'currency' => 'GHS', 'status' => 'verified', 'verified_at' => now(),
+            ]);
+            $order = $release->release($intent, 'cash');
+            $order->update(['created_by' => $r->user()->id]);
+            $intent->update(['status' => 'paid', 'order_id' => $order->id]);
+            $shift->increment('cash_sales_minor', $intent->total_minor);
+            return $order;
+        });
+        $this->audit($r, 'cash.received', $order, ['amount_minor' => $order->total_minor, 'shift' => $shift->id]);
+
+        return response()->json(['data' => $order->load('items')], 201);
     }
 
     /** Kitchen: advance to next status, or set one explicitly. */
@@ -63,11 +113,30 @@ class OrderController extends DashboardController
         return response()->json(['data' => $order->fresh('items')]);
     }
 
-    public function markPaid(Request $r, Order $order): JsonResponse
+    /** Refunds need an owner or manager and a reason, can never exceed what was paid, and keep the original payment intact. */
+    public function refund(Request $r, Order $order): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager', 'waiter']);
-        $this->owned($r, $order)->update(['payment_status' => 'paid']);
-        $this->audit($r, 'order.paid', $order);
-        return response()->json(['data' => $order->fresh()]);
+        $this->allow($r, ['owner', 'manager']);
+        $this->owned($r, $order);
+        $d = $r->validate(['reason' => 'required|string|max:200', 'amount_minor' => 'sometimes|integer|min:1']);
+
+        return DB::transaction(function () use ($r, $order, $d) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            $remaining = $order->total_minor - $order->refunded_minor;
+            $amount = $d['amount_minor'] ?? $remaining;
+            abort_if($amount > $remaining, 422, sprintf('You can refund at most GH₵%.2f on this order.', $remaining / 100));
+
+            $refund = Refund::create(['order_id' => $order->id, 'user_id' => $r->user()->id, 'credit_note' => 'CN-'.strtoupper(Str::random(8)), 'amount_minor' => $amount, 'reason' => $d['reason']]);
+            $order->update(['refunded_minor' => $order->refunded_minor + $amount, 'payment_status' => ($order->refunded_minor + $amount) >= $order->total_minor ? 'refunded' : 'partially_refunded']);
+            PaymentAttempt::whereHas('intent', fn ($q) => $q->where('order_id', $order->id))->where('status', 'verified')
+                ->update(['status' => $order->payment_status]);
+
+            if ($order->payment_method === 'cash' && ($shift = Shift::where('business_id', $order->business_id)->whereNull('closed_at')->latest('id')->first())) {
+                CashMovement::create(['shift_id' => $shift->id, 'type' => 'out', 'amount_minor' => $amount, 'reason' => "Refund {$order->code}"]);
+            }
+            $this->audit($r, 'refund', $order, ['amount_minor' => $amount, 'reason' => $d['reason'], 'credit_note' => $refund->credit_note]);
+
+            return response()->json(['refund' => $refund, 'order' => $order->fresh()]);
+        });
     }
 }

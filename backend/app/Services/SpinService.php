@@ -50,6 +50,12 @@ class SpinService
         }
         if (($p['b'] ?? null) !== $business->id || ! Cache::pull("spin:{$p['n']}")) return null;
 
-        return ['kind' => $p['k'], 'value' => (float) $p['v']];
+        return ['kind' => $p['k'], 'value' => (float) $p['v'], 'nonce' => $p['n']];
+    }
+
+    /** Gives a reward back when the checkout it was applied to is rejected, so the customer doesn't lose a one-time prize. */
+    public function restore(string $nonce): void
+    {
+        Cache::put("spin:$nonce", true, now()->addMinutes(self::TTL_MINUTES));
     }
 }

@@ -13,16 +13,18 @@ class Order extends Model
     protected $fillable = [
         'business_id', 'customer_id', 'created_by', 'code', 'channel', 'table_label', 'customer_name', 'customer_phone',
         'fulfilment', 'payment_method', 'payment_status', 'status', 'note', 'subtotal', 'points_used', 'discount_total', 'total',
+        'checkout_intent_id', 'total_minor', 'refunded_minor', 'collection_code', 'paid_at',
     ];
 
     protected function casts(): array
     {
-        return ['subtotal' => 'decimal:2', 'discount_total' => 'decimal:2', 'total' => 'decimal:2'];
+        return ['subtotal' => 'decimal:2', 'discount_total' => 'decimal:2', 'total' => 'decimal:2', 'paid_at' => 'datetime'];
     }
 
     public function items(): HasMany { return $this->hasMany(OrderItem::class); }
     public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
     public function business(): BelongsTo { return $this->belongsTo(Business::class); }
+    public function checkoutIntent(): BelongsTo { return $this->belongsTo(CheckoutIntent::class); }
 
     public function nextStatus(): ?string
     {

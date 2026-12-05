@@ -1,0 +1,52 @@
+# PastaPOS PRD v1.1: build status
+
+Source: *PastaPOS PRD v1.1* (Geeks Global Solutions), 03 Dec 2026. This file records what is built, where, and what is not. "Demo" = the Next.js app in this repo (in-memory data, same rules as the PRD). "Laravel" = `backend/`.
+
+## Decisions made while building
+- **Brand:** renamed to PastaPOS in the UI, docs and manifest. The `subapos.com` domain, `info@subapos.com`, the repo name and local storage keys were left alone until the domain is confirmed (PRD section 10).
+- **Stack:** the PRD recommends ASP.NET Core. The project uses Next.js + Laravel, so the same rules are implemented there.
+- **Status naming:** the PRD's `paid_queued` is `placed` in code. Payment status is a separate field.
+- **Manager approval:** the demo uses a manager PIN (default `1234`, set `MANAGER_PIN`). Laravel uses roles instead.
+- **Realtime:** Pusher instead of SignalR (alerts only; polling remains the fallback).
+
+## Release rule (section 3): done in the demo and in Laravel
+| ID | Status |
+|---|---|
+| PAY-01 unpaid never reaches kitchen/queue/notifications | Done. Orders are created only after verification. Direct order creation returns 410 |
+| PAY-02 exact verified payment -> exactly one order | Done (Laravel also consumes stock and writes an outbox event) |
+| PAY-03 forged webhook / wrong amount, currency or merchant | Done. Signature check, then re-read of the provider record; mismatches are quarantined |
+| PAY-04 duplicate and concurrent webhooks | Done. Event-id dedupe, row locks (Laravel), unique one-order-per-intent |
+| PAY-05 late payment after expiry | Done. Released only if price and stock are unchanged, else quarantined for refund |
+| PAY-06 timeout / lost browser | Done for the customer side: status page resumes by checkout id. Timeout polling backoff and a reconciliation worker are not built |
+| PAY-07 refund + chargeback preserve ledger | Refunds: done (partial/full, credit note, capped, audited). Chargeback/dispute flow: not built |
+| Integer minor units | Verified amounts are integer pesewas end to end. Legacy display fields keep decimals |
+| Cash only by an authorised cashier with an open shift | Done |
+| No pay-later | Done. "Pay at pickup" removed everywhere |
+| Real MoMo/card provider | **Not built.** A sandbox provider stands in. Needs your provider choice and merchant credentials |
+
+## Video-derived modules (section 11)
+| ID | Demo | Laravel |
+|---|---|---|
+| POS-11 barcode scan | Done (keyboard-wedge + typed; unknown codes refused) | not yet |
+| POS-12 discount limits + approval, refunds | Done (10% limit, reason, manager PIN, audit) | Done (role-based) |
+| POS-13 kitchen ticket only after verified payment | Done | Done (order exists only after payment) |
+| TAB-11 floor states + concurrency | Done (5 states, optimistic version check) | not yet |
+| TAB-12/13 reservations | Not built | not yet |
+| KIT-11 stations, split tickets, order ready only when all ready | Done | not yet |
+| PICK-11 now-serving screen + collection code handover | Done (numbers only on the public screen, duplicate handover blocked) | not yet |
+| WEB-01 / QR-01 signed table tokens | Done | Done |
+| ORD-12 customer timeline + scoped tracking | Done (private checkout id, collection code when ready) | Done |
+| REP-11 X-report (non-closing) + shifts | Done | Shifts done, X-report endpoint not yet |
+| WEB-11 draft/publish/restore themes, live hours | Builder with live preview exists. Draft/restore history and opening hours not built | not yet |
+| LOY-11, GAME-11 | Points and a server-decided spin wheel exist (signed single-use reward). Spend rules, expiry, campaigns and legal gating not built | partial |
+| WA-11, AI-11, OFF-11 | Not built (marketing mockups only) | not yet |
+| OFF-12 connection status / cached shell | PWA offline shell only. No sync queue or status banner | n/a |
+
+## Not started
+Inventory ledger, recipes and reservations (INV-01/02), suppliers and purchase orders, expenses, multi-branch, staff invitations and MFA, subscriptions and the platform admin, SaaS billing, tax rules, row-level isolation, outbox publisher worker, settlement reconciliation against provider files, and the 16-week plan's hardening work (security review, load and restore tests).
+
+## Run the checks
+```bash
+npm run dev && npm run test:payments      # 39 payment-gate and operations checks against the demo API
+cd backend && php artisan test            # 33 feature tests
+```

@@ -53,3 +53,6 @@ Not yet: auth/tenants, real database, payments (MoMo/card), POS/waiter/inventory
 ## Update: marketing pages + Laravel API
 - Marketing site now has its own pages: `/features`, `/storefront`, `/pricing`, `/faq` (shared sections in `components/marketing.tsx`), responsive down to 390px.
 - `backend/` has the full multi-tenant schema, auth, public store/order/spin endpoints, dashboard CRUD and 15 passing tests. See `backend/README.md`. **Not connected to the frontend yet.**
+
+## Update: payment-first (PRD v1.1)
+Orders now exist only after the server verifies full payment (checkout intent, signed webhook, provider re-check, atomic release, quarantine). See `docs/PRD-STATUS.md` for the full built / not-built table.
