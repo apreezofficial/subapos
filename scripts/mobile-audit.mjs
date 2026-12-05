@@ -1,6 +1,6 @@
 // Phone audit: opens every screen on a 390px touch viewport and reports inputs under 16px (iOS Safari zooms on those) and horizontal overflow.
 // Run with the app up:  node scripts/mobile-audit.mjs   (BASE=http://localhost:3000 by default; needs Google Chrome on macOS)
-import { spawn } from "node:child_process"; import fs from "node:fs";
+import { spawn } from "node:child_process";
 const C = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const p = spawn(C, ["--headless=new","--disable-gpu","--remote-debugging-port=9360","--window-size=390,844","--user-data-dir=/private/tmp/claude-501/s/518123139091/scratchpad/prof6","about:blank"],{stdio:"ignore"});

@@ -93,15 +93,15 @@ export const MERCHANT_ID = "MERCH-PASTA-DEMO";
 const img = (q: string) => `https://images.unsplash.com/${q}?auto=format&fit=crop&w=600&q=70`;
 
 export const MENU: MenuItem[] = [
-  { id: "m1", name: "1/4 Fried Chicken", price: 80, category: "Chicken", station: "grill", barcode: "6001000000011", image: img("photo-1626645738196-c2a7c87a8f58"), description: "Crispy fried quarter chicken with pepper sauce." },
-  { id: "m2", name: "1/4 Grilled Chicken", price: 82, category: "Chicken", station: "grill", barcode: "6001000000028", image: img("photo-1598103442097-8b74394b95c6"), description: "Charcoal grilled quarter chicken." },
-  { id: "m3", name: "Assorted Meat Noodles", price: 160, category: "Noodles", station: "wok", barcode: "6001000000035", image: img("photo-1569718212165-3a8278d5f624"), description: "Noodles with beef, chicken and sausage." },
-  { id: "m4", name: "Assorted Meat Jollof", price: 120, category: "Rice", station: "pots", barcode: "6001000000042", image: img("photo-1604329760661-e71dc83f8f26"), description: "Smoky jollof with assorted meat." },
-  { id: "m5", name: "Banku", price: 40, category: "Local", station: "pots", barcode: "6001000000059", image: img("photo-1606850780554-b55ea4dd0b70"), description: "Banku with hot pepper and tilapia." },
-  { id: "m6", name: "Beef Waakye", price: 70, category: "Rice", station: "pots", barcode: "6001000000066", image: img("photo-1547592180-85f173990554"), description: "Waakye with beef, egg and gari." },
-  { id: "m7", name: "Beef & Green Pepper Noodles", price: 110, category: "Noodles", station: "wok", barcode: "6001000000073", image: img("photo-1582878826629-29b7ad1cdc43"), description: "Stir-fried noodles with beef strips." },
-  { id: "m8", name: "Beef & Green Pepper Sauce", price: 95, category: "Local", station: "pots", barcode: "6001000000080", image: img("photo-1544025162-d76694265947"), description: "Beef in green pepper sauce." },
-  { id: "m9", name: "Beef Stew", price: 60, category: "Local", station: "pots", barcode: "6001000000097", image: img("photo-1547592166-23ac45744acd"), description: "Rich tomato beef stew." },
+  { id: "m1", name: "1/4 Fried Chicken", price: 80, category: "Chicken", station: "grill", barcode: "6001000000018", image: img("photo-1626645738196-c2a7c87a8f58"), description: "Crispy fried quarter chicken with pepper sauce." },
+  { id: "m2", name: "1/4 Grilled Chicken", price: 82, category: "Chicken", station: "grill", barcode: "6001000000025", image: img("photo-1598103442097-8b74394b95c6"), description: "Charcoal grilled quarter chicken." },
+  { id: "m3", name: "Assorted Meat Noodles", price: 160, category: "Noodles", station: "wok", barcode: "6001000000032", image: img("photo-1569718212165-3a8278d5f624"), description: "Noodles with beef, chicken and sausage." },
+  { id: "m4", name: "Assorted Meat Jollof", price: 120, category: "Rice", station: "pots", barcode: "6001000000049", image: img("photo-1604329760661-e71dc83f8f26"), description: "Smoky jollof with assorted meat." },
+  { id: "m5", name: "Banku", price: 40, category: "Local", station: "pots", barcode: "6001000000056", image: img("photo-1606850780554-b55ea4dd0b70"), description: "Banku with hot pepper and tilapia." },
+  { id: "m6", name: "Beef Waakye", price: 70, category: "Rice", station: "pots", barcode: "6001000000063", image: img("photo-1547592180-85f173990554"), description: "Waakye with beef, egg and gari." },
+  { id: "m7", name: "Beef & Green Pepper Noodles", price: 110, category: "Noodles", station: "wok", barcode: "6001000000070", image: img("photo-1582878826629-29b7ad1cdc43"), description: "Stir-fried noodles with beef strips." },
+  { id: "m8", name: "Beef & Green Pepper Sauce", price: 95, category: "Local", station: "pots", barcode: "6001000000087", image: img("photo-1544025162-d76694265947"), description: "Beef in green pepper sauce." },
+  { id: "m9", name: "Beef Stew", price: 60, category: "Local", station: "pots", barcode: "6001000000094", image: img("photo-1547592166-23ac45744acd"), description: "Rich tomato beef stew." },
   // Extras: shown as "Additions" in the product modal, hidden from the main grid.
   { id: "x1", name: "Pepper", price: 3, category: "Extras", station: "pots", image: "", description: "" },
   { id: "x2", name: "Fried Egg", price: 5, category: "Extras", station: "pots", image: "", description: "" },

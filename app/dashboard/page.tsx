@@ -8,6 +8,7 @@ import type { MenuItem, Order, TableRow } from "@/lib/db";
 import { ghs } from "@/lib/cart";
 import { play } from "@/lib/sounds";
 import ProductModal from "@/components/ProductModal";
+import BarcodeScanner from "@/components/BarcodeScanner";
 
 const SLUG = "a-plus-restaurant";
 const STORE_KEY = "subapos:pos-lines";
@@ -42,7 +43,7 @@ export default function Terminal() {
   const [pay, setPay] = useState<"cash" | "momo" | "card">("cash");
   const [note, setNote] = useState("");
   const [tag, setTag] = useState("");
-  const [scan, setScan] = useState("");
+  const [scanning, setScanning] = useState(false);
   const [disc, setDisc] = useState({ on: false, type: "percent" as "percent" | "amount", value: "", reason: "" });
   const [approval, setApproval] = useState<{ pin: string; error: string } | null>(null);
   const [shiftForm, setShiftForm] = useState<string | null>(null);
@@ -142,13 +143,19 @@ export default function Terminal() {
   const clear = () => { play("remove"); setLines([]); setNote(""); setTag(""); setError(""); setDisc({ on: false, type: "percent", value: "", reason: "" }); };
 
   /* ---- barcode: keyboard-wedge scanner (fast keystrokes + Enter) or typed into the scan box ---- */
-  const handleCode = useCallback((raw: string) => {
+  /** Looks the code up and adds the item. Known codes add, unknown ones are refused and never silently added. */
+  const lookupCode = useCallback((raw: string): { ok: boolean; label: string } => {
     const code = raw.trim();
-    if (!code) return;
     const item = menu.find((m) => m.barcode === code);
-    if (item) { addLine(item.id); play("add"); toast(`Added ${item.name}`, "ok"); }
-    else { play("error"); toast(`No item with barcode ${code}. Search by name instead.`, "err"); }
-  }, [menu, addLine, toast]);
+    if (item) { addLine(item.id); play("add"); return { ok: true, label: `Added ${item.name}` }; }
+    play("error");
+    return { ok: false, label: `No item with barcode ${code}. Search by name instead.` };
+  }, [menu, addLine]);
+  const handleCode = useCallback((raw: string) => { // hardware scanners (they type the code fast, then Enter)
+    if (!raw.trim()) return;
+    const r = lookupCode(raw);
+    toast(r.label, r.ok ? "ok" : "err");
+  }, [lookupCode, toast]);
   const codeRef = useRef(handleCode);
   useEffect(() => { codeRef.current = handleCode; }, [handleCode]);
   useEffect(() => {
@@ -284,10 +291,7 @@ export default function Terminal() {
               <button key={n} data-sound="toggle" onClick={() => pickCols(n)} aria-label={`${n} columns`} aria-pressed={cols === n} className={`h-6 w-6 rounded-full text-[11px] font-extrabold transition ${cols === n ? "bg-ink text-white" : "text-ink/60 hover:bg-cream"}`}>{n}</button>
             ))}
           </div>
-          <div className="relative w-full sm:w-44">
-            <ScanBarcode size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
-            <input value={scan} onChange={(e) => setScan(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { handleCode(scan); setScan(""); } }} placeholder="Scan barcode" aria-label="Scan or type a barcode" className="field !rounded-full !py-2 !pl-9 !text-[13px]" />
-          </div>
+          <button onClick={() => setScanning(true)} aria-label="Scan a barcode with the camera" className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-sun px-4 py-2 text-[13px] font-extrabold transition hover:-translate-y-0.5 sm:w-auto"><ScanBarcode size={15} /> Scan barcode</button>
           <div className="relative w-full sm:w-52">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" className="field !rounded-full !py-2 !pl-9 !text-[13px]" />
@@ -451,6 +455,8 @@ export default function Terminal() {
           {priced.length > 0 && <button data-sound="off" onClick={clear} className="mt-2 w-full text-center text-xs font-bold text-ink/50 hover:text-ink">Clear order</button>}
         </div>
       </aside>
+
+      {scanning && <BarcodeScanner onScan={lookupCode} onClose={() => setScanning(false)} />}
 
       {open && <ProductModal item={open} extras={extras} brand="#0c513f" onClose={() => setOpen(null)} onAddLine={addLine} />}
 

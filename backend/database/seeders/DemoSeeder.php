@@ -10,6 +10,15 @@ use Illuminate\Database\Seeder;
 /** Local demo data that mirrors the Next.js demo store (A Plus Restaurant). Dev only: password is "password". */
 class DemoSeeder extends Seeder
 {
+    /** A real EAN-13: 12 digits plus the check digit, so printed codes actually scan. */
+    private static function ean13(string $base12): string
+    {
+        $sum = 0;
+        foreach (str_split($base12) as $i => $d) $sum += (int) $d * ($i % 2 ? 3 : 1);
+
+        return $base12.((10 - $sum % 10) % 10);
+    }
+
     public function run(): void
     {
         $img = fn (string $id) => "https://images.unsplash.com/$id?auto=format&fit=crop&w=600&q=70";
@@ -43,7 +52,7 @@ class DemoSeeder extends Seeder
         foreach ($menu as $i => [$name, $price, $cat, $photo, $desc]) {
             $b->products()->updateOrCreate(['name' => $name], [
                 'price' => $price, 'category_id' => $cats[$cat], 'image_url' => $img($photo), 'description' => $desc, 'sort_order' => $i,
-                'barcode' => '600100000'.str_pad((string) (($i + 1) * 11), 4, '0', STR_PAD_LEFT), 'station' => ['Chicken' => 'grill', 'Noodles' => 'wok'][$cat] ?? 'pots',
+                'barcode' => self::ean13('6001000000'.str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)), 'station' => ['Chicken' => 'grill', 'Noodles' => 'wok'][$cat] ?? 'pots',
             ]);
         }
         foreach ([['Pepper', 3], ['Fried Egg', 5], ['Extra Rice', 15], ['Plantain', 10]] as $i => [$name, $price]) {
