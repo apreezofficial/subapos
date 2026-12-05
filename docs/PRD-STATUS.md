@@ -27,26 +27,26 @@ Source: *PastaPOS PRD v1.1* (Geeks Global Solutions), 03 Dec 2026. This file rec
 ## Video-derived modules (section 11)
 | ID | Demo | Laravel |
 |---|---|---|
-| POS-11 barcode scan | Done (keyboard-wedge + typed; unknown codes refused) | not yet |
+| POS-11 barcode scan | Done (keyboard-wedge + typed; unknown codes refused) | Done (unique per business, lookup refuses unknown codes) |
 | POS-12 discount limits + approval, refunds | Done (10% limit, reason, manager PIN, audit) | Done (role-based) |
 | POS-13 kitchen ticket only after verified payment | Done | Done (order exists only after payment) |
-| TAB-11 floor states + concurrency | Done (5 states, optimistic version check) | not yet |
+| TAB-11 floor states + concurrency | Done (5 states, optimistic version check) | Done (version check returns 409; paid dine-in occupies the table; handover moves it to cleaning) |
 | TAB-12/13 reservations | Not built | not yet |
-| KIT-11 stations, split tickets, order ready only when all ready | Done | not yet |
-| PICK-11 now-serving screen + collection code handover | Done (numbers only on the public screen, duplicate handover blocked) | not yet |
+| KIT-11 stations, split tickets, order ready only when all ready | Done | Done |
+| PICK-11 now-serving screen + collection code handover | Done (numbers only on the public screen, duplicate handover blocked) | Done (feed + handover; bad attempts audited) |
 | WEB-01 / QR-01 signed table tokens | Done | Done |
 | ORD-12 customer timeline + scoped tracking | Done (private checkout id, collection code when ready) | Done |
-| REP-11 X-report (non-closing) + shifts | Done | Shifts done, X-report endpoint not yet |
+| REP-11 X-report (non-closing) + shifts | Done | Done (reconciles to net sales and the drawer) |
 | WEB-11 draft/publish/restore themes, live hours | Builder with live preview exists. Draft/restore history and opening hours not built | not yet |
 | LOY-11, GAME-11 | Points and a server-decided spin wheel exist (signed single-use reward). Spend rules, expiry, campaigns and legal gating not built | partial |
 | WA-11, AI-11, OFF-11 | Not built (marketing mockups only) | not yet |
 | OFF-12 connection status / cached shell | PWA offline shell only. No sync queue or status banner | n/a |
 
 ## Not started
-Inventory ledger, recipes and reservations (INV-01/02), suppliers and purchase orders, expenses, multi-branch, staff invitations and MFA, subscriptions and the platform admin, SaaS billing, tax rules, row-level isolation, outbox publisher worker, settlement reconciliation against provider files, and the 16-week plan's hardening work (security review, load and restore tests).
+Inventory ledger, recipes and reservations (INV-01/02), suppliers and purchase orders, expenses, multi-branch, staff invitations and MFA, subscriptions and the platform admin, SaaS billing, tax rules, row-level isolation, a websocket/Pusher consumer for the outbox event (the publisher itself is built), settlement reconciliation against provider files, and the 16-week plan's hardening work (security review, load and restore tests).
 
 ## Run the checks
 ```bash
 npm run dev && npm run test:payments      # 39 payment-gate and operations checks against the demo API
-cd backend && php artisan test            # 33 feature tests
+cd backend && php artisan test            # 55 feature tests
 ```

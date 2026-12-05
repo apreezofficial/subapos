@@ -6,7 +6,8 @@ Multi-tenant REST API. **Not yet connected to the Next.js frontend**, which stil
 composer install && cp .env.example .env && php artisan key:generate
 php artisan migrate --seed      # seeds the "A Plus Restaurant" demo (demo@subapos.test / password, dev only)
 php artisan serve               # http://localhost:8000
-php artisan test                # 33 feature tests
+php artisan test                # 55 feature tests
+php artisan schedule:work       # runs outbox:publish every minute (or add `schedule:run` to cron)
 ```
 
 ## The release rule
@@ -29,8 +30,13 @@ Payment state (`pending` → `verified` → `partially_refunded` / `refunded`) i
 | Checkout | `POST /stores/{slug}/checkouts`, `POST /checkouts/{publicId}/payments`, `GET /checkouts/{publicId}` | `GET` is how a customer resumes and tracks (unguessable id, not the order number). `POST /stores/{slug}/orders` returns 410 |
 | Provider | `POST /webhooks/payments/{provider}` | Signature `X-Signature` = HMAC-SHA256 of the raw body |
 | Sandbox | `POST /sandbox/gateway/{txn}` | actions: `approve`, `decline`, `approve_wrong_amount`, `approve_late`, `replay`, `forged`. Disabled when `PAYMENTS_MODE=live` |
+| Public screen | `GET /stores/{slug}/now-serving` | Anonymous call numbers only (ready / preparing). No names, phones or items |
 | Dashboard | `GET/PUT /dashboard/storefront`, `apiResource products, categories, discount-codes` | writes: owner/manager |
 | | `GET/POST /dashboard/orders`, `PATCH /orders/{id}/status`, `POST /orders/{id}/refund` | POS: `method` = cash / momo / card. Cash needs an open shift. Discounts above 10% need owner/manager |
+| | `PATCH /orders/{id}/tickets/{station}`, `POST /orders/{id}/handover` | Kitchen advances one station's ticket (order is Ready only when all are). Handover needs the customer's collection code, is refused twice or before ready, and is audited |
+| | `GET /dashboard/products/barcode/{code}` | POS scan: known code returns the item, unknown is 404 |
+| | `apiResource /dashboard/tables` | Floor states (available, reserved, occupied, cleaning, unavailable). Changes need the `expected_version` you saw, else 409 |
+| | `GET /dashboard/reports/x` | Non-closing X-report: gross, discounts, refunds, per-method totals, drawer. owner/manager/cashier |
 | | `GET /dashboard/shift`, `POST /shift/open`, `/shift/movements`, `/shift/close` | float, cash in/out with reasons, counted cash and variance (close: owner/manager) |
 | | `GET /dashboard/payments`, `POST /payment-exceptions/{id}/resolve`, `GET /qr-tokens` | reconciliation summary, exceptions, signed table-QR tokens |
 
@@ -42,5 +48,10 @@ Roles: `owner`, `manager`, `cashier`, `waiter`, `kitchen`. Every dashboard query
 ## Model
 `businesses` → `storefronts`, `users`, `categories`, `products`, `customers`, `discount_codes`, `spin_prizes`, `checkout_intents` → `payment_attempts`, `gateway_transactions` (mock provider ledger), `webhook_events`, `payment_exceptions`, `orders` → `order_items`, `refunds`, `shifts` → `cash_movements`, `outbox_events`, `audit_logs`.
 
+## Operations
+- **Outbox:** paid orders write an `outbox_events` row in the same transaction. `php artisan outbox:publish` (scheduled every minute) fires `App\Events\OutboxEventPublished` and marks the row published only if listeners succeed, so failures retry. Attach the kitchen display, notifications or websockets to that event.
+- **CORS:** `CORS_ALLOWED_ORIGINS` (default `http://localhost:3000`). Bearer tokens, no cookies.
+- **Stations:** `config/kitchen.php`. Each product has a `station`; orders split into one ticket per station.
+
 ## Not built yet (Laravel side)
-Kitchen stations, floor/tables, pickup + now-serving, barcodes, X-report endpoint, an outbox publisher worker, a real MoMo/card provider adapter, CORS for the Next origin, and image uploads.
+A real MoMo/card provider adapter, image uploads, reservations, an inventory ledger and recipes, staff invitations and MFA, subscriptions and the platform admin, tax rules, and a websocket/Pusher listener on the outbox event.
