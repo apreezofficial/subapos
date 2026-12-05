@@ -34,13 +34,13 @@ export const stack = [
 ];
 
 export const faqs = [
-  ["Do I need special hardware?", "No. SubaPOS runs in the browser on any tablet, phone or laptop. Pair it with a receipt printer and card reader if you like."],
-  ["What happens when the internet drops?", "Sales keep going. SubaPOS stores them on the device and syncs automatically when you're back online."],
-  ["Can customers order from their phones?", "Yes. Your storefront and table QR menus both support online ordering with live tracking."],
+  ["Do I need special hardware?", "No. PastaPOS runs in the browser on any tablet, phone or laptop. Pair it with a receipt printer and card reader if you like."],
+  ["What happens when the internet drops?", "Sales keep going. PastaPOS stores them on the device and syncs automatically when you're back online."],
+  ["Can customers order from their phones?", "Yes. Your storefront and table QR menus take orders with live tracking. Each order is paid first, so the kitchen never prepares food that isn't paid for."],
   ["How does the WhatsApp AI agent work?", "It reads your menu and prices, answers customer questions and takes orders on WhatsApp, then sends them straight to your kitchen."],
   ["Is there a contract?", "No. Pay monthly (GH₵300) or yearly (GH₵3,000) and save 17%. Cancel anytime."],
   ["Can I use my own logo and colors?", "Yes. The storefront builder lets you upload a logo, pick a header image, a primary color and a heading font, then publish in one click."],
-  ["Which payment methods are supported?", "Pay at pickup today, with mobile money and card checkout on the way."],
+  ["Which payment methods are supported?", "Online and QR orders are paid up front by mobile money or card, and only paid orders reach your kitchen. At the counter, a cashier can also take cash during an open shift."],
 ];
 
 /** Hero for inner pages. */

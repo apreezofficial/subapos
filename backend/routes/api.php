@@ -5,7 +5,7 @@ use App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Public;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'subapos-api']));
+Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'pastapos-api']));
 
 // Auth
 Route::prefix('auth')->group(function () {

@@ -16,7 +16,7 @@ export default function SpinWheel({ onClose, slug }: { onClose: () => void; slug
     if (busy) return;
     setBusy(true);
     setResult(null);
-    const { index, prize } = await fetch("/api/spin", { method: "POST" }).then((r) => r.json());
+    const { index, prize, rewardToken } = await fetch("/api/spin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug }) }).then((r) => r.json());
     const target = 360 * 6 + (360 - (index * seg + seg / 2));
     setRot((r) => r - (r % 360) + target);
     // Decelerating ticks that follow the wheel slowing down.
@@ -27,7 +27,7 @@ export default function SpinWheel({ onClose, slug }: { onClose: () => void; slug
       const win = prize.kind !== "none";
       play(win ? "win" : "lose");
       setResult({ text: win ? `You won ${prize.label}!` : "Not this time. Try again!", win });
-      if (prize.kind === "percent" || prize.kind === "amount") localStorage.setItem(`subapos:reward:${slug}`, JSON.stringify(prize));
+      if (rewardToken && (prize.kind === "percent" || prize.kind === "amount")) localStorage.setItem(`subapos:reward:${slug}`, JSON.stringify({ ...prize, token: rewardToken }));
     }, 4300);
   }
 

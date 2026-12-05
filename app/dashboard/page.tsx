@@ -1,8 +1,9 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, BellRing, Eye, EyeOff, Banknote, Bike, Check, CreditCard, Drumstick, LayoutGrid, Minus, Plus, Search, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat, X } from "lucide-react";
-import type { MenuItem, Order } from "@/lib/db";
+import { AlertCircle, BellRing, Eye, EyeOff, Banknote, Bike, Check, CreditCard, Drumstick, FlaskConical, LayoutGrid, Loader2, Minus, Percent, Plus, ScanBarcode, Search, ShieldCheck, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat, Wallet, X } from "lucide-react";
+import type { MenuItem, Order, TableRow } from "@/lib/db";
 import { ghs } from "@/lib/cart";
 import { play } from "@/lib/sounds";
 import ProductModal from "@/components/ProductModal";
@@ -15,30 +16,39 @@ const COLS = [2, 3, 4, 5] as const;
 const CAT_ICON: Record<string, typeof Soup> = { All: LayoutGrid, Chicken: Drumstick, Noodles: Soup, Rice: Wheat, Local: UtensilsCrossed };
 const TYPES = [["dine_in", "Dine-in", Utensils], ["takeaway", "Takeaway", ShoppingBag], ["delivery", "Delivery", Bike]] as const;
 const PAY = [["cash", "Cash", Banknote], ["momo", "MoMo", Smartphone], ["card", "Card", CreditCard]] as const;
-const TABLES = ["1", "2", "3", "4", "5", "6", "7", "8"];
+const TABLE_TONE: Record<string, string> = { available: "bg-white", reserved: "bg-lilac", occupied: "bg-tangerine/70", cleaning: "bg-sky", unavailable: "bg-neutral-200 text-ink/40" };
 
 /** Each extra has its own quantity, independent of the dish quantity. */
 type Extra = { id: string; qty: number };
 type Line = { itemId: string; qty: number; extras: Extra[] };
 type Toast = { id: number; text: string; tone: "ok" | "bell" | "err" };
+type Shift = { id: string; floatMinor: number; cashSalesMinor: number; expectedMinor: number } | null;
+type Pending = { intentId: string; method: "momo" | "card"; totalMinor: number; status: string; txnId?: string; attempt?: string; msg?: string };
 
 export default function Terminal() {
   const [lines, setLines] = useState<Line[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [hideSales, setHideSales] = useState(false);
-  const [cols, setCols] = useState<number | null>(null); // null = responsive default
+  const [cols, setCols] = useState<number | null>(null);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [tables, setTables] = useState<TableRow[]>([]);
+  const [shift, setShift] = useState<Shift>(null);
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [type, setType] = useState<(typeof TYPES)[number][0]>("dine_in");
   const [table, setTable] = useState("4");
-  const [pay, setPay] = useState("cash");
+  const [pay, setPay] = useState<"cash" | "momo" | "card">("cash");
   const [note, setNote] = useState("");
   const [tag, setTag] = useState("");
+  const [scan, setScan] = useState("");
+  const [disc, setDisc] = useState({ on: false, type: "percent" as "percent" | "amount", value: "", reason: "" });
+  const [approval, setApproval] = useState<{ pin: string; error: string } | null>(null);
+  const [shiftForm, setShiftForm] = useState<string | null>(null);
   const [open, setOpen] = useState<MenuItem | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState<Pending | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const seen = useRef<{ ready: boolean; ids: Set<string>; status: Record<string, string> }>({ ready: false, ids: new Set(), status: {} });
 
@@ -48,7 +58,6 @@ export default function Terminal() {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 5200);
   }, []);
 
-  // Restore an unfinished ticket after a refresh (also migrates the older string[] extras shape).
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- hydrate from localStorage after mount */
     try {
@@ -63,30 +72,34 @@ export default function Terminal() {
   }, []);
   useEffect(() => { if (loaded) localStorage.setItem(STORE_KEY, JSON.stringify(lines)); }, [lines, loaded]);
 
-  const loadOrders = useCallback(async () => {
+  const loadAll = useCallback(async () => {
     try {
-      const d = await fetch(`/api/orders?store=${SLUG}`).then((r) => r.json());
-      const list: Order[] = d.orders ?? [];
-      setOrders(list);
-      const s = seen.current;
-      if (s.ready) {
-        for (const o of list) {
-          if (!s.ids.has(o.id) && o.customer.phone !== "in-store") { play("newOrder"); toast(`New online order ${o.id} from ${o.customer.name}`, "bell"); }
-          if (s.status[o.id] && s.status[o.id] !== "ready" && o.status === "ready") { play("bell"); toast(`${o.id} is ready for ${o.customer.name}`, "bell"); }
+      const [o, t, s] = await Promise.all([
+        fetch(`/api/orders?store=${SLUG}`).then((r) => r.json()),
+        fetch("/api/tables").then((r) => r.json()),
+        fetch("/api/shift").then((r) => r.json()),
+      ]);
+      const list: Order[] = o.orders ?? [];
+      setOrders(list); setTables(t.tables ?? []); setShift(s.shift ?? null);
+      const sn = seen.current;
+      if (sn.ready) {
+        for (const x of list) {
+          if (!sn.ids.has(x.id) && x.channel !== "pos") { play("newOrder"); toast(`New paid online order #${x.tag} from ${x.customer.name}`, "bell"); }
+          if (sn.status[x.id] && sn.status[x.id] !== "ready" && x.status === "ready") { play("bell"); toast(`#${x.tag} is ready for ${x.customer.name}`, "bell"); }
         }
       }
-      s.ids = new Set(list.map((o) => o.id));
-      s.status = Object.fromEntries(list.map((o) => [o.id, o.status]));
-      s.ready = true;
+      sn.ids = new Set(list.map((x) => x.id));
+      sn.status = Object.fromEntries(list.map((x) => [x.id, x.status]));
+      sn.ready = true;
     } catch { /* offline: keep what we have */ }
   }, [toast]);
 
   useEffect(() => {
     fetch(`/api/store/${SLUG}`).then((r) => r.json()).then((d) => setMenu(d.menu ?? []));
-    const first = setTimeout(loadOrders, 0);
-    const t = setInterval(loadOrders, 4000);
+    const first = setTimeout(loadAll, 0);
+    const t = setInterval(loadAll, 4000);
     return () => { clearTimeout(first); clearInterval(t); };
-  }, [loadOrders]);
+  }, [loadAll]);
 
   const byId = useMemo(() => new Map(menu.map((m) => [m.id, m])), [menu]);
   const dishes = menu.filter((m) => m.category !== "Extras");
@@ -98,77 +111,138 @@ export default function Terminal() {
     const item = byId.get(l.itemId);
     if (!item) return [];
     const ex = l.extras.flatMap((e) => { const m = byId.get(e.id); return m ? [{ m, qty: e.qty }] : []; });
-    const total = item.price * l.qty + ex.reduce((s, e) => s + e.m.price * e.qty, 0);
-    return [{ idx, line: l, item, ex, total }];
+    return [{ idx, line: l, item, ex, total: item.price * l.qty + ex.reduce((s, e) => s + e.m.price * e.qty, 0) }];
   });
-  const total = priced.reduce((s, l) => s + l.total, 0);
+  const subtotal = priced.reduce((s, l) => s + l.total, 0);
+  const discVal = Number(disc.value) || 0;
+  const discAmt = disc.on && discVal > 0 ? Math.min(subtotal, disc.type === "percent" ? (subtotal * Math.min(discVal, 100)) / 100 : discVal) : 0;
+  const total = subtotal - discAmt;
   const itemCount = priced.reduce((s, l) => s + l.line.qty, 0);
   const inCart = (id: string) => lines.filter((l) => l.itemId === id).reduce((s, l) => s + l.qty, 0);
-  const pickCols = (n: number) => { setCols(n); localStorage.setItem(COLS_KEY, String(n)); };
-  const toggleHide = () => setHideSales((h) => { localStorage.setItem(HIDE_KEY, h ? "0" : "1"); return !h; });
-  const sales = orders.reduce((s, o) => s + o.total, 0);
+  const sales = orders.reduce((s, o) => s + o.total - o.refundedMinor / 100, 0);
   const active = orders.filter((o) => o.status !== "picked_up").length;
 
-  const addLine = (itemId: string, qty = 1, extraIds: string[] = []) => {
+  const pickCols = (n: number) => { setCols(n); localStorage.setItem(COLS_KEY, String(n)); };
+  const toggleHide = () => setHideSales((h) => { localStorage.setItem(HIDE_KEY, h ? "0" : "1"); return !h; });
+
+  const addLine = useCallback((itemId: string, qty = 1, extraIds: string[] = []) => {
     setError("");
     setLines((ls) => {
       if (!extraIds.length) {
         const i = ls.findIndex((l) => l.itemId === itemId && l.extras.length === 0);
         if (i >= 0) return ls.map((l, k) => (k === i ? { ...l, qty: l.qty + qty } : l));
       }
-      // Extras start at the dish quantity, then each one can be edited on its own.
       return [...ls, { itemId, qty, extras: extraIds.map((id) => ({ id, qty })) }];
     });
-  };
-  const bumpDish = (idx: number, d: number) => {
-    play(d > 0 ? "tick" : "remove");
-    setLines((ls) => ls.flatMap((l, k) => (k !== idx ? [l] : l.qty + d <= 0 ? [] : [{ ...l, qty: l.qty + d }])));
-  };
-  const bumpExtra = (idx: number, id: string, d: number) => {
-    play(d > 0 ? "tick" : "remove");
-    setLines((ls) => ls.map((l, k) => (k !== idx ? l : { ...l, extras: l.extras.flatMap((e) => (e.id !== id ? [e] : e.qty + d <= 0 ? [] : [{ ...e, qty: e.qty + d }])) })));
-  };
+  }, []);
+  const bumpDish = (idx: number, d: number) => { play(d > 0 ? "tick" : "remove"); setLines((ls) => ls.flatMap((l, k) => (k !== idx ? [l] : l.qty + d <= 0 ? [] : [{ ...l, qty: l.qty + d }]))); };
+  const bumpExtra = (idx: number, id: string, d: number) => { play(d > 0 ? "tick" : "remove"); setLines((ls) => ls.map((l, k) => (k !== idx ? l : { ...l, extras: l.extras.flatMap((e) => (e.id !== id ? [e] : e.qty + d <= 0 ? [] : [{ ...e, qty: e.qty + d }])) }))); };
   const removeLine = (idx: number) => { play("remove"); setLines((ls) => ls.filter((_, k) => k !== idx)); };
-  const clear = () => { play("remove"); setLines([]); setNote(""); setError(""); };
+  const clear = () => { play("remove"); setLines([]); setNote(""); setTag(""); setError(""); setDisc({ on: false, type: "percent", value: "", reason: "" }); };
 
-  async function send() {
-    if (!priced.length) { play("error"); setError("Add at least one item first."); return; }
-    setBusy(true);
-    setError("");
-    // The API prices from its own menu, so flatten dish + extras into plain lines.
+  /* ---- barcode: keyboard-wedge scanner (fast keystrokes + Enter) or typed into the scan box ---- */
+  const handleCode = useCallback((raw: string) => {
+    const code = raw.trim();
+    if (!code) return;
+    const item = menu.find((m) => m.barcode === code);
+    if (item) { addLine(item.id); play("add"); toast(`Added ${item.name}`, "ok"); }
+    else { play("error"); toast(`No item with barcode ${code}. Search by name instead.`, "err"); }
+  }, [menu, addLine, toast]);
+  const codeRef = useRef(handleCode);
+  useEffect(() => { codeRef.current = handleCode; }, [handleCode]);
+  useEffect(() => {
+    let buf = "", last = 0;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || e.ctrlKey || e.metaKey) return;
+      const now = performance.now();
+      if (now - last > 80) buf = "";
+      last = now;
+      if (e.key === "Enter") { if (buf.length >= 6) codeRef.current(buf); buf = ""; }
+      else if (e.key.length === 1) buf += e.key;
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /* ---- checkout ---- */
+  const flat = () => {
     const totals: Record<string, number> = {};
     for (const l of priced) {
       totals[l.item.id] = (totals[l.item.id] ?? 0) + l.line.qty;
       for (const e of l.ex) totals[e.m.id] = (totals[e.m.id] ?? 0) + e.qty;
     }
-    const label = type === "dine_in" ? `Table ${table}` : type === "takeaway" ? "Takeaway" : "Delivery";
+    return Object.entries(totals).map(([itemId, qty]) => ({ itemId, qty }));
+  };
+
+  async function send(pin?: string) {
+    if (!priced.length) { play("error"); setError("Add at least one item first."); return; }
+    if (disc.on && discVal > 0 && !disc.reason.trim()) { play("error"); setError("Add a reason for the discount."); return; }
+    setBusy(true); setError("");
     const extrasNote = priced.filter((l) => l.ex.length).map((l) => `${l.item.name}: ${l.ex.map((e) => `+${e.m.name}${e.qty > 1 ? ` x${e.qty}` : ""}`).join(", ")}`).join("; ");
     play("whoosh");
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch("/api/staff/orders", {
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          storeSlug: SLUG, tag: tag.trim(), customer: { name: label, phone: "in-store" }, fulfilment: type === "delivery" ? "delivery" : "pickup",
-          payment: pay === "cash" ? "pay_at_pickup" : pay, note: [label, extrasNote, note].filter(Boolean).join(" · "),
-          lines: Object.entries(totals).map(([itemId, qty]) => ({ itemId, qty })),
+          storeSlug: SLUG, kind: type, table, method: pay, lines: flat(), tag: tag.trim(), note: [extrasNote, note].filter(Boolean).join(" · "),
+          discount: disc.on && discVal > 0 ? { type: disc.type, value: discVal, reason: disc.reason, pin } : undefined,
         }),
       });
       const d = await res.json();
+      if (res.status === 403 && d.code === "NEEDS_APPROVAL") { play("error"); setApproval({ pin: "", error: pin ? "That PIN is not correct." : "" }); return; }
       if (!res.ok) throw new Error(d.error ?? "Could not send the order");
-      setTimeout(() => play("success"), 180);
-      toast(`${d.order.id} sent to the kitchen (${ghs(d.order.total)})`, "ok");
-      setLines([]); setNote(""); setTag("");
-      loadOrders();
+      setApproval(null);
+      if (d.order) { // cash: confirmed by the cashier, released straight away
+        setTimeout(() => play("success"), 180);
+        toast(`#${d.order.tag} paid in cash and sent to the kitchen`, "ok");
+        clear(); loadAll();
+      } else { // momo/card: wait for the gateway to confirm before anything reaches the kitchen
+        const pr = await fetch(`/api/checkout-intents/${d.intent.id}/payments`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method: pay }) });
+        if (!pr.ok) throw new Error((await pr.json()).error ?? "Could not start the payment");
+        setPending({ intentId: d.intent.id, method: pay as "momo" | "card", totalMinor: d.intent.totalMinor, status: "pending" });
+      }
     } catch (e) {
       play("error");
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
+  }
+
+  // Poll the pending gateway payment. The order only appears after the server verifies it.
+  useEffect(() => {
+    if (!pending || pending.status === "paid") return;
+    const t = setInterval(async () => {
+      const r = await fetch(`/api/checkout-intents/${pending.intentId}`);
+      if (!r.ok) return;
+      const d = await r.json();
+      const failed = d.intent.status === "awaiting_payment" && d.attempt?.status === "failed";
+      setPending((p) => (p ? { ...p, status: failed ? "failed" : d.intent.status, txnId: d.txnId } : p));
+      if (d.intent.status === "paid") { play("success"); toast("Payment confirmed. Order sent to the kitchen.", "ok"); clear(); loadAll(); setTimeout(() => setPending(null), 1200); }
+    }, 1500);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- polling only depends on the open checkout
+  }, [pending?.intentId, pending?.status]);
+
+  async function retryPending() {
+    if (!pending) return;
+    const r = await fetch(`/api/checkout-intents/${pending.intentId}/payments`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method: pending.method }) });
+    if (r.ok) setPending({ ...pending, status: "pending", msg: undefined }); else { play("error"); setPending({ ...pending, msg: (await r.json()).error }); }
+  }
+  async function sandbox(action: string) {
+    if (!pending?.txnId) return;
+    const r = await fetch(`/api/sandbox/gateway/${pending.txnId}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+    const d = await r.json();
+    setPending((p) => (p ? { ...p, msg: `Webhook: ${(d.results ?? []).map((x: { outcome?: string; duplicate?: boolean; error?: string }) => x.error ?? (x.duplicate ? "duplicate ignored" : x.outcome)).join(", ")}` } : p));
+  }
+
+  async function openShift() {
+    const floatMinor = Math.round(Number(shiftForm) * 100);
+    const r = await fetch("/api/shift", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "open", floatMinor }) });
+    if (r.ok) { setShiftForm(null); play("success"); toast("Shift opened. Cash sales are on.", "ok"); loadAll(); } else { play("error"); toast((await r.json()).error, "err"); }
   }
 
   const stepBtn = "flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink transition active:scale-90";
+  const tableOf = (label: string) => tables.find((t) => t.label === label);
 
   return (
     <div className="grid min-h-full lg:h-full lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -185,15 +259,34 @@ export default function Terminal() {
 
       {/* LEFT: menu (compact) */}
       <section className="min-w-0 p-3 sm:p-5 lg:overflow-y-auto">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <h1 className="mr-auto text-xl font-extrabold tracking-tight sm:text-2xl">New order</h1>
+
+          {/* shift status: cash needs an open shift */}
+          {shift ? (
+            <Link href="/dashboard/reports" title="Open shift. Tap for the X-report" className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-mint px-3 py-1.5 text-[11px] font-extrabold"><Wallet size={13} /> Shift open · drawer {ghs(shift.expectedMinor / 100)}</Link>
+          ) : shiftForm === null ? (
+            <button onClick={() => setShiftForm("")} className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-butter px-3 py-1.5 text-[11px] font-extrabold"><Wallet size={13} /> No shift · open to take cash</button>
+          ) : (
+            <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-white p-1 pl-3 text-[11px] font-extrabold">
+              Float GH₵
+              <input autoFocus value={shiftForm} onChange={(e) => setShiftForm(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder="0" className="w-14 bg-transparent text-center outline-none" aria-label="Opening float" />
+              <button onClick={openShift} className="rounded-full bg-forest px-3 py-1 text-white">Open</button>
+              <button data-sound="off" aria-label="Cancel" onClick={() => setShiftForm(null)} className="px-1 text-ink/50"><X size={12} /></button>
+            </div>
+          )}
+
           <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-white p-1" role="group" aria-label="Menu grid columns">
             <LayoutGrid size={14} className="ml-1.5 text-ink/50" />
             {COLS.map((n) => (
               <button key={n} data-sound="toggle" onClick={() => pickCols(n)} aria-label={`${n} columns`} aria-pressed={cols === n} className={`h-6 w-6 rounded-full text-[11px] font-extrabold transition ${cols === n ? "bg-ink text-white" : "text-ink/60 hover:bg-cream"}`}>{n}</button>
             ))}
           </div>
-          <div className="relative w-full sm:w-60">
+          <div className="relative w-full sm:w-44">
+            <ScanBarcode size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
+            <input value={scan} onChange={(e) => setScan(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { handleCode(scan); setScan(""); } }} placeholder="Scan barcode" aria-label="Scan or type a barcode" className="field !rounded-full !py-2 !pl-9 !text-[13px]" />
+          </div>
+          <div className="relative w-full sm:w-52">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" className="field !rounded-full !py-2 !pl-9 !text-[13px]" />
           </div>
@@ -209,7 +302,7 @@ export default function Terminal() {
             </div>
             <p key={String(hideSales)} className="pop text-base font-extrabold sm:text-lg">{hideSales ? "GH₵ ••••" : ghs(sales)}</p>
           </div>
-          {[["Orders", String(orders.length), "bg-lilac"], ["In kitchen", String(active), "bg-butter"]].map(([l, v, bg]) => (
+          {[["Paid orders", String(orders.length), "bg-lilac"], ["In kitchen", String(active), "bg-butter"]].map(([l, v, bg]) => (
             <div key={l} className={`nb ${bg} px-3 py-2 !rounded-xl`}>
               <p className="text-[10px] font-bold text-ink/60">{l}</p>
               <p className="text-base font-extrabold sm:text-lg">{v}</p>
@@ -249,7 +342,7 @@ export default function Terminal() {
       </section>
 
       {/* RIGHT: ticket */}
-      <aside className="flex flex-col border-t-2 border-ink bg-white p-4 sm:p-5 lg:min-h-0 lg:border-l-2 lg:border-t-0">
+      <aside className="flex flex-col border-t-2 border-ink bg-white p-4 sm:p-5 lg:min-h-0 lg:overflow-y-auto lg:border-l-2 lg:border-t-0">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-extrabold">Current order</h2>
           <span className="rounded-full bg-butter px-3 py-1 text-xs font-extrabold">{itemCount} item{itemCount === 1 ? "" : "s"}</span>
@@ -267,10 +360,11 @@ export default function Terminal() {
           <div className="mt-3">
             <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/45">Which table is this for?</p>
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-              {TABLES.map((t) => (
-                <button key={t} onClick={() => setTable(t)} aria-label={`Table ${t}`} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-ink text-xs font-extrabold transition ${table === t ? "bg-sun" : "bg-white"}`}>{t}</button>
+              {(tables.length ? tables : Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 1}`, label: String(i + 1), state: "available" } as TableRow))).map((t) => (
+                <button key={t.id} disabled={t.state === "unavailable"} onClick={() => { setTable(t.label); if (t.state === "occupied") toast(`Table ${t.label} is occupied. This will be added to the same table.`, "bell"); }} aria-label={`Table ${t.label} (${t.state})`} title={t.state} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-extrabold transition ${table === t.label ? "border-ink ring-2 ring-sun" : "border-ink/70"} ${TABLE_TONE[t.state]}`}>{t.label}</button>
               ))}
             </div>
+            {tableOf(table) && <p className="mt-1 text-[10px] font-semibold capitalize text-ink/45">Table {table} · {tableOf(table)!.state}</p>}
           </div>
         )}
 
@@ -278,7 +372,7 @@ export default function Terminal() {
           {!priced.length && (
             <div className="flex h-full flex-col items-center justify-center py-8 text-center text-ink/35">
               <Store size={36} strokeWidth={1.5} />
-              <p className="mt-3 text-sm font-bold">No items yet. Tap a dish, or the + for a quick add.</p>
+              <p className="mt-3 text-sm font-bold">No items yet. Tap a dish, scan a barcode, or use + for a quick add.</p>
             </div>
           )}
           {priced.map(({ idx, line, item, ex, total: lt }) => (
@@ -295,7 +389,6 @@ export default function Terminal() {
                   <button data-sound="off" onClick={() => bumpDish(idx, 1)} aria-label="One more" className={`${stepBtn} bg-sun`}><Plus size={11} /></button>
                 </div>
               </div>
-
               {ex.length > 0 && (
                 <div className="mt-2 space-y-1 border-t border-dashed border-ink/20 pt-2">
                   {ex.map((e) => (
@@ -308,7 +401,6 @@ export default function Terminal() {
                   ))}
                 </div>
               )}
-
               <div className="mt-2 flex items-center justify-between">
                 <button data-sound="off" onClick={() => removeLine(idx)} className="flex items-center gap-1 text-[10px] font-bold text-ink/45 hover:text-ink"><Trash2 size={11} /> Remove</button>
                 <p key={lt} className="pop text-[13px] font-extrabold">{ghs(lt)}</p>
@@ -322,6 +414,23 @@ export default function Terminal() {
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the kitchen" className="field !rounded-xl !py-2 text-[13px]" />
         </div>
 
+        {/* discount: above 10% needs a manager */}
+        <div className="mt-2">
+          <button data-sound="toggle" onClick={() => setDisc((d) => ({ ...d, on: !d.on }))} className="flex items-center gap-1.5 text-[11px] font-extrabold text-ink/60 hover:text-ink"><Percent size={12} /> {disc.on ? "Remove discount" : "Add discount"}</button>
+          {disc.on && (
+            <div className="slide-in mt-1.5 space-y-1.5 rounded-xl border-2 border-ink bg-cream/60 p-2">
+              <div className="flex gap-1.5">
+                <div className="grid grid-cols-2 gap-0.5 rounded-lg bg-white p-0.5 ring-1 ring-ink/30">
+                  {(["percent", "amount"] as const).map((k) => <button key={k} onClick={() => setDisc((d) => ({ ...d, type: k }))} className={`rounded-md px-2 py-1 text-[11px] font-extrabold ${disc.type === k ? "bg-ink text-white" : ""}`}>{k === "percent" ? "%" : "GH₵"}</button>)}
+                </div>
+                <input value={disc.value} onChange={(e) => setDisc((d) => ({ ...d, value: e.target.value.replace(/[^\d.]/g, "") }))} inputMode="decimal" placeholder="Amount" aria-label="Discount value" className="field !rounded-lg !py-1.5 text-[12px]" />
+              </div>
+              <input value={disc.reason} onChange={(e) => setDisc((d) => ({ ...d, reason: e.target.value }))} placeholder="Reason (required)" className="field !rounded-lg !py-1.5 text-[12px]" />
+              <p className="text-[10px] font-semibold text-ink/50">Over 10% needs manager approval.</p>
+            </div>
+          )}
+        </div>
+
         <div className="mt-3 grid grid-cols-3 gap-1.5">
           {PAY.map(([id, label, Icon]) => (
             <button key={id} data-sound="toggle" onClick={() => setPay(id)} className={`flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink px-2 py-1.5 text-xs font-extrabold transition ${pay === id ? "bg-forest text-white" : "bg-white"}`}>
@@ -329,17 +438,70 @@ export default function Terminal() {
             </button>
           ))}
         </div>
+        <p className="mt-1 text-[10px] font-semibold text-ink/45">{pay === "cash" ? "Cash is recorded by you and needs an open shift." : "The kitchen gets this order only after the payment is confirmed."}</p>
 
         <div className="mt-3 border-t-2 border-dashed border-ink/20 pt-3">
-          <div className="flex justify-between text-xs font-semibold text-ink/60"><span>Subtotal</span><span>{ghs(total)}</span></div>
+          <div className="flex justify-between text-xs font-semibold text-ink/60"><span>Subtotal</span><span>{ghs(subtotal)}</span></div>
+          {discAmt > 0 && <div className="flex justify-between text-xs font-semibold text-forest"><span>Discount</span><span>− {ghs(discAmt)}</span></div>}
           <div className="mt-0.5 flex justify-between text-xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
           {error && <p className="pop mt-2 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-xs font-bold"><AlertCircle size={14} /> {error}</p>}
-          <button data-sound="off" onClick={send} disabled={busy} className="btn btn-green mt-3 w-full !py-3.5">{busy ? "Sending…" : `Send to kitchen · ${ghs(total)}`}</button>
+          <button data-sound="off" onClick={() => send()} disabled={busy} className="btn btn-green mt-3 w-full !py-3.5">{busy ? "Working…" : pay === "cash" ? `Take cash · ${ghs(total)}` : `Request payment · ${ghs(total)}`}</button>
           {priced.length > 0 && <button data-sound="off" onClick={clear} className="mt-2 w-full text-center text-xs font-bold text-ink/50 hover:text-ink">Clear order</button>}
         </div>
       </aside>
 
       {open && <ProductModal item={open} extras={extras} brand="#0c513f" onClose={() => setOpen(null)} onAddLine={addLine} />}
+
+      {/* manager approval */}
+      {approval && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
+          <div className="pop w-full max-w-xs rounded-3xl border-2 border-ink bg-white p-6">
+            <p className="flex items-center gap-2 font-extrabold"><ShieldCheck size={18} /> Manager approval</p>
+            <p className="mt-1 text-sm font-medium text-ink/60">This discount is above the 10% limit. Ask a manager to enter their PIN.</p>
+            <input autoFocus type="password" inputMode="numeric" value={approval.pin} onChange={(e) => setApproval({ pin: e.target.value, error: "" })} onKeyDown={(e) => { if (e.key === "Enter" && approval.pin) send(approval.pin); }} placeholder="Manager PIN" aria-label="Manager PIN" className="field mt-4 text-center tracking-[0.4em]" />
+            {approval.error && <p className="mt-2 text-xs font-bold text-red-600">{approval.error}</p>}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button data-sound="off" onClick={() => setApproval(null)} className="btn btn-white btn-sm">Cancel</button>
+              <button data-sound="off" onClick={() => send(approval.pin)} disabled={!approval.pin || busy} className="btn btn-green btn-sm">Approve</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* waiting for the customer's mobile money / card payment */}
+      {pending && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
+          <div className="pop w-full max-w-sm rounded-3xl border-2 border-ink bg-white p-6 text-center">
+            {pending.status === "paid" ? (
+              <>
+                <span className="pop mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink bg-leaf"><Check size={30} strokeWidth={3} /></span>
+                <h2 className="mt-3 text-xl font-extrabold">Payment confirmed</h2>
+                <p className="text-sm font-medium text-ink/60">Sent to the kitchen.</p>
+              </>
+            ) : (
+              <>
+                <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink ${pending.status === "pending" ? "pulse-ring bg-sun" : "bg-blush"}`}>{pending.method === "card" ? <CreditCard size={24} /> : <Smartphone size={24} />}</span>
+                <h2 className="mt-3 text-xl font-extrabold">{pending.status === "pending" ? <><Loader2 size={16} className="mr-1.5 inline animate-spin" />Waiting for payment</> : pending.status === "failed" ? "Payment failed" : pending.status === "expired" ? "Checkout expired" : pending.status === "quarantined" ? "Payment under review" : "Waiting"}</h2>
+                <p className="mt-1 text-2xl font-extrabold">{ghs(pending.totalMinor / 100)}</p>
+                <p className="mt-1 text-sm font-medium text-ink/60">{pending.status === "pending" ? "Ask the customer to approve the prompt. Nothing reaches the kitchen until it is confirmed." : pending.status === "quarantined" ? "The amount did not match. Finance will review it. No order was released." : "No order was created."}</p>
+                {pending.msg && <p className="mt-2 rounded-lg bg-cream px-2 py-1 text-[11px] font-bold">{pending.msg}</p>}
+                {pending.status === "pending" && pending.txnId && (
+                  <div className="mt-4 rounded-2xl border-2 border-dashed border-ink/40 bg-cream p-3 text-left">
+                    <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/60"><FlaskConical size={12} /> Sandbox gateway · no real money</p>
+                    <div className="mt-2 grid grid-cols-3 gap-1.5">
+                      {[["approve", "Approve"], ["decline", "Decline"], ["approve_wrong_amount", "Wrong amt"]].map(([a, l]) => <button key={a} data-sound="off" onClick={() => sandbox(a)} className="btn btn-white btn-sm !px-1 !text-[11px]">{l}</button>)}
+                    </div>
+                  </div>
+                )}
+                <div className="mt-4 grid gap-2">
+                  {pending.status === "failed" && <button data-sound="off" onClick={retryPending} className="btn btn-green btn-sm">Try again</button>}
+                  <button data-sound="off" onClick={() => setPending(null)} className="btn btn-white btn-sm">{pending.status === "pending" ? "Close (keeps waiting)" : "Close"}</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

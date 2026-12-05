@@ -239,7 +239,7 @@ export function WhatsappMock() {
         {m(true, "Hi, what's good today?")}
         {m(false, "Welcome! Try our Assorted Meat Noodles (GH₵160) or Grilled Chicken (GH₵82).")}
         {m(true, "1 noodles for pickup please")}
-        {m(false, "Done! Order ORD-098074 placed. Pay at pickup. Ready in about 20 min.")}
+        {m(false, "Your cart is GH₵160. Pay securely here to confirm: pay.pastapos.com/ci_8f3a. We start cooking once it is paid.")}
         <div className="flex items-center gap-1.5 pt-1"><span className="flex-1 rounded-full bg-white px-3 py-1.5 text-ink/40">Message</span><span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white"><Send size={11} /></span></div>
       </div>
     </Phone>

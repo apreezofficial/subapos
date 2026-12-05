@@ -4,13 +4,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BellRing } from "lucide-react";
 import { enableNotifications, listen, notify } from "@/lib/realtime";
-import { ChefHat, ExternalLink, LayoutGrid, Palette, QrCode } from "lucide-react";
+import { Armchair, BarChart3, ChefHat, ExternalLink, LayoutGrid, PackageCheck, Palette, QrCode, Wallet } from "lucide-react";
 import Logo from "@/components/Logo";
 import SoundToggle from "@/components/SoundToggle";
 
 const nav = [
   ["/dashboard", "Terminal", LayoutGrid],
   ["/dashboard/kitchen", "Kitchen", ChefHat],
+  ["/dashboard/tables", "Tables", Armchair],
+  ["/dashboard/pickup", "Pickup", PackageCheck],
+  ["/dashboard/reports", "Reports", BarChart3],
+  ["/dashboard/payments", "Payments", Wallet],
   ["/dashboard/builder", "Storefront", Palette],
   ["/dashboard/qr", "QR menus", QrCode],
 ] as const;
@@ -53,7 +57,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, []);
   return (
     <div className="flex h-screen bg-cream text-ink print:block print:h-auto">
-      <aside className="hidden w-64 shrink-0 flex-col border-r-2 border-ink bg-white p-5 md:flex print:hidden">
+      <aside className="hidden w-64 shrink-0 flex-col border-r-2 border-ink bg-white p-5 md:flex print:hidden overflow-y-auto">
         <Link href="/"><Logo /></Link>
         <p className="mb-2 mt-9 px-3 text-[10px] font-extrabold uppercase tracking-widest text-ink/40">Workspace</p>
         <nav className="space-y-1.5">

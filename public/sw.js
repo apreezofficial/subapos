@@ -1,5 +1,5 @@
-// SubaPOS service worker: offline app shell + notification clicks.
-const CACHE = "subapos-v1";
+// PastaPOS service worker: offline app shell + notification clicks.
+const CACHE = "pastapos-v1";
 const SHELL = ["/", "/dashboard", "/dashboard/kitchen", "/manifest.webmanifest", "/icons/icon.svg"];
 
 self.addEventListener("install", (e) => {

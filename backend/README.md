@@ -1,6 +1,6 @@
-# SubaPOS API (Laravel 13 + Sanctum)
+# PastaPOS API (Laravel 13 + Sanctum)
 
-Multi-tenant REST API for SubaPOS. **Not yet connected to the Next.js frontend**, which still uses its in-memory demo routes in `app/api`.
+Multi-tenant REST API for PastaPOS. **Not yet connected to the Next.js frontend**, which still uses its in-memory demo routes in `app/api`.
 
 ```bash
 composer install && cp .env.example .env && php artisan key:generate

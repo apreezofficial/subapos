@@ -5,12 +5,12 @@ import { Download, Minus, Plus, Printer } from "lucide-react";
 
 const SLUG = "a-plus-restaurant"; // TODO: from the signed-in business once auth exists
 
-function Card({ url, table, size }: { url: string; table: number; size: number }) {
+function Card({ url, table, size, token }: { url: string; table: number; size: number; token?: string }) {
   return (
     <div className="nb nb-shadow break-inside-avoid bg-cream p-5 text-center print:shadow-none">
       <p className="text-[10px] font-extrabold uppercase tracking-widest text-tangerine">{SLUG.replaceAll("-", " ")}</p>
       <h3 className="mb-3 mt-0.5 text-xl font-extrabold tracking-tight">Scan for the menu</h3>
-      <div className="mx-auto w-fit rounded-2xl border-2 border-ink bg-white p-3"><QRCodeSVG value={`${url}?table=${table}`} size={size} /></div>
+      <div className="mx-auto w-fit rounded-2xl border-2 border-ink bg-white p-3">{token ? <QRCodeSVG value={`${url}?table=${table}&t=${token}`} size={size} /> : <div style={{ width: size, height: size }} className="animate-pulse rounded bg-ink/10" />}</div>
       <p className="mt-3 inline-block rounded-full border-2 border-ink bg-sun px-3 py-1 text-xs font-extrabold">Table {table} · Order here</p>
     </div>
   );
@@ -21,9 +21,14 @@ export default function QrPage() {
   const [table, setTable] = useState(4);
   const [count, setCount] = useState(8);
   const [sheet, setSheet] = useState(false);
+  const [tokens, setTokens] = useState<Record<string, string>>({});
   // eslint-disable-next-line react-hooks/set-state-in-effect -- origin only exists in the browser
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/s/${SLUG}`;
+  // Table QR codes carry a server-signed token, so a customer cannot edit the URL to claim another table.
+  useEffect(() => {
+    fetch(`/api/qr/token?slug=${SLUG}&tables=${Math.max(count, table, 8)}`).then((r) => r.json()).then((d) => setTokens(d.tokens ?? {})).catch(() => {});
+  }, [count, table]);
 
   const download = () => {
     const svg = document.querySelector("#qr-single svg");
@@ -60,15 +65,15 @@ export default function QrPage() {
           <button onClick={() => window.print()} className="btn btn-green btn-sm"><Printer size={15} /> Print</button>
           {!sheet && <button onClick={download} className="btn btn-white btn-sm"><Download size={15} /> Download SVG</button>}
         </div>
-        <p className="mt-3 break-all text-xs font-medium text-ink/45">Links to {url || "…"}?table={sheet ? "N" : table}</p>
+        <p className="mt-3 break-all text-xs font-medium text-ink/45">Each code links to {url || "…"} with a signed table token. It cannot be edited to another table.</p>
       </div>
 
       {origin && (sheet ? (
         <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-4 print:mt-0 print:grid-cols-3">
-          {Array.from({ length: count }, (_, i) => <Card key={i} url={url} table={i + 1} size={130} />)}
+          {Array.from({ length: count }, (_, i) => <Card key={i} url={url} table={i + 1} size={130} token={tokens[String(i + 1)]} />)}
         </div>
       ) : (
-        <div id="qr-single" className="mx-auto mt-6 max-w-xs print:mt-0"><Card url={url} table={table} size={220} /></div>
+        <div id="qr-single" className="mx-auto mt-6 max-w-xs print:mt-0"><Card url={url} table={table} size={220} token={tokens[String(table)]} /></div>
       ))}
     </div>
   );

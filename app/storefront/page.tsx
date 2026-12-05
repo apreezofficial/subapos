@@ -5,7 +5,7 @@ import FeatureSection from "@/components/FeatureSection";
 import { CtaSection, Footer, PageHero } from "@/components/marketing";
 import { BuilderMock, OnlineMock, QrMock } from "@/components/mockups";
 
-export const metadata: Metadata = { title: "Storefront | SubaPOS", description: "Build a branded online store in minutes, then take orders online." };
+export const metadata: Metadata = { title: "Storefront | PastaPOS", description: "Build a branded online store in minutes, then take orders online." };
 
 export default function Storefront() {
   return (

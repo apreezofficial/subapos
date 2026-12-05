@@ -4,7 +4,7 @@ import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import { Footer, PageHero, PricingSection } from "@/components/marketing";
 
-export const metadata: Metadata = { title: "Pricing | SubaPOS", description: "GH₵300 per month or GH₵3,000 per year. Everything included." };
+export const metadata: Metadata = { title: "Pricing | PastaPOS", description: "GH₵300 per month or GH₵3,000 per year. Everything included." };
 
 const included = ["Waiter & kitchen apps", "Online storefront & checkout", "QR digital menus", "Loyalty points & discount codes", "Spin-It games", "Inventory & catalog", "Receipts & invoices", "Reports & analytics", "Audit logs", "Works offline", "WhatsApp AI sales agent", "Unlimited orders"];
 

@@ -1,6 +1,6 @@
 {
-  "name": "SubaPOS",
-  "short_name": "SubaPOS",
+  "name": "PastaPOS",
+  "short_name": "PastaPOS",
   "description": "The all-in-one restaurant POS: terminal, kitchen, storefront, QR menus and WhatsApp.",
   "start_url": "/dashboard",
   "scope": "/",

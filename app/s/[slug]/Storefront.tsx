@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Search, ShoppingBag, Star, Clock, Gift } from "lucide-react";
 import type { MenuItem, StoreSettings } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
@@ -11,12 +11,16 @@ import SoundToggle from "@/components/SoundToggle";
 
 const fonts = { sans: "font-sans", serif: "font-serif", mono: "font-mono" } as const;
 
-export default function Storefront({ store, menu, preview = false }: { store: StoreSettings; menu: MenuItem[]; preview?: boolean }) {
+export default function Storefront({ store, menu, preview = false, tableInfo = null }: { store: StoreSettings; menu: MenuItem[]; preview?: boolean; tableInfo?: { table: string; token: string } | null }) {
   const { cart, addMany, count } = useCart(store.slug);
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [spin, setSpin] = useState(false);
   const [open, setOpen] = useState<MenuItem | null>(null);
+  // Remember a verified table QR for checkout.
+  useEffect(() => {
+    if (tableInfo && !preview) sessionStorage.setItem(`pasta:table:${store.slug}`, JSON.stringify(tableInfo));
+  }, [tableInfo, preview, store.slug]);
 
   const dishes = menu.filter((m) => m.category !== "Extras");
   const extras = menu.filter((m) => m.category === "Extras");
@@ -42,7 +46,7 @@ export default function Storefront({ store, menu, preview = false }: { store: St
           </div>
           <div className="min-w-[9rem] flex-1">
             <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: brand }}>
-              <span className="pulse-ring inline-block h-2 w-2 rounded-full bg-leaf" /> Open for orders
+              <span className="pulse-ring inline-block h-2 w-2 rounded-full bg-leaf" /> Open for orders{tableInfo ? ` · Table ${tableInfo.table}` : ""}
             </p>
             <h1 className={`text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink/60">

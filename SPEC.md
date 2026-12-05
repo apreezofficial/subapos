@@ -1,4 +1,4 @@
-# SubaPOS: product spec (from promo video + flyers)
+# PastaPOS: product spec (from promo video + flyers)
 
 All-in-one restaurant/retail POS. Sell in-store, online and on WhatsApp from one place. Currency: GH₵ (Ghana). Stack: Next.js (App Router) for frontend and backend (route handlers / server actions).
 
