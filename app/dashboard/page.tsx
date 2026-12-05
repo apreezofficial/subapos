@@ -302,12 +302,12 @@ export default function Terminal() {
                 {hideSales ? <EyeOff size={13} /> : <Eye size={13} />}
               </button>
             </div>
-            <p key={String(hideSales)} className="pop text-base font-extrabold sm:text-lg">{hideSales ? "GH₵ ••••" : ghs(sales)}</p>
+            <p key={String(hideSales)} className="pop whitespace-nowrap text-[13px] font-extrabold tracking-tight min-[430px]:text-base sm:text-lg">{hideSales ? "GH₵ ••••" : ghs(sales)}</p>
           </div>
           {[["Paid orders", String(orders.length), "bg-lilac"], ["In kitchen", String(active), "bg-butter"]].map(([l, v, bg]) => (
             <div key={l} className={`nb ${bg} px-3 py-2 !rounded-xl`}>
               <p className="text-[10px] font-bold text-ink/60">{l}</p>
-              <p className="text-base font-extrabold sm:text-lg">{v}</p>
+              <p className="whitespace-nowrap text-[13px] font-extrabold tracking-tight min-[430px]:text-base sm:text-lg">{v}</p>
             </div>
           ))}
         </div>

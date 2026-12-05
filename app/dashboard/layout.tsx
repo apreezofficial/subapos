@@ -56,7 +56,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     });
   }, []);
   return (
-    <div className="flex h-screen bg-cream text-ink print:block print:h-auto">
+    <div className="flex h-dvh bg-cream text-ink print:block print:h-auto">
       <aside className="hidden w-64 shrink-0 flex-col border-r-2 border-ink bg-white p-5 md:flex print:hidden overflow-y-auto">
         <Link href="/"><Logo /></Link>
         <p className="mb-2 mt-9 px-3 text-[10px] font-extrabold uppercase tracking-widest text-ink/40">Workspace</p>

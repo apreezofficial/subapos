@@ -20,6 +20,18 @@
 }
 
 html { scroll-behavior: smooth; }
+/* Mobile: iOS Safari zooms the whole page when a focused input's text is under 16px. Keep every text field at 16px on
+   touch / small screens. Lives in the base layer, which wins over Tailwind's utilities for !important declarations. */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @media (pointer: coarse), (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+    select, textarea { font-size: 16px !important; }
+  }
+  /* no 300ms double-tap-to-zoom delay on tappable things */
+  button, a, summary, label, [role="button"] { touch-action: manipulation; }
+}
+
 body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); }
 ::selection { background: var(--color-sun); color: var(--color-ink); }
 
