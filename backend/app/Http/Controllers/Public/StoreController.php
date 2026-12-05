@@ -28,6 +28,17 @@ class StoreController extends Controller
         ]);
     }
 
+    /** Public screen feed: anonymous call numbers only. Never names, phones or items. */
+    public function nowServing(string $slug): JsonResponse
+    {
+        $open = $this->store($slug)->orders()->whereIn('status', ['placed', 'preparing', 'ready'])->where('paid_at', '>=', now()->subHours(12))->orderBy('paid_at')->get(['tag', 'status']);
+
+        return response()->json([
+            'ready' => $open->where('status', 'ready')->pluck('tag')->values(),
+            'preparing' => $open->whereIn('status', ['placed', 'preparing'])->pluck('tag')->values(),
+        ]);
+    }
+
     public function spin(string $slug, SpinService $spins): JsonResponse
     {
         $result = $spins->spin($this->store($slug));

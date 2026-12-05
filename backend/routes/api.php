@@ -21,6 +21,7 @@ Route::prefix('auth')->group(function () {
 // Public storefront (customers, QR menus, WhatsApp agent)
 Route::prefix('stores/{slug}')->group(function () {
     Route::get('/', [Public\StoreController::class, 'show']);
+    Route::get('/now-serving', [Public\StoreController::class, 'nowServing']);
     Route::post('/spin', [Public\StoreController::class, 'spin'])->middleware('throttle:20,1');
     Route::post('/discount-codes/check', [Public\StoreController::class, 'checkCode'])->middleware('throttle:30,1');
     // Payment-first: customers create a checkout intent, never an order.
@@ -47,6 +48,7 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
     Route::apiResource('orders', Dashboard\OrderController::class)->only(['index', 'show', 'store']);
     Route::patch('/orders/{order}/status', [Dashboard\OrderController::class, 'updateStatus']);
     Route::patch('/orders/{order}/tickets/{station}', [Dashboard\TicketController::class, 'advance']);
+    Route::post('/orders/{order}/handover', [Dashboard\OrderController::class, 'handover'])->middleware('throttle:20,1');
     Route::post('/orders/{order}/refund', [Dashboard\OrderController::class, 'refund']);
 
     Route::apiResource('tables', Dashboard\TableController::class)->except('show')->parameters(['tables' => 'table']);

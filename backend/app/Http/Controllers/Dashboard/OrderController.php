@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Models\CashMovement;
+use App\Models\FloorTable;
 use App\Models\Order;
 use App\Models\PaymentAttempt;
 use App\Models\Product;
@@ -114,6 +115,37 @@ class OrderController extends DashboardController
         $this->audit($r, 'order.status', $order, ['from' => $from, 'to' => $new]);
 
         return response()->json(['data' => $order->fresh(['items', 'tickets'])]);
+    }
+
+    /** Pickup staff confirm collection with the customer's code. Handing over twice, or before it's ready, is refused. */
+    public function handover(Request $r, Order $order): JsonResponse
+    {
+        $this->owned($r, $order);
+        $d = $r->validate(['code' => 'required|string|max:8']);
+
+        // Failures are returned (not thrown) so the audit row for a bad attempt is committed rather than rolled back.
+        $result = DB::transaction(function () use ($r, $order, $d) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            if ($order->status === 'picked_up') return ['error' => [409, 'Already handed over.']];
+            if ($order->status !== 'ready') return ['error' => [409, 'This order is not ready yet.']];
+            if (! hash_equals((string) $order->collection_code, $d['code'])) {
+                $this->audit($r, 'handover.bad_code', $order);
+                return ['error' => [403, 'That code does not match.']];
+            }
+
+            $order->update(['status' => 'picked_up', 'handed_over_at' => now(), 'handed_over_by' => $r->user()->id]);
+            if ($order->table_label) {
+                FloorTable::where('business_id', $order->business_id)->where('label', $order->table_label)->where('state', 'occupied')
+                    ->update(['state' => 'cleaning', 'version' => DB::raw('version + 1')]);
+            }
+            $this->audit($r, 'handover', $order);
+
+            return ['order' => $order->fresh(['items', 'tickets'])];
+        });
+
+        if (isset($result['error'])) abort($result['error'][0], $result['error'][1]);
+
+        return response()->json(['data' => $result['order']]);
     }
 
     /** Refunds need an owner or manager and a reason, can never exceed what was paid, and keep the original payment intact. */

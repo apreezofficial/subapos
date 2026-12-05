@@ -45,7 +45,10 @@ class OrderReleaseService
             'note' => $i->note, 'subtotal' => $i->subtotal_minor / 100, 'points_used' => $i->points_used,
             'discount_total' => $i->discount_minor / 100, 'total' => $i->total_minor / 100, 'total_minor' => $i->total_minor, 'paid_at' => now(),
         ]);
-        $order->update(['code' => 'ORD-'.str_pad((string) $order->id, 6, '0', STR_PAD_LEFT)]);
+        $order->update([
+            'code' => 'ORD-'.str_pad((string) $order->id, 6, '0', STR_PAD_LEFT),
+            'tag' => $i->tag ?: str_pad((string) ($order->id % 1000), 3, '0', STR_PAD_LEFT), // staff can set a call number, otherwise the last digits
+        ]);
 
         foreach ($i->lines as $l) {
             $order->items()->create([

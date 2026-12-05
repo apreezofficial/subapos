@@ -57,7 +57,7 @@ class CheckoutController extends Controller
             'intent' => $this->summary($intent),
             'attempt' => $attempt ? ['status' => $attempt->status, 'method' => $attempt->method] : null,
             'order' => $order ? [
-                'code' => $order->code, 'status' => $order->status, 'fulfilment' => $order->fulfilment, 'total_minor' => $order->total_minor,
+                'code' => $order->code, 'tag' => $order->tag, 'status' => $order->status, 'fulfilment' => $order->fulfilment, 'total_minor' => $order->total_minor,
                 'payment_status' => $order->payment_status, 'items' => $order->items,
                 'collection_code' => in_array($order->status, ['ready', 'picked_up'], true) ? $order->collection_code : null,
             ] : null,
