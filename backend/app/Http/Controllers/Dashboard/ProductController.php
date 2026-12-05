@@ -23,6 +23,14 @@ class ProductController extends DashboardController
         return response()->json(['data' => $p], 201);
     }
 
+    /** POS barcode scan: a known code returns the item, an unknown one is a 404 and is never silently added. */
+    public function byBarcode(Request $r, string $code): JsonResponse
+    {
+        $p = $this->business($r)->products()->where('barcode', $code)->where('is_available', true)->first();
+        abort_unless($p, 404, 'No item with that barcode.');
+        return response()->json(['data' => $p]);
+    }
+
     public function show(Request $r, Product $product): JsonResponse
     {
         return response()->json(['data' => $this->owned($r, $product)]);
@@ -57,7 +65,8 @@ class ProductController extends DashboardController
             'is_extra' => 'sometimes|boolean',
             'is_available' => 'sometimes|boolean',
             'stock' => 'nullable|integer|min:0',
-            'barcode' => 'nullable|string|max:60',
+            'barcode' => ['nullable', 'string', 'max:60', \Illuminate\Validation\Rule::unique('products', 'barcode')->where('business_id', $businessId)->ignore($r->route('product')?->id)],
+            'station' => ['sometimes', \Illuminate\Validation\Rule::in(config('kitchen.stations'))],
             'sort_order' => 'sometimes|integer|min:0',
         ]);
     }

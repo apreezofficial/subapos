@@ -22,9 +22,20 @@ class Order extends Model
     }
 
     public function items(): HasMany { return $this->hasMany(OrderItem::class); }
+    public function tickets(): HasMany { return $this->hasMany(OrderTicket::class); }
     public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
     public function business(): BelongsTo { return $this->belongsTo(Business::class); }
     public function checkoutIntent(): BelongsTo { return $this->belongsTo(CheckoutIntent::class); }
+
+    /** Placed until a station starts, Preparing while any station is working, Ready only when every station is ready. */
+    public function statusFromTickets(): string
+    {
+        $t = $this->tickets()->get();
+        if ($t->isEmpty()) return $this->status;
+        if ($t->every(fn ($x) => $x->status === 'ready')) return 'ready';
+        if ($t->contains(fn ($x) => $x->status !== 'queued')) return 'preparing';
+        return 'placed';
+    }
 
     public function nextStatus(): ?string
     {

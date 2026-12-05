@@ -20,7 +20,7 @@ class OrderController extends DashboardController
 {
     public function index(Request $r): JsonResponse
     {
-        $q = $this->business($r)->orders()->with('items')->latest('id');
+        $q = $this->business($r)->orders()->with(['items', 'tickets'])->latest('id');
         if ($r->filled('status')) $q->whereIn('status', explode(',', $r->query('status')));
         if ($r->boolean('active')) $q->whereNotIn('status', ['picked_up', 'cancelled']);
 
@@ -29,7 +29,7 @@ class OrderController extends DashboardController
 
     public function show(Request $r, Order $order): JsonResponse
     {
-        return response()->json(['data' => $this->owned($r, $order)->load('items')]);
+        return response()->json(['data' => $this->owned($r, $order)->load(['items', 'tickets'])]);
     }
 
     /**
@@ -94,7 +94,7 @@ class OrderController extends DashboardController
         });
         $this->audit($r, 'cash.received', $order, ['amount_minor' => $order->total_minor, 'shift' => $shift->id]);
 
-        return response()->json(['data' => $order->load('items')], 201);
+        return response()->json(['data' => $order->load(['items', 'tickets'])], 201);
     }
 
     /** Kitchen: advance to next status, or set one explicitly. */
@@ -108,9 +108,12 @@ class OrderController extends DashboardController
 
         $from = $order->status;
         $order->update(['status' => $new]);
+        // A manual override moves the station tickets along with it.
+        if ($new === 'preparing') $order->tickets()->where('status', 'queued')->update(['status' => 'preparing', 'started_at' => now()]);
+        if (in_array($new, ['ready', 'picked_up'], true)) $order->tickets()->where('status', '!=', 'ready')->update(['status' => 'ready', 'ready_at' => now()]);
         $this->audit($r, 'order.status', $order, ['from' => $from, 'to' => $new]);
 
-        return response()->json(['data' => $order->fresh('items')]);
+        return response()->json(['data' => $order->fresh(['items', 'tickets'])]);
     }
 
     /** Refunds need an owner or manager and a reason, can never exceed what was paid, and keep the original payment intact. */

@@ -43,6 +43,7 @@ class DemoSeeder extends Seeder
         foreach ($menu as $i => [$name, $price, $cat, $photo, $desc]) {
             $b->products()->updateOrCreate(['name' => $name], [
                 'price' => $price, 'category_id' => $cats[$cat], 'image_url' => $img($photo), 'description' => $desc, 'sort_order' => $i,
+                'barcode' => '600100000'.str_pad((string) (($i + 1) * 11), 4, '0', STR_PAD_LEFT), 'station' => ['Chicken' => 'grill', 'Noodles' => 'wok'][$cat] ?? 'pots',
             ]);
         }
         foreach ([['Pepper', 3], ['Fried Egg', 5], ['Extra Rice', 15], ['Plantain', 10]] as $i => [$name, $price]) {

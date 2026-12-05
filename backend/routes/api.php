@@ -40,11 +40,13 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
     Route::get('/stats/today', [Dashboard\StatsController::class, 'today']);
     Route::get('/storefront', [Dashboard\StorefrontController::class, 'show']);
     Route::put('/storefront', [Dashboard\StorefrontController::class, 'update']);
+    Route::get('/products/barcode/{code}', [Dashboard\ProductController::class, 'byBarcode']);
     Route::apiResource('categories', Dashboard\CategoryController::class)->except('show');
     Route::apiResource('products', Dashboard\ProductController::class);
     Route::apiResource('discount-codes', Dashboard\DiscountCodeController::class)->except('show')->parameters(['discount-codes' => 'discountCode']);
     Route::apiResource('orders', Dashboard\OrderController::class)->only(['index', 'show', 'store']);
     Route::patch('/orders/{order}/status', [Dashboard\OrderController::class, 'updateStatus']);
+    Route::patch('/orders/{order}/tickets/{station}', [Dashboard\TicketController::class, 'advance']);
     Route::post('/orders/{order}/refund', [Dashboard\OrderController::class, 'refund']);
 
     Route::get('/shift', [Dashboard\ShiftController::class, 'show']);

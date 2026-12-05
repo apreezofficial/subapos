@@ -6,6 +6,7 @@ use App\Models\CheckoutIntent;
 use App\Models\Customer;
 use App\Models\DiscountCode;
 use App\Models\Order;
+use App\Models\OrderTicket;
 use App\Models\OutboxEvent;
 use App\Models\Product;
 use Illuminate\Support\Str;
@@ -50,6 +51,17 @@ class OrderReleaseService
                 'quantity' => $l['qty'], 'line_total' => ($l['unit_minor'] * $l['qty']) / 100,
             ]);
             Product::where('id', $l['product_id'])->whereNotNull('stock')->decrement('stock', $l['qty']);
+        }
+
+        // Split into one ticket per prep station.
+        $stations = Product::whereIn('id', collect($i->lines)->pluck('product_id'))->pluck('station', 'id');
+        $groups = [];
+        foreach ($i->lines as $l) {
+            $st = $stations[$l['product_id']] ?? config('kitchen.default_station');
+            $groups[$st][] = ['name' => $l['name'], 'qty' => $l['qty']];
+        }
+        foreach ($groups as $st => $lines) {
+            OrderTicket::create(['order_id' => $order->id, 'station' => $st, 'status' => 'queued', 'lines' => $lines]);
         }
 
         if ($i->discount_code_id) DiscountCode::where('id', $i->discount_code_id)->increment('used_count');
