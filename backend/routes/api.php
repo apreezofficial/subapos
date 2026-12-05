@@ -30,6 +30,8 @@ Route::prefix('stores/{slug}')->group(function () {
 });
 Route::post('/checkouts/{publicId}/payments', [Public\CheckoutController::class, 'pay'])->middleware('throttle:30,1');
 Route::get('/checkouts/{publicId}', [Public\CheckoutController::class, 'show']);
+// The customer returned from the provider: verify now instead of waiting for the webhook.
+Route::post('/checkouts/{publicId}/verify', [Public\CheckoutController::class, 'verify'])->middleware('throttle:30,1');
 
 // Payment provider callbacks. Authenticated by signature, then verified against the provider's own record.
 Route::post('/webhooks/payments/{provider}', [Public\WebhookController::class, 'handle']);

@@ -11,3 +11,6 @@ use Illuminate\Support\Facades\Schedule;
 
 // Reliably hand paid orders to the kitchen display / notification listeners.
 Schedule::command('outbox:publish')->everyMinute()->withoutOverlapping();
+
+// Paystack only sends webhooks for successful payments, so poll the unresolved ones as a safety net.
+Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping();

@@ -19,6 +19,7 @@ class CheckoutController extends Controller
         $d = $r->validate([
             'customer_name' => 'required|string|max:120',
             'customer_phone' => 'required|string|max:30',
+            'customer_email' => 'nullable|email|max:160',
             'fulfilment' => 'sometimes|in:pickup,delivery',
             'note' => 'nullable|string|max:500',
             'table_label' => 'nullable|string|max:30',
@@ -43,7 +44,19 @@ class CheckoutController extends Controller
         $d = $r->validate(['method' => 'required|string']);
         $attempt = $payments->start($intent, $d['method']);
 
-        return response()->json(['attempt' => ['status' => $attempt->status, 'method' => $attempt->method, 'txn_id' => $attempt->provider_txn_id]], 201);
+        // checkout_url is the hosted Paystack page to send the customer to. txn_id is only exposed for the mock sandbox.
+        return response()->json(['attempt' => [
+            'status' => $attempt->status, 'method' => $attempt->method, 'provider' => $attempt->provider, 'checkout_url' => $attempt->checkout_url,
+        ] + ($attempt->provider === 'mock' ? ['txn_id' => $attempt->provider_txn_id] : [])], 201);
+    }
+
+    /** Return page / poller: verify the open payment with the provider right now. Safe to call repeatedly. */
+    public function verify(string $publicId, PaymentService $payments): JsonResponse
+    {
+        $intent = CheckoutIntent::where('public_id', $publicId)->firstOrFail();
+        $result = $payments->verifyOpenAttempt($intent);
+
+        return response()->json(['outcome' => $result['outcome'], 'intent' => $this->summary($intent->fresh()->refreshStatus())]);
     }
 
     /** Payment status and, once released, the order. The unguessable id is the only way to look an order up. */

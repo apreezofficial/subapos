@@ -15,7 +15,7 @@ class GatewayController extends Controller
 {
     public function act(string $txn, Request $r, WebhookService $webhooks): JsonResponse
     {
-        abort_if(config('payments.mode') === 'live', 404);
+        abort_unless(config('payments.provider') === 'mock', 404); // the sandbox provider only exists in mock mode
         $g = GatewayTransaction::where('txn_id', $txn)->firstOrFail();
         $attempt = PaymentAttempt::where('provider_txn_id', $txn)->firstOrFail();
         $action = (string) $r->input('action');

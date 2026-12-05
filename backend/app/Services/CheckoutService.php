@@ -106,7 +106,7 @@ class CheckoutService
         return CheckoutIntent::create([
             'business_id' => $b->id, 'public_id' => $publicId, 'reference' => 'PP-'.strtoupper(substr($publicId, 3)),
             'idempotency_key' => $idemKey, 'channel' => $channel, 'table_label' => $table,
-            'customer_name' => $d['customer_name'], 'customer_phone' => $d['customer_phone'] ?? null,
+            'customer_name' => $d['customer_name'], 'customer_phone' => $d['customer_phone'] ?? null, 'customer_email' => $d['customer_email'] ?? null,
             'fulfilment' => $d['fulfilment'] ?? 'pickup', 'note' => $d['note'] ?? null, 'tag' => $d['tag'] ?? null,
             'lines' => $lines, 'subtotal_minor' => $subtotal, 'points_used' => $points, 'discount_minor' => $discount,
             'total_minor' => $total, 'currency' => 'GHS', 'discount_code_id' => $codeId,

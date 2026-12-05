@@ -10,6 +10,8 @@ use App\Models\Product;
 use App\Models\Refund;
 use App\Models\Shift;
 use App\Services\CheckoutService;
+use App\Services\Gateways\PaystackClient;
+use App\Services\Gateways\PaystackException;
 use App\Services\OrderReleaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -149,19 +151,30 @@ class OrderController extends DashboardController
     }
 
     /** Refunds need an owner or manager and a reason, can never exceed what was paid, and keep the original payment intact. */
-    public function refund(Request $r, Order $order): JsonResponse
+    public function refund(Request $r, Order $order, PaystackClient $paystack): JsonResponse
     {
         $this->allow($r, ['owner', 'manager']);
         $this->owned($r, $order);
         $d = $r->validate(['reason' => 'required|string|max:200', 'amount_minor' => 'sometimes|integer|min:1']);
 
-        return DB::transaction(function () use ($r, $order, $d) {
+        return DB::transaction(function () use ($r, $order, $d, $paystack) {
             $order = Order::whereKey($order->id)->lockForUpdate()->first();
             $remaining = $order->total_minor - $order->refunded_minor;
             $amount = $d['amount_minor'] ?? $remaining;
             abort_if($amount > $remaining, 422, sprintf('You can refund at most GH₵%.2f on this order.', $remaining / 100));
 
             $refund = Refund::create(['order_id' => $order->id, 'user_id' => $r->user()->id, 'credit_note' => 'CN-'.strtoupper(Str::random(8)), 'amount_minor' => $amount, 'reason' => $d['reason']]);
+
+            // Money paid through Paystack is returned through Paystack. If that fails the whole refund (ledger included) is rolled back.
+            $paid = PaymentAttempt::whereHas('intent', fn ($q) => $q->where('order_id', $order->id))->where('provider', 'paystack')->whereIn('status', ['verified', 'partially_refunded'])->first();
+            if ($paid) {
+                try {
+                    $res = $paystack->refund($paid->provider_txn_id, $amount, str_replace('-', '_', $refund->credit_note), $d['reason']);
+                } catch (PaystackException $e) {
+                    abort(502, 'The payment provider could not process this refund. Nothing was changed. Try again.');
+                }
+                $refund->update(['provider_reference' => str_replace('-', '_', $refund->credit_note), 'provider_status' => $res['status'] ?? 'pending']);
+            }
             $order->update(['refunded_minor' => $order->refunded_minor + $amount, 'payment_status' => ($order->refunded_minor + $amount) >= $order->total_minor ? 'refunded' : 'partially_refunded']);
             PaymentAttempt::whereHas('intent', fn ($q) => $q->where('order_id', $order->id))->where('status', 'verified')
                 ->update(['status' => $order->payment_status]);
