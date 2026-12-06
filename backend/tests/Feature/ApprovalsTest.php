@@ -11,10 +11,7 @@ class ApprovalsTest extends ApiTestCase
 {
     private function cashier(): array
     {
-        $biz = Business::where('slug', 'a-plus-restaurant')->first();
-        User::create(['name' => 'Kojo', 'email' => 'cashier@subapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'cashier']);
-
-        return $this->login('cashier@subapos.test');
+        return $this->login('cashier@subapos.test'); // seeded demo cashier: no manager rights
     }
 
     private function approve(array $h, string $pin = '1234')
@@ -160,5 +157,56 @@ class ApprovalsTest extends ApiTestCase
         $biz->spinPrizes()->create(['label' => 'GH₵ 5', 'kind' => 'amount', 'value' => 5, 'weight' => 1]);
 
         $this->postJson('/api/stores/a-plus-restaurant/spin')->assertOk()->assertJsonPath('prize.value', 5)->assertJsonPath('prize.kind', 'amount');
+    }
+
+    public function test_checkout_status_exposes_what_the_front_end_needs_and_nothing_secret(): void
+    {
+        $id = $this->intent($this->items('Banku'))->json('intent.public_id');
+        $txn = $this->startPay($id)->json('attempt.txn_id');
+
+        $open = $this->getJson("/api/checkouts/$id")->assertOk();
+        $this->assertSame($txn, $open->json('attempt.txn_id'), 'the sandbox transaction id is shown while a mock payment is open');
+        $this->assertSame('mock', $open->json('attempt.provider'));
+
+        $this->gateway($txn, 'approve');
+        $done = $this->getJson("/api/checkouts/$id")->assertOk();
+        $this->assertSame('momo', $done->json('order.payment_method'));
+        $this->assertEquals(40, $done->json('order.total'));
+        $this->assertArrayNotHasKey('txn_id', $done->json('attempt') ?? []);
+    }
+
+    public function test_table_tokens_can_be_verified_publicly_and_forgeries_fail(): void
+    {
+        $token = $this->getJson('/api/dashboard/qr-tokens?tables=5', $this->owner())->json('tokens.4');
+
+        $this->getJson("/api/stores/a-plus-restaurant/table-token/verify?table=4&t=$token")->assertOk()->assertJsonPath('valid', true);
+        $this->getJson("/api/stores/a-plus-restaurant/table-token/verify?table=5&t=$token")->assertOk()->assertJsonPath('valid', false);
+        $this->getJson('/api/stores/a-plus-restaurant/table-token/verify?table=4&t=forged')->assertOk()->assertJsonPath('valid', false);
+    }
+
+    public function test_the_audit_trail_is_for_managers_and_names_the_actor(): void
+    {
+        $h = $this->owner();
+        $this->postJson('/api/dashboard/shift/open', ['float_minor' => 100], $h)->assertCreated();
+        $this->app['auth']->forgetGuards();
+
+        $res = $this->getJson('/api/dashboard/audit', $this->owner())->assertOk();
+        $this->assertSame('Demo Owner', $res->json('data.0.actor'));
+        $this->assertSame('shift.open', $res->json('data.0.action'));
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/dashboard/audit', $this->login('kitchen@subapos.test'))->assertForbidden();
+    }
+
+    public function test_the_shift_endpoint_also_returns_recent_closed_shifts(): void
+    {
+        $h = $this->owner();
+        $this->postJson('/api/dashboard/shift/open', ['float_minor' => 5000], $h)->assertCreated();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/dashboard/shift/close', ['counted_minor' => 4900], $this->owner())->assertOk();
+        $this->app['auth']->forgetGuards();
+
+        $res = $this->getJson('/api/dashboard/shift', $this->owner())->assertOk()->assertJsonPath('shift', null);
+        $this->assertSame(-100, $res->json('history.0.variance_minor'));
     }
 }

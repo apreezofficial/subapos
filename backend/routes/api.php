@@ -10,8 +10,8 @@ Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 
 
 // Auth
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
@@ -21,17 +21,18 @@ Route::prefix('auth')->group(function () {
 // Public storefront (customers, QR menus, WhatsApp agent)
 Route::prefix('stores/{slug}')->group(function () {
     Route::get('/', [Public\StoreController::class, 'show']);
+    Route::get('/table-token/verify', [Public\StoreController::class, 'verifyTable']);
     Route::get('/now-serving', [Public\StoreController::class, 'nowServing']);
-    Route::post('/spin', [Public\StoreController::class, 'spin'])->middleware('throttle:20,1');
-    Route::post('/discount-codes/check', [Public\StoreController::class, 'checkCode'])->middleware('throttle:30,1');
+    Route::post('/spin', [Public\StoreController::class, 'spin'])->middleware('throttle:spin');
+    Route::post('/discount-codes/check', [Public\StoreController::class, 'checkCode'])->middleware('throttle:codes');
     // Payment-first: customers create a checkout intent, never an order.
-    Route::post('/checkouts', [Public\CheckoutController::class, 'store'])->middleware('throttle:20,1');
+    Route::post('/checkouts', [Public\CheckoutController::class, 'store'])->middleware('throttle:checkout');
     Route::post('/orders', fn () => response()->json(['message' => 'Orders are created only after verified payment. Use /checkouts.'], 410));
 });
-Route::post('/checkouts/{publicId}/payments', [Public\CheckoutController::class, 'pay'])->middleware('throttle:30,1');
+Route::post('/checkouts/{publicId}/payments', [Public\CheckoutController::class, 'pay'])->middleware('throttle:pay');
 Route::get('/checkouts/{publicId}', [Public\CheckoutController::class, 'show']);
 // The customer returned from the provider: verify now instead of waiting for the webhook.
-Route::post('/checkouts/{publicId}/verify', [Public\CheckoutController::class, 'verify'])->middleware('throttle:30,1');
+Route::post('/checkouts/{publicId}/verify', [Public\CheckoutController::class, 'verify'])->middleware('throttle:verify');
 
 // Payment provider callbacks. Authenticated by signature, then verified against the provider's own record.
 Route::post('/webhooks/payments/{provider}', [Public\WebhookController::class, 'handle']);
@@ -50,12 +51,12 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
     Route::apiResource('orders', Dashboard\OrderController::class)->only(['index', 'show', 'store']);
     Route::patch('/orders/{order}/status', [Dashboard\OrderController::class, 'updateStatus']);
     Route::patch('/orders/{order}/tickets/{station}', [Dashboard\TicketController::class, 'advance']);
-    Route::post('/orders/{order}/handover', [Dashboard\OrderController::class, 'handover'])->middleware('throttle:20,1');
+    Route::post('/orders/{order}/handover', [Dashboard\OrderController::class, 'handover'])->middleware('throttle:handover');
     Route::post('/orders/{order}/refund', [Dashboard\OrderController::class, 'refund']);
 
     Route::apiResource('tables', Dashboard\TableController::class)->except('show')->parameters(['tables' => 'table']);
 
-    Route::post('/approvals', [Dashboard\ApprovalController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/approvals', [Dashboard\ApprovalController::class, 'store'])->middleware('throttle:approvals');
     Route::put('/approvals/pin', [Dashboard\ApprovalController::class, 'setPin']);
 
     Route::get('/shift', [Dashboard\ShiftController::class, 'show']);
@@ -65,6 +66,7 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
 
     Route::get('/reports/x', [Dashboard\ReportController::class, 'x']);
 
+    Route::get('/audit', [Dashboard\AuditController::class, 'index']);
     Route::get('/payments', [Dashboard\PaymentController::class, 'index']);
     Route::post('/payment-exceptions/{exception}/resolve', [Dashboard\PaymentController::class, 'resolve']);
     Route::get('/qr-tokens', [Dashboard\PaymentController::class, 'qrTokens']);

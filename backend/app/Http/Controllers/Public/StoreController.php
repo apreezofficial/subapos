@@ -39,6 +39,13 @@ class StoreController extends Controller
         ]);
     }
 
+    public function verifyTable(string $slug, Request $r): JsonResponse
+    {
+        $this->store($slug);
+
+        return response()->json(['valid' => \App\Support\TableToken::valid($slug, $r->query('table'), $r->query('t'))]);
+    }
+
     public function spin(string $slug, SpinService $spins): JsonResponse
     {
         $result = $spins->spin($this->store($slug));

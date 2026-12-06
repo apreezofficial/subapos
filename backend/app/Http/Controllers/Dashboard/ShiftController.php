@@ -12,7 +12,10 @@ class ShiftController extends DashboardController
     public function show(Request $r): JsonResponse
     {
         $s = $this->current($r);
-        return response()->json(['shift' => $s ? $this->present($s) : null]);
+        $history = Shift::where('business_id', $this->business($r)->id)->whereNotNull('closed_at')->latest('id')->limit(5)
+            ->get(['id', 'opened_at', 'closed_at', 'float_minor', 'counted_minor', 'variance_minor']);
+
+        return response()->json(['shift' => $s ? $this->present($s) : null, 'history' => $history]);
     }
 
     public function open(Request $r): JsonResponse

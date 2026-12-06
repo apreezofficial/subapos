@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Per-minute limits per IP. RATE_LIMIT_MULTIPLIER scales them for load or end-to-end tests.
+        $mult = max(1, (int) env('RATE_LIMIT_MULTIPLIER', 1));
+        foreach (['login' => 10, 'approvals' => 10, 'spin' => 20, 'checkout' => 20, 'handover' => 20, 'codes' => 30, 'pay' => 30, 'verify' => 30] as $name => $per) {
+            RateLimiter::for($name, fn (Request $r) => Limit::perMinute($per * $mult)->by($name.'|'.$r->ip()));
+        }
     }
 }

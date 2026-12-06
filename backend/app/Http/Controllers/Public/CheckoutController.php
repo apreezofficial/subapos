@@ -68,9 +68,14 @@ class CheckoutController extends Controller
 
         return response()->json([
             'intent' => $this->summary($intent),
-            'attempt' => $attempt ? ['status' => $attempt->status, 'method' => $attempt->method] : null,
+            'attempt' => $attempt ? [
+                'status' => $attempt->status, 'method' => $attempt->method, 'provider' => $attempt->provider,
+                // Only a still-open attempt exposes its hosted link; the sandbox transaction id exists only in mock mode.
+                'checkout_url' => $attempt->status === 'pending' ? $attempt->checkout_url : null,
+            ] + ($attempt->provider === 'mock' && $attempt->status === 'pending' ? ['txn_id' => $attempt->provider_txn_id] : []) : null,
             'order' => $order ? [
                 'code' => $order->code, 'tag' => $order->tag, 'status' => $order->status, 'fulfilment' => $order->fulfilment, 'total_minor' => $order->total_minor,
+                'total' => (float) $order->total, 'payment_method' => $order->payment_method, 'table_label' => $order->table_label,
                 'payment_status' => $order->payment_status, 'items' => $order->items,
                 'collection_code' => in_array($order->status, ['ready', 'picked_up'], true) ? $order->collection_code : null,
             ] : null,
