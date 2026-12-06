@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Palette, QrCode, Wallet } from "lucide-react";
+import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
 import Logo from "@/components/Logo";
 import SessionProvider, { useSession } from "@/components/SessionProvider";
 import SoundToggle from "@/components/SoundToggle";
@@ -15,6 +15,7 @@ const nav = [
   ["/dashboard/tables", "Tables", Armchair],
   ["/dashboard/pickup", "Pickup", PackageCheck],
   ["/dashboard/reports", "Reports", BarChart3],
+  ["/dashboard/menu", "Menu", UtensilsCrossed],
   ["/dashboard/payments", "Payments", Wallet],
   ["/dashboard/builder", "Storefront", Palette],
   ["/dashboard/qr", "QR menus", QrCode],

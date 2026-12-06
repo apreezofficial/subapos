@@ -20,7 +20,7 @@ class ProductController extends DashboardController
         $this->allow($r, self::MANAGERS);
         $p = $this->business($r)->products()->create($this->rules($r));
         $this->audit($r, 'product.created', $p);
-        return response()->json(['data' => $p], 201);
+        return response()->json(['data' => $p->fresh('category:id,name')], 201);
     }
 
     /** POS barcode scan: a known code returns the item, an unknown one is a 404 and is never silently added. */
@@ -41,7 +41,7 @@ class ProductController extends DashboardController
         $this->allow($r, self::MANAGERS);
         $this->owned($r, $product)->update($this->rules($r, true));
         $this->audit($r, 'product.updated', $product);
-        return response()->json(['data' => $product->fresh()]);
+        return response()->json(['data' => $product->fresh('category:id,name')]);
     }
 
     public function destroy(Request $r, Product $product): JsonResponse
@@ -60,7 +60,12 @@ class ProductController extends DashboardController
             'name' => $req.'string|max:120',
             'price' => $req.'numeric|min:0|max:1000000',
             'description' => 'nullable|string|max:1000',
-            'image_url' => 'nullable|url|max:2000',
+            'image_url' => ['nullable', 'string', function (string $attr, mixed $v, \Closure $fail) {
+                if ($v === null || $v === '') return;
+                if (preg_match('#^https?://\S+$#i', $v) && strlen($v) <= 2000) return;
+                if (preg_match('#^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$#', $v) && strlen($v) <= 300000) return;
+                $fail('The photo must be an image link or a small uploaded image.');
+            }],
             'category_id' => ['nullable', \Illuminate\Validation\Rule::exists('categories', 'id')->where('business_id', $businessId)],
             'is_extra' => 'sometimes|boolean',
             'is_available' => 'sometimes|boolean',

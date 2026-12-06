@@ -123,4 +123,26 @@ class DashboardTest extends ApiTestCase
         $this->putJson('/api/dashboard/storefront', ['name' => 'New Name', 'primary_color' => '#ff884d'], $h)
             ->assertOk()->assertJsonPath('storefront.primary_color', '#ff884d')->assertJsonPath('business.name', 'New Name');
     }
+
+    public function test_a_manager_can_add_a_dish_with_an_uploaded_photo_and_it_appears_on_the_public_menu(): void
+    {
+        $h = $this->owner();
+        $cat = $this->postJson('/api/dashboard/categories', ['name' => 'Specials'], $h)->assertCreated()->json('data.id');
+        $photo = 'data:image/jpeg;base64,'.base64_encode(str_repeat('x', 500));
+        $p = $this->postJson('/api/dashboard/products', ['name' => 'Kelewele', 'price' => 25, 'category_id' => $cat, 'station' => 'wok', 'image_url' => $photo], $h)
+            ->assertCreated()->json('data');
+        $this->assertSame($photo, $p['image_url']);
+
+        $this->getJson('/api/stores/a-plus-restaurant')->assertOk()->assertJsonFragment(['name' => 'Kelewele']);
+        $this->putJson("/api/dashboard/products/{$p['id']}", ['price' => 30, 'is_available' => false], $h)->assertOk()->assertJsonPath('data.price', '30.00');
+        $this->getJson('/api/stores/a-plus-restaurant')->assertJsonMissing(['name' => 'Kelewele']);
+        $this->deleteJson("/api/dashboard/products/{$p['id']}", [], $h)->assertOk();
+    }
+
+    public function test_a_dish_photo_must_be_an_image_link_or_a_small_image_not_arbitrary_text(): void
+    {
+        $h = $this->owner();
+        $this->postJson('/api/dashboard/products', ['name' => 'X', 'price' => 1, 'image_url' => 'javascript:alert(1)'], $h)->assertUnprocessable();
+        $this->postJson('/api/dashboard/products', ['name' => 'X', 'price' => 1, 'image_url' => 'data:image/png;base64,'.str_repeat('A', 300001)], $h)->assertUnprocessable();
+    }
 }

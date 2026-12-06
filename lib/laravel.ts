@@ -343,3 +343,37 @@ export async function lvLogout() {
   res.cookies.set(TOKEN_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
   return res;
 }
+
+/* ---------------- menu management (owner / manager) ---------------- */
+const mapProduct = (p: any) => ({
+  id: String(p.id), name: p.name as string, price: Number(p.price), description: (p.description ?? "") as string, image: (p.image_url ?? "") as string,
+  categoryId: p.category_id ? String(p.category_id) : "", category: (p.category?.name ?? "") as string, isExtra: !!p.is_extra, isAvailable: !!p.is_available,
+  stock: p.stock === null || p.stock === undefined ? null : Number(p.stock), barcode: (p.barcode ?? "") as string, station: (p.station ?? "pots") as string,
+});
+const productBody = (b: any) => {
+  const out: Record<string, unknown> = {};
+  const map: Record<string, string> = { name: "name", price: "price", description: "description", image: "image_url", categoryId: "category_id", isExtra: "is_extra", isAvailable: "is_available", stock: "stock", barcode: "barcode", station: "station" };
+  for (const [k, v] of Object.entries(map)) if (k in b) out[v] = b[k] === "" ? null : b[k];
+  if ("name" in out && out.name === null) delete out.name;
+  if ("station" in out && out.station === null) delete out.station;
+  return out;
+};
+
+export async function lvMenuList() {
+  const [p, c] = await Promise.all([auth("/dashboard/products"), auth("/dashboard/categories")]);
+  if (p.status !== 200) return fail(p);
+  return json({ products: (p.data.data ?? []).map(mapProduct), categories: (c.data.data ?? []).map((x: any) => ({ id: String(x.id), name: x.name as string })) });
+}
+export async function lvMenuSave(id: string | null, body: any) {
+  const r = await auth(id ? `/dashboard/products/${encodeURIComponent(id)}` : "/dashboard/products", { method: id ? "PUT" : "POST", body: productBody(body) });
+  if (r.status !== 200 && r.status !== 201) return fail(r);
+  return json({ product: mapProduct(r.data.data) }, r.status);
+}
+export async function lvMenuDelete(id: string) {
+  const r = await auth(`/dashboard/products/${encodeURIComponent(id)}`, { method: "DELETE" });
+  return r.status === 200 ? json({ ok: true }) : fail(r);
+}
+export async function lvCategoryCreate(name: string) {
+  const r = await auth("/dashboard/categories", { method: "POST", body: { name } });
+  return r.status === 201 ? json({ category: { id: String(r.data.data.id), name: r.data.data.name as string } }, 201) : fail(r);
+}
