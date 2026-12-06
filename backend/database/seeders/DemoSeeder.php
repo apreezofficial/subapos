@@ -31,7 +31,7 @@ class DemoSeeder extends Seeder
         ]);
 
         User::updateOrCreate(['email' => 'demo@subapos.test'], [
-            'name' => 'Demo Owner', 'password' => 'password', 'business_id' => $b->id, 'role' => 'owner',
+            'name' => 'Demo Owner', 'password' => 'password', 'business_id' => $b->id, 'role' => 'owner', 'pin_hash' => \Illuminate\Support\Facades\Hash::make('1234'), // demo manager PIN, dev only
         ]);
 
         $cats = collect(['Chicken', 'Noodles', 'Rice', 'Local'])->mapWithKeys(

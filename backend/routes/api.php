@@ -55,6 +55,9 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('tables', Dashboard\TableController::class)->except('show')->parameters(['tables' => 'table']);
 
+    Route::post('/approvals', [Dashboard\ApprovalController::class, 'store'])->middleware('throttle:10,1');
+    Route::put('/approvals/pin', [Dashboard\ApprovalController::class, 'setPin']);
+
     Route::get('/shift', [Dashboard\ShiftController::class, 'show']);
     Route::post('/shift/open', [Dashboard\ShiftController::class, 'open']);
     Route::post('/shift/movements', [Dashboard\ShiftController::class, 'movement']);

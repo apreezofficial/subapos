@@ -24,6 +24,7 @@ class AuthController extends Controller
             'business_type' => 'sometimes|in:restaurant,cafe,retail',
             'phone' => 'nullable|string|max:30',
             'city' => 'nullable|string|max:80',
+            'pin' => 'nullable|string|digits_between:4,8',
         ]);
 
         [$user, $business] = DB::transaction(function () use ($d) {
@@ -45,6 +46,7 @@ class AuthController extends Controller
             $user = User::create([
                 'name' => $d['name'], 'email' => $d['email'], 'password' => $d['password'],
                 'business_id' => $business->id, 'role' => 'owner', 'phone' => $d['phone'] ?? null,
+                'pin_hash' => isset($d['pin']) ? \Illuminate\Support\Facades\Hash::make($d['pin']) : null,
             ]);
             return [$user, $business];
         });

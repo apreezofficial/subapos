@@ -43,7 +43,7 @@ class StoreController extends Controller
     {
         $result = $spins->spin($this->store($slug));
         return response()->json([
-            'prize' => ['id' => $result['prize']->id, 'label' => $result['prize']->label, 'kind' => $result['prize']->kind],
+            'prize' => ['id' => $result['prize']->id, 'label' => $result['prize']->label, 'kind' => $result['prize']->kind, 'value' => $result['prize']->value !== null ? (float) $result['prize']->value : null],
             'reward_token' => $result['token'],
         ]);
     }
