@@ -40,3 +40,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 pastapos-api.zip
+pastapos-pusher-env.txt
