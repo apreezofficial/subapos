@@ -107,17 +107,26 @@ export default function Menu() {
     if (!form.price || Number.isNaN(price) || price < 0) return setFormErr("Enter a valid price.");
     setBusy(true);
     let categoryId = form.categoryId;
-    if (newCat.trim()) {
-      const cr = await fetch("/api/menu/categories", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: newCat.trim() }) });
-      const cd = await cr.json().catch(() => ({}));
-      if (!cr.ok) { setBusy(false); return setFormErr(cd.error ?? "Could not create the category."); }
-      categoryId = cd.category.id;
+    const wanted = newCat.trim();
+    if (wanted) {
+      // Reuse a category that already exists (made by an earlier try) instead of creating a duplicate.
+      const existing = cats.find((c) => c.name.toLowerCase() === wanted.toLowerCase());
+      if (existing) categoryId = existing.id;
+      else {
+        const cr = await fetch("/api/menu/categories", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: wanted }) });
+        const cd = await cr.json().catch(() => ({}));
+        if (!cr.ok) { setBusy(false); return setFormErr(`Category "${wanted}": ${cd.error ?? "could not be created."}`); }
+        categoryId = cd.category.id;
+        setCats((c) => [...c, cd.category]);
+      }
+      // From here on the dish uses this category, so a failed save can be retried without creating it again.
+      setForm((f) => (f ? { ...f, categoryId } : f)); setNewCat("");
     }
     const body = { name: form.name.trim(), price, description: form.description, image: form.image, categoryId, isExtra: form.isExtra, isAvailable: form.isAvailable, stock: form.stock === "" ? null : Number(form.stock), barcode: form.barcode.trim(), station: form.station };
     const r = await fetch(form.id ? `/api/menu/${form.id}` : "/api/menu", { method: form.id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
     setBusy(false);
-    if (!r.ok) { play("error"); return setFormErr(d.error ?? "Could not save the dish."); }
+    if (!r.ok) { play("error"); return setFormErr(`Could not save the dish: ${d.error ?? "unknown error"}`); }
     play("success"); try { localStorage.removeItem(draftKey(form.id)); } catch { /* ignore */ }
     setForm(null); setNewCat(""); setRestored(false); load();
   }
