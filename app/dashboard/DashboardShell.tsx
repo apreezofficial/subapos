@@ -7,6 +7,7 @@ import Logo from "@/components/Logo";
 import SessionProvider, { useSession } from "@/components/SessionProvider";
 import SoundToggle from "@/components/SoundToggle";
 import { enableNotifications, listen, notify } from "@/lib/realtime";
+import { startBeams } from "@/lib/beams";
 
 const nav = [
   ["/dashboard", "Terminal", LayoutGrid],
@@ -65,6 +66,8 @@ function Shell({ children }: { children: React.ReactNode }) {
     /* eslint-disable react-hooks/set-state-in-effect -- read browser permission after mount */
     if (typeof Notification !== "undefined") setPerm(Notification.permission);
     /* eslint-enable react-hooks/set-state-in-effect */
+    // Already allowed on this device: make sure it is registered for push notifications too.
+    void startBeams(business.slug);
     // Live alerts: online orders and kitchen-ready tickets raise a system notification.
     return listen(business.slug, (ev, d) => {
       const tag = String(d.tag ?? "");
@@ -106,7 +109,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <SoundToggle className="!h-9 !w-9" />
           </div>
           {perm === "default" && (
-            <button onClick={async () => setPerm(await enableNotifications())} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-white px-3 py-2 text-xs font-extrabold transition hover:-translate-y-0.5"><BellRing size={14} /> Turn on order alerts</button>
+            <button onClick={async () => { const p = await enableNotifications(); setPerm(p); if (p === "granted") void startBeams(business.slug); }} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-white px-3 py-2 text-xs font-extrabold transition hover:-translate-y-0.5"><BellRing size={14} /> Turn on order alerts</button>
           )}
           <button onClick={signOut} className="flex w-full items-center justify-center gap-2 rounded-2xl px-3 py-2 text-xs font-bold text-ink/55 transition hover:bg-cream hover:text-ink"><LogOut size={14} /> Sign out</button>
         </div>

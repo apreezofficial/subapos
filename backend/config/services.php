@@ -28,6 +28,16 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Pusher Channels (live dashboard updates) and Pusher Beams (push notifications to phones when the app is closed).
+    'pusher' => [
+        'app_id' => env('PUSHER_APP_ID'),
+        'key' => env('PUSHER_KEY'),
+        'secret' => env('PUSHER_SECRET'),
+        'cluster' => env('PUSHER_CLUSTER'),
+        'beams_instance_id' => env('BEAMS_INSTANCE_ID'),
+        'beams_secret_key' => env('BEAMS_SECRET_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

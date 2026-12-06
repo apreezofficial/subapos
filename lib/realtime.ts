@@ -1,5 +1,6 @@
 "use client";
 import PusherJS from "pusher-js";
+import { beamsActive } from "./beams";
 
 export const realtimeEnabled = () => !!process.env.NEXT_PUBLIC_PUSHER_KEY && !!process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
 
@@ -26,7 +27,8 @@ export function listen(storeSlug: string, handler: Handler): () => void {
 
 /** Show an OS notification through the service worker (works even when the tab is in the background). */
 export function notify(title: string, body: string, tag: string) {
-  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  // When this device gets Beams push notifications, they already alert it; skip the in-page duplicate.
+  if (typeof Notification === "undefined" || Notification.permission !== "granted" || beamsActive()) return;
   navigator.serviceWorker?.ready.then((reg) =>
     reg.showNotification(title, { body, tag, icon: "/icons/icon.svg", badge: "/icons/icon.svg", data: { url: "/dashboard/kitchen" } }),
   );

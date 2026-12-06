@@ -13,6 +13,9 @@ return [
     |
     */
 
+    // Public origin of the Next.js app, used for push notification icons.
+    'frontend_url' => env('FRONTEND_URL'),
+
     'name' => env('APP_NAME', 'Laravel'),
 
     /*

@@ -38,3 +38,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Running against Laravel
 
 Set `LARAVEL_API_URL` (for example `http://127.0.0.1:8000`) and the Next app proxies every call to the Laravel API through `lib/laravel.ts`. Sign in at `/login` (seeded owner `demo@subapos.test` / `password`, manager PIN `1234`; cashier `cashier@subapos.test`; kitchen `kitchen@subapos.test`). New businesses register on `/setup`, which also sets the owner PIN. Without `LARAVEL_API_URL` the in-memory demo backend is used. `RATE_LIMIT_MULTIPLIER` in the backend `.env` scales API rate limits for load tests. End to end check: `BASE_URL=http://localhost:3020 STAFF_EMAIL=cashier@subapos.test OWNER_EMAIL=demo@subapos.test node scripts/payment-gate.test.mjs`.
+
+## Push notifications (Pusher)
+
+Pusher Channels updates open dashboards live, and Pusher Beams sends push notifications to staff phones even when the app is closed (new online and table orders, orders ready). Create a Beams instance and a Channels app at pusher.com, then set the keys in `.env.example` (frontend) and `backend/.env.example` (Laravel). Staff tap "Turn on order alerts" in the dashboard once per device. Devices sign in to Beams as `store-<slug>` through `/api/beams/token`, which only issues a token for the store you are signed in to. Everything is optional: with no keys the app polls and nothing is sent. Beams needs HTTPS (or localhost) and works from the installed PWA.

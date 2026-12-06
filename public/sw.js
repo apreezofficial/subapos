@@ -1,4 +1,5 @@
-// PastaPOS service worker: offline app shell + notification clicks.
+// PastaPOS service worker: offline app shell, Pusher Beams push notifications and notification clicks.
+importScripts("https://js.pusher.com/beams/service-worker.js");
 const CACHE = "pastapos-v1";
 const SHELL = ["/", "/dashboard", "/dashboard/kitchen", "/manifest.webmanifest", "/icons/icon.svg"];
 
@@ -29,6 +30,7 @@ self.addEventListener("fetch", (e) => {
 });
 
 self.addEventListener("notificationclick", (e) => {
+  if (e.notification.data?.pusher) return; // Beams opens its own deep link
   e.notification.close();
   const target = e.notification.data?.url || "/dashboard/kitchen";
   e.waitUntil(

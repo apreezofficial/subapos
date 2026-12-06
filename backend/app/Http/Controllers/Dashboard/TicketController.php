@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Models\Order;
+use App\Services\PusherNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -22,6 +23,8 @@ class TicketController extends DashboardController
         $from = $order->status;
         $order->update(['status' => $order->statusFromTickets()]);
         $this->audit($r, 'ticket.advance', $order, ['station' => $station, 'to' => $ticket->status, 'order_from' => $from, 'order_to' => $order->status]);
+
+        if ($from !== $order->status) app(PusherNotifier::class)->orderUpdated($order);
 
         return response()->json(['data' => $order->fresh(['items', 'tickets'])]);
     }
