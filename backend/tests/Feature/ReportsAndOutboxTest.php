@@ -50,6 +50,7 @@ class ReportsAndOutboxTest extends ApiTestCase
 
     public function test_outbox_publishes_each_paid_order_once(): void
     {
+        config(['payments.publish_outbox_inline' => false]);
         $this->paid($this->items('Banku'));
         $this->assertSame(1, OutboxEvent::whereNull('published_at')->count());
         Event::fake([OutboxEventPublished::class]);
@@ -63,6 +64,7 @@ class ReportsAndOutboxTest extends ApiTestCase
 
     public function test_a_failing_listener_leaves_the_event_to_be_retried(): void
     {
+        config(['payments.publish_outbox_inline' => false]);
         $this->paid($this->items('Banku'));
         $fail = true;
         Event::listen(OutboxEventPublished::class, function () use (&$fail) {
@@ -89,5 +91,14 @@ class ReportsAndOutboxTest extends ApiTestCase
         $other = $preflight('https://evil.example')->headers->get('Access-Control-Allow-Origin');
         $this->assertNotSame('https://evil.example', $other, 'another origin must never be echoed back');
         $this->assertNotSame('*', $other, 'never a wildcard');
+    }
+
+    public function test_a_paid_order_is_published_straight_away_without_waiting_for_the_scheduler(): void
+    {
+        Event::fake([OutboxEventPublished::class]);
+        $this->paid($this->items('Banku'));
+
+        Event::assertDispatchedTimes(OutboxEventPublished::class, 1);
+        $this->assertSame(0, OutboxEvent::whereNull('published_at')->count());
     }
 }

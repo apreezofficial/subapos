@@ -126,7 +126,7 @@ class PaymentService
      */
     public function confirm(string $txnId): array
     {
-        return DB::transaction(function () use ($txnId) {
+        $result = DB::transaction(function () use ($txnId) {
             $attempt = PaymentAttempt::where('provider_txn_id', $txnId)->lockForUpdate()->first();
             if (! $attempt) return ['outcome' => 'ignored', 'reason' => 'unknown transaction'];
             $intent = CheckoutIntent::whereKey($attempt->checkout_intent_id)->lockForUpdate()->first();
@@ -165,6 +165,13 @@ class PaymentService
 
             return ['outcome' => 'released', 'order_id' => $order->id];
         });
+
+        // Tell the kitchen and staff phones straight away. The scheduled outbox run stays as the retry safety net.
+        if (($result['outcome'] ?? '') === 'released' && config('payments.publish_outbox_inline', true)) {
+            try { app(OutboxPublisher::class)->run(5); } catch (\Throwable $e) { report($e); }
+        }
+
+        return $result;
     }
 
     /** The customer came back from the provider (or a poller asked): verify the open attempt now instead of waiting for a webhook. */

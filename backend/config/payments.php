@@ -2,6 +2,9 @@
 
 return [
     // Which gateway takes payments: "paystack" (real) or "mock" (local sandbox with a fake provider).
+    // Publish the outbox right after a payment is released (instant alerts). The scheduler still retries anything that failed.
+    'publish_outbox_inline' => env('PUBLISH_OUTBOX_INLINE', true),
+
     'provider' => env('PAYMENTS_PROVIDER', 'mock'),
 
     // Mock provider only

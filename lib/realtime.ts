@@ -29,9 +29,12 @@ export function listen(storeSlug: string, handler: Handler): () => void {
 export function notify(title: string, body: string, tag: string) {
   // When this device gets Beams push notifications, they already alert it; skip the in-page duplicate.
   if (typeof Notification === "undefined" || Notification.permission !== "granted" || beamsActive()) return;
-  navigator.serviceWorker?.ready.then((reg) =>
-    reg.showNotification(title, { body, tag, icon: "/icons/icon.svg", badge: "/icons/icon.svg", data: { url: "/dashboard/kitchen" } }),
-  );
+  const opts = { body, tag, icon: "/icons/icon.svg", badge: "/icons/icon.svg", data: { url: "/dashboard/kitchen" } };
+  // Prefer the service worker (works with the tab in the background); fall back to a plain notification when none is registered, as in dev mode.
+  (navigator.serviceWorker?.getRegistration() ?? Promise.resolve(undefined)).then((reg) => {
+    if (reg) reg.showNotification(title, opts);
+    else new Notification(title, opts);
+  }).catch(() => { try { new Notification(title, opts); } catch { /* notifications blocked */ } });
 }
 
 export async function enableNotifications(): Promise<NotificationPermission | "unsupported"> {
