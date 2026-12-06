@@ -107,7 +107,7 @@ class PaystackTest extends ApiTestCase
                 && $r['reference'] === $ref && str_starts_with($ref, 'PS-')
                 && $r['channels'] === ['mobile_money']
                 && $r['callback_url'] === "https://shop.test/s/a-plus-restaurant/pay/$id"
-                && str_ends_with($r['email'], '@customers.invalid')
+                && str_ends_with($r['email'], '@subapos.com')
                 && json_decode($r['metadata'], true)['intent_reference'] === $intent->reference;
         });
         $a = PaymentAttempt::firstOrFail();

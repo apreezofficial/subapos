@@ -29,6 +29,18 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <!-- Tests must never depend on, or talk to, the services configured in a developer's .env -->
+        <env name="PAYMENTS_PROVIDER" value="mock"/>
+        <env name="PAYSTACK_SECRET_KEY" value=""/>
+        <env name="PAYSTACK_CALLBACK_URL" value="http://localhost:3000/s/{slug}/pay/{public_id}"/>
+        <env name="CORS_ALLOWED_ORIGINS" value="http://localhost:3000"/>
+        <env name="FRONTEND_URL" value="http://localhost:3000"/>
+        <env name="PUSHER_APP_ID" value=""/>
+        <env name="PUSHER_KEY" value=""/>
+        <env name="PUSHER_SECRET" value=""/>
+        <env name="PUSHER_CLUSTER" value=""/>
+        <env name="BEAMS_INSTANCE_ID" value=""/>
+        <env name="BEAMS_SECRET_KEY" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

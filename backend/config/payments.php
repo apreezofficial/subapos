@@ -22,7 +22,7 @@ return [
         'callback_url' => env('PAYSTACK_CALLBACK_URL', 'http://localhost:3000/s/{slug}/pay/{public_id}'),
         'channels' => ['mobile_money', 'card'],
         // Paystack requires an email. Customers without one get a placeholder on this domain (no mail is expected there).
-        'placeholder_email_domain' => env('PAYSTACK_PLACEHOLDER_EMAIL_DOMAIN', 'customers.invalid'),
+        'placeholder_email_domain' => env('PAYSTACK_PLACEHOLDER_EMAIL_DOMAIN', 'subapos.com'),
         // Optional extra check: only accept webhooks from Paystack's published IPs.
         'verify_ips' => (bool) env('PAYSTACK_VERIFY_IPS', false),
         'webhook_ips' => ['52.31.139.75', '52.49.173.169', '52.214.14.220'],
