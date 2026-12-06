@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
 import Logo from "@/components/Logo";
 import { play } from "@/lib/sounds";
 
 function LoginForm() {
-  const router = useRouter();
   const next = useSearchParams().get("next");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,11 +19,18 @@ function LoginForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(""); setBusy(true);
-    const r = await fetch("/api/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { play("error"); setErr(d.error ?? "Could not sign in."); setBusy(false); return; }
-    play("success");
-    router.replace(next && next.startsWith("/dashboard") ? next : "/dashboard");
+    try {
+      const r = await fetch("/api/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(15000) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { play("error"); setErr(d.error ?? "Could not sign in."); setBusy(false); return; }
+      play("success");
+      // A full page load (not a client-side route change) so the new session cookie is used from the first request.
+      window.location.assign(next && next.startsWith("/dashboard") ? next : "/dashboard");
+    } catch {
+      play("error");
+      setErr("Could not reach the server. Check your connection and try again.");
+      setBusy(false);
+    }
   }
 
   return (
