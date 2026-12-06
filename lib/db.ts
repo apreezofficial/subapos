@@ -82,7 +82,9 @@ export type Refund = { id: string; creditNote: string; orderId: string; amountMi
 export type AuditEvent = { id: string; at: number; actor: string; action: string; subject?: string; meta?: Record<string, unknown> };
 
 export type TableState = "available" | "reserved" | "occupied" | "cleaning" | "unavailable";
-export type TableRow = { id: string; label: string; zone: string; capacity: number; state: TableState; version: number };
+export type TableShape = "square" | "round" | "wide";
+export type TableRow = { id: string; label: string; zone: string; capacity: number; state: TableState; version: number; x?: number; y?: number; w?: number; h?: number; shape?: TableShape };
+export type Decor = { id: string; kind: "bar" | "kitchen" | "entrance" | "restroom" | "wall" | "plant" | "label"; label: string; x: number; y: number; w: number; h: number };
 
 export type CashMove = { type: "in" | "out"; amountMinor: number; reason: string; at: number };
 export type Shift = { id: string; openedAt: number; openedBy: string; floatMinor: number; cashSalesMinor: number; moves: CashMove[]; closedAt?: number; countedMinor?: number; varianceMinor?: number };

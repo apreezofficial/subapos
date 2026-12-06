@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Business extends Model
 {
-    protected $fillable = ['name', 'slug', 'type', 'phone', 'city', 'plan', 'trial_ends_at'];
+    protected $fillable = ['name', 'slug', 'type', 'phone', 'city', 'plan', 'trial_ends_at', 'floor_decor'];
 
     protected function casts(): array
     {
-        return ['trial_ends_at' => 'datetime'];
+        return ['trial_ends_at' => 'datetime', 'floor_decor' => 'array'];
     }
 
     public function storefront(): HasOne { return $this->hasOne(Storefront::class); }

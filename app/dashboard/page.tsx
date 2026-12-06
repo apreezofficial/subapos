@@ -28,7 +28,8 @@ type Shift = { id: string; floatMinor: number; cashSalesMinor: number; expectedM
 type Pending = { intentId: string; method: "momo" | "card"; totalMinor: number; status: string; txnId?: string; attempt?: string; msg?: string; checkoutUrl?: string };
 
 export default function Terminal() {
-  const SLUG = useSession().business.slug;
+  const session = useSession();
+  const SLUG = session.business.slug;
   const [lines, setLines] = useState<Line[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [hideSales, setHideSales] = useState(false);
@@ -367,7 +368,8 @@ export default function Terminal() {
           <div className="mt-3">
             <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/45">Which table is this for?</p>
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-              {(tables.length ? tables : Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 1}`, label: String(i + 1), state: "available" } as TableRow))).map((t) => (
+              {session.laravel && tables.length === 0 && <a href="/dashboard/tables" className="rounded-lg border-2 border-dashed border-ink/50 px-3 py-1.5 text-xs font-extrabold text-ink/60">No tables yet. Draw your floor plan</a>}
+              {(tables.length || session.laravel ? tables : Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 1}`, label: String(i + 1), state: "available" } as TableRow))).map((t) => (
                 <button key={t.id} disabled={t.state === "unavailable"} onClick={() => { setTable(t.label); if (t.state === "occupied") toast(`Table ${t.label} is occupied. This will be added to the same table.`, "bell"); }} aria-label={`Table ${t.label} (${t.state})`} title={t.state} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-extrabold transition ${table === t.label ? "border-ink ring-2 ring-sun" : "border-ink/70"} ${TABLE_TONE[t.state]}`}>{t.label}</button>
               ))}
             </div>

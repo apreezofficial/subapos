@@ -1,7 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- dish photos are small data URLs, next/image cannot optimise them */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, ImagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { AlertCircle, ImagePlus, Pencil, Plus, ScanBarcode, Search, Trash2, X } from "lucide-react";
+import BarcodeScanner from "@/components/BarcodeScanner";
 import { play } from "@/lib/sounds";
 
 type Product = { id: string; name: string; price: number; description: string; image: string; categoryId: string; category: string; isExtra: boolean; isAvailable: boolean; stock: number | null; barcode: string; station: string };
@@ -9,6 +10,7 @@ type Category = { id: string; name: string };
 type Form = { id?: string; name: string; price: string; description: string; image: string; categoryId: string; isExtra: boolean; isAvailable: boolean; stock: string; barcode: string; station: string };
 
 const STATIONS = [["grill", "Grill"], ["wok", "Wok"], ["pots", "Pots & sides"]] as const;
+const draftKey = (id?: string) => `pasta.menu.draft.${id ?? "new"}`;
 const blank: Form = { name: "", price: "", description: "", image: "", categoryId: "", isExtra: false, isAvailable: true, stock: "", barcode: "", station: "pots" };
 
 /** Shrinks a chosen photo to a small JPEG so it stays light on phones and fits the 300 KB limit. */
@@ -44,6 +46,48 @@ export default function Menu() {
   const [formErr, setFormErr] = useState("");
   const [newCat, setNewCat] = useState("");
   const file = useRef<HTMLInputElement>(null);
+  const base = useRef<Form>(blank);
+  const [restored, setRestored] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [note, setNote] = useState("");
+
+  // Drafts: whatever is typed is kept on this device until the dish is saved or the draft is discarded.
+  function open(f: Form) {
+    base.current = f;
+    let draft: { form: Form; newCat: string } | null = null;
+    try { draft = JSON.parse(localStorage.getItem(draftKey(f.id)) ?? "null"); } catch { /* ignore a corrupt draft */ }
+    setRestored(!!draft); setNewCat(draft?.newCat ?? ""); setFormErr(""); setNote("");
+    setForm(draft?.form ?? f);
+  }
+  useEffect(() => {
+    if (!form) return;
+    const dirty = JSON.stringify(form) !== JSON.stringify(base.current) || newCat.trim() !== "";
+    try {
+      if (dirty) localStorage.setItem(draftKey(form.id), JSON.stringify({ form, newCat }));
+      else localStorage.removeItem(draftKey(form.id));
+    } catch { /* storage full or blocked */ }
+  }, [form, newCat]);
+  function discard() {
+    if (form) try { localStorage.removeItem(draftKey(form.id)); } catch { /* nothing to clear */ }
+    setForm(null); setNewCat(""); setRestored(false);
+  }
+  // Read after mount (not during render) so the server and browser render the same first paint.
+  const [newDraft, setNewDraft] = useState(false);
+  useEffect(() => {
+    try { setNewDraft(!!localStorage.getItem(draftKey())); } catch { setNewDraft(false); } // eslint-disable-line react-hooks/set-state-in-effect
+  }, [form]);
+
+  // A scanned barcode fills the field, then packaged items fill their own name and photo when the database knows them.
+  async function scanned(code: string) {
+    setScanning(false);
+    setForm((f) => (f ? { ...f, barcode: code } : f));
+    setNote("Barcode added. Looking it up…");
+    const d = await fetch(`/api/barcode-lookup?code=${encodeURIComponent(code)}`).then((r) => r.json()).catch(() => ({ found: false }));
+    if (d.found) {
+      setForm((f) => (f ? { ...f, name: f.name || d.name, description: f.description || d.description, image: f.image || d.image } : f));
+      setNote("Barcode added and details filled in from the product database. Check them.");
+    } else setNote("Barcode added. No product details found for it, so fill them in.");
+  }
 
   const load = useCallback(async () => {
     const r = await fetch("/api/menu");
@@ -74,7 +118,8 @@ export default function Menu() {
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) { play("error"); return setFormErr(d.error ?? "Could not save the dish."); }
-    play("success"); setForm(null); setNewCat(""); load();
+    play("success"); try { localStorage.removeItem(draftKey(form.id)); } catch { /* ignore */ }
+    setForm(null); setNewCat(""); setRestored(false); load();
   }
 
   async function toggle(p: Product) {
@@ -92,7 +137,7 @@ export default function Menu() {
   }
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
-  const edit = (p: Product) => { setNewCat(""); setFormErr(""); setForm({ id: p.id, name: p.name, price: String(p.price), description: p.description, image: p.image, categoryId: p.categoryId, isExtra: p.isExtra, isAvailable: p.isAvailable, stock: p.stock === null ? "" : String(p.stock), barcode: p.barcode, station: p.station }); };
+  const edit = (p: Product) => { open({ id: p.id, name: p.name, price: String(p.price), description: p.description, image: p.image, categoryId: p.categoryId, isExtra: p.isExtra, isAvailable: p.isAvailable, stock: p.stock === null ? "" : String(p.stock), barcode: p.barcode, station: p.station }); };
 
   return (
     <div className="p-4 sm:p-7">
@@ -101,7 +146,7 @@ export default function Menu() {
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Menu</h1>
           <p className="mt-1 max-w-xl text-sm font-medium text-ink/60">Add the dishes you sell. They show up on the terminal, your storefront and QR menus straight away.</p>
         </div>
-        <button onClick={() => { setNewCat(""); setFormErr(""); setForm({ ...blank, categoryId: cats[0]?.id ?? "" }); }} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Plus size={16} /> Add dish</button>
+        <button onClick={() => open({ ...blank, categoryId: cats[0]?.id ?? "" })} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Plus size={16} /> {newDraft ? "Continue draft" : "Add dish"}</button>
       </div>
 
       {err && <p className="pop mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {err}</p>}
@@ -119,7 +164,7 @@ export default function Menu() {
         <div className="nb mt-8 flex flex-col items-center bg-white px-6 py-12 text-center">
           <p className="text-lg font-extrabold">No dishes yet</p>
           <p className="mt-1 max-w-sm text-sm font-medium text-ink/60">Add your first dish with a name, price and photo. Then it is ready to sell on the terminal and your storefront.</p>
-          <button onClick={() => setForm({ ...blank })} className="mt-5 flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]"><Plus size={16} /> Add your first dish</button>
+          <button onClick={() => open({ ...blank })} className="mt-5 flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]"><Plus size={16} /> Add your first dish</button>
         </div>
       )}
 
@@ -146,12 +191,13 @@ export default function Menu() {
       </div>
 
       {form && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-4" onClick={() => !busy && setForm(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="pop max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-2 border-ink bg-white p-5 sm:rounded-3xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-4">
+          <div className="pop max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-2 border-ink bg-white p-5 sm:rounded-3xl">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold">{form.id ? "Edit dish" : "Add dish"}</h2>
-              <button onClick={() => setForm(null)} aria-label="Close" className="rounded-full border-2 border-ink p-1.5"><X size={14} /></button>
+              <button onClick={() => setForm(null)} aria-label="Close, keeping the draft" className="rounded-full border-2 border-ink p-1.5"><X size={14} /></button>
             </div>
+            <p className="mt-1 text-[11px] font-bold text-ink/50">Drafts save automatically on this device.{restored && <> Draft restored. <button onClick={discard} className="underline">Discard draft</button></>}</p>
 
             <div className="mt-4 flex items-center gap-3">
               <button type="button" onClick={() => file.current?.click()} className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-ink bg-cream" aria-label="Choose a photo">
@@ -176,7 +222,10 @@ export default function Menu() {
               </label>
               <label className="block"><span className="text-xs font-extrabold">or a new category</span><input value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Drinks" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
               <label className="block sm:col-span-2"><span className="text-xs font-extrabold">Description</span><textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={2} placeholder="What is in it, how it is served" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
-              <label className="block"><span className="text-xs font-extrabold">Barcode (optional)</span><input value={form.barcode} onChange={(e) => set("barcode", e.target.value)} inputMode="numeric" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
+              <div className="block"><span className="text-xs font-extrabold">Barcode (optional)</span>
+                <div className="mt-1 flex gap-1.5"><input value={form.barcode} onChange={(e) => set("barcode", e.target.value)} inputMode="numeric" className="field min-w-0 flex-1 !rounded-xl !py-2 text-sm" />
+                  <button type="button" onClick={() => setScanning(true)} aria-label="Scan a barcode with the camera" className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-ink bg-butter px-3 text-xs font-extrabold"><ScanBarcode size={15} /> Scan</button></div>
+              </div>
               <label className="block"><span className="text-xs font-extrabold">Stock (blank = not tracked)</span><input value={form.stock} onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
             </div>
 
@@ -185,11 +234,13 @@ export default function Menu() {
               <label className="flex items-center gap-2"><input type="checkbox" checked={form.isAvailable} onChange={(e) => set("isAvailable", e.target.checked)} className="h-4 w-4" /> Available to order</label>
             </div>
 
+            {note && !formErr && <p className="mt-4 rounded-xl border-2 border-ink bg-sky px-3 py-2 text-sm font-bold">{note}</p>}
             {formErr && <p className="mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {formErr}</p>}
             <button onClick={save} disabled={busy} className="mt-5 w-full rounded-2xl border-2 border-ink bg-butter py-3 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5 disabled:opacity-60">{busy ? "Saving…" : form.id ? "Save changes" : "Add dish"}</button>
           </div>
         </div>
       )}
+      {scanning && <BarcodeScanner onScan={(c) => { void scanned(c); return { ok: true, label: c }; }} onClose={() => setScanning(false)} />}
     </div>
   );
 }

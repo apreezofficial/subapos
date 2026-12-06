@@ -54,6 +54,8 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
     Route::post('/orders/{order}/handover', [Dashboard\OrderController::class, 'handover'])->middleware('throttle:handover');
     Route::post('/orders/{order}/refund', [Dashboard\OrderController::class, 'refund']);
 
+    Route::get('/floor-plan', [Dashboard\TableController::class, 'plan']);
+    Route::put('/floor-plan', [Dashboard\TableController::class, 'savePlan']);
     Route::apiResource('tables', Dashboard\TableController::class)->except('show')->parameters(['tables' => 'table']);
 
     Route::post('/approvals', [Dashboard\ApprovalController::class, 'store'])->middleware('throttle:approvals');

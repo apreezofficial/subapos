@@ -79,7 +79,7 @@ const mapShift = (s: any) => ({
   id: `SH-${s.id}`, openedAt: ms(s.opened_at), closedAt: ms(s.closed_at), floatMinor: s.float_minor, cashSalesMinor: s.cash_sales_minor ?? 0,
   expectedMinor: s.expected_minor, moves: mapMoves(s.movements), countedMinor: s.counted_minor ?? undefined, varianceMinor: s.variance_minor ?? undefined,
 });
-const mapTable = (t: any) => ({ id: String(t.id), label: t.label, zone: t.zone, capacity: t.capacity, state: t.state, version: t.version });
+const mapTable = (t: any) => ({ id: String(t.id), label: t.label, zone: t.zone, capacity: t.capacity, state: t.state, version: t.version, x: t.x ?? undefined, y: t.y ?? undefined, w: t.w ?? 100, h: t.h ?? 100, shape: (t.shape ?? "square") as "square" | "round" | "wide" });
 const mapRefund = (r: any, orderCodeStr: string) => ({ id: `RF-${r.id}`, creditNote: r.credit_note, orderId: orderCodeStr, amountMinor: r.amount_minor, reason: r.reason, by: "Manager", at: ms(r.created_at), status: "confirmed", providerStatus: r.provider_status ?? undefined });
 const intentSummary = (i: any) => ({ id: i.public_id, ref: i.reference, status: i.status, totalMinor: i.total_minor, currency: i.currency, expiresAt: ms(i.expires_at), table: i.table_label ?? undefined });
 
@@ -376,4 +376,18 @@ export async function lvMenuDelete(id: string) {
 export async function lvCategoryCreate(name: string) {
   const r = await auth("/dashboard/categories", { method: "POST", body: { name } });
   return r.status === 201 ? json({ category: { id: String(r.data.data.id), name: r.data.data.name as string } }, 201) : fail(r);
+}
+
+/* ---------------- floor plan ---------------- */
+const planBody = (r: any) => ({ canvas: r.canvas, tables: (r.tables ?? []).map(mapTable), decor: r.decor ?? [] });
+export async function lvFloorGet() {
+  const r = await auth("/dashboard/floor-plan");
+  return r.status === 200 ? json(planBody(r.data)) : fail(r);
+}
+export async function lvFloorPut(b: any) {
+  const num = (v: unknown) => Math.round(Number(v));
+  const tables = (Array.isArray(b.tables) ? b.tables : []).map((t: any) => ({ id: t.id ? Number(t.id) : null, label: String(t.label ?? "").trim(), zone: String(t.zone ?? "").trim() || "Indoor", capacity: num(t.capacity), x: num(t.x), y: num(t.y), w: num(t.w), h: num(t.h), shape: t.shape }));
+  const decor = (Array.isArray(b.decor) ? b.decor : []).map((d: any) => ({ id: String(d.id), kind: d.kind, label: String(d.label ?? "").slice(0, 40), x: num(d.x), y: num(d.y), w: num(d.w), h: num(d.h) }));
+  const r = await auth("/dashboard/floor-plan", { method: "PUT", body: { tables, decor } });
+  return r.status === 200 ? json(planBody(r.data)) : fail(r);
 }
