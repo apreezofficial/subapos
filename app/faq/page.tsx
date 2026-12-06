@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Mail, Phone } from "lucide-react";
 import Nav from "@/components/Nav";
 import { FaqSection, Footer, PageHero } from "@/components/marketing";
 
-export const metadata: Metadata = { title: "FAQ | PastaPOS", description: "Answers about hardware, offline mode, storefronts, payments and the WhatsApp AI agent." };
+export const metadata: Metadata = pageMeta({ title: "FAQ", description: "Answers about hardware, offline mode, storefronts, payments and the WhatsApp AI agent.", path: "/faq" });
 
 export default function Faq() {
   return (

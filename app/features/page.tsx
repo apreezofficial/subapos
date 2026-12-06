@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
 import FeatureSection from "@/components/FeatureSection";
 import { CtaSection, Footer, Marquee, PageHero } from "@/components/marketing";
 import { InventoryMock, KitchenMock, LoyaltyMock, OfflineMock, OnlineMock, QrMock, ReceiptMock, ReportsMock, WaiterMock, WhatsappMock } from "@/components/mockups";
 
-export const metadata: Metadata = { title: "Features | PastaPOS", description: "Waiter app, kitchen display, QR menus, online orders, loyalty, inventory, receipts, reports, offline mode and a WhatsApp AI agent." };
+export const metadata: Metadata = pageMeta({ title: "Features", description: "Waiter app, kitchen display, QR menus, online orders, loyalty, inventory, receipts, reports, offline mode and a WhatsApp AI agent.", path: "/features" });
 
 const sections = [
   { tag: "Waiter app", title: "Orders at the table.", sub: "Faster service, zero mix-ups.", body: "Waiters see every table at a glance, tap dishes, add extras and send the order to the kitchen in one tap. No paper, no shouting across the room.", points: ["Live table map", "Add extras & notes", "Split and merge bills", "Shift tracking per waiter"], bg: "bg-cream", mock: <WaiterMock /> },

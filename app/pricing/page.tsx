@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Check } from "lucide-react";
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import { Footer, PageHero, PricingSection } from "@/components/marketing";
 
-export const metadata: Metadata = { title: "Pricing | PastaPOS", description: "GH₵300 per month or GH₵3,000 per year. Everything included." };
+export const metadata: Metadata = pageMeta({ title: "Pricing", description: "GH₵300 per month or GH₵3,000 per year. Everything included.", path: "/pricing" });
 
 const included = ["Waiter & kitchen apps", "Online storefront & checkout", "QR digital menus", "Loyalty points & discount codes", "Spin-It games", "Inventory & catalog", "Receipts & invoices", "Reports & analytics", "Audit logs", "Works offline", "WhatsApp AI sales agent", "Unlimited orders"];
 

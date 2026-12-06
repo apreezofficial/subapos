@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
 import FeatureSection from "@/components/FeatureSection";
 import { CtaSection, Footer, PageHero } from "@/components/marketing";
 import { BuilderMock, OnlineMock, QrMock } from "@/components/mockups";
 
-export const metadata: Metadata = { title: "Storefront | PastaPOS", description: "Build a branded online store in minutes, then take orders online." };
+export const metadata: Metadata = pageMeta({ title: "Storefront", description: "Build a branded online store in minutes, then take orders online.", path: "/storefront" });
 
 export default function Storefront() {
   return (

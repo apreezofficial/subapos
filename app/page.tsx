@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Nav from "@/components/Nav";
 import HeroDemo from "@/components/HeroDemo";
 import { CtaSection, FaqSection, FeatureGrid, Footer, Marquee, PricingSection, StackCards } from "@/components/marketing";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
