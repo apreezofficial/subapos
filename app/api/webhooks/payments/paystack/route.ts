@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvWebhook } from "@/lib/laravel";
 import { confirmPayment } from "@/lib/commerce";
 import { db } from "@/lib/db";
 import { PAYSTACK_IPS, validLegacy, validTimestamped } from "@/lib/paystack";
@@ -9,6 +10,7 @@ import { PAYSTACK_IPS, validLegacy, validTimestamped } from "@/lib/paystack";
  * verified with a live call to Paystack before anything is released.
  */
 export async function POST(req: Request) {
+  if (laravelOn()) return lvWebhook("paystack", await req.text(), req.headers); // Laravel verifies the signature and the payment
   const key = process.env.PAYSTACK_SECRET_KEY ?? "";
   if (!key) return NextResponse.json({ error: "payments not configured" }, { status: 503 }); // never accept unsigned input
 

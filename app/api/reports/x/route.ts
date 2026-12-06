@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvReportX } from "@/lib/laravel";
 import { db, toMinor } from "@/lib/db";
 import { audit, currentShift, expectedDrawer } from "@/lib/commerce";
 
 /** X-report: an interim snapshot. It never closes or resets the shift. */
 export async function GET() {
+  if (laravelOn()) return lvReportX();
   const shift = currentShift();
   const start = shift?.openedAt ?? new Date().setHours(0, 0, 0, 0);
   const orders = [...db.orders.values()].filter((o) => o.paidAt >= start);

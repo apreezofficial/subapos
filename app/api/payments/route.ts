@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvPaymentsGet, lvPaymentsPost } from "@/lib/laravel";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/commerce";
 import { verifyManagerPin } from "@/lib/token";
 
 /** Finance view: payments, open exceptions, refunds, a simple reconciliation summary and the audit trail. */
 export async function GET() {
+  if (laravelOn()) return lvPaymentsGet();
   const payments = [...db.attempts.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map((a) => {
     const i = db.intents.get(a.intentId);
     return { ...a, ref: i?.ref, orderId: i?.orderId };
@@ -26,6 +28,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (laravelOn()) return lvPaymentsPost(await req.json().catch(() => ({})));
   const b = await req.json().catch(() => ({}));
   if (!verifyManagerPin(b.pin)) return NextResponse.json({ error: "Manager approval required.", code: "NEEDS_APPROVAL" }, { status: 403 });
   const ex = db.exceptions.find((e) => e.id === b.id);

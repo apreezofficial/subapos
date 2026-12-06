@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvCreateIntent } from "@/lib/laravel";
 import { createIntent } from "@/lib/commerce";
 
 /** Customers never create orders directly. They create a checkout intent, pay, and the order is released after server verification. */
 export async function POST(req: Request) {
+  if (laravelOn()) return lvCreateIntent(await req.json().catch(() => ({})), req.headers.get("idempotency-key"));
   const b = await req.json().catch(() => ({}));
   const r = createIntent(
     {

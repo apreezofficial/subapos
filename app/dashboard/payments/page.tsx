@@ -3,14 +3,15 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, AlertTriangle, Check, ShieldCheck } from "lucide-react";
 import type { Attempt, AuditEvent, Order, PaymentException, Refund } from "@/lib/db";
 import { play } from "@/lib/sounds";
+import { useSession } from "@/components/SessionProvider";
 
 type Pay = Attempt & { ref?: string; orderId?: string };
 type Data = { payments: Pay[]; exceptions: PaymentException[]; refunds: Refund[]; audit: AuditEvent[]; reconciliation: { verifiedMinor: number; verifiedCount: number; pendingCount: number; openExceptions: number; ordersWithoutPayment: number } };
 const g = (m: number) => `GH₵${(m / 100).toFixed(2)}`;
-const SLUG = "a-plus-restaurant";
 const PILL: Record<string, string> = { verified: "bg-mint", pending: "bg-butter", failed: "bg-blush", refund_pending: "bg-sun", partially_refunded: "bg-sky", refunded: "bg-lilac", disputed: "bg-blush", initiated: "bg-butter", expired: "bg-neutral-200" };
 
 export default function Payments() {
+  const SLUG = useSession().business.slug;
   const [d, setD] = useState<Data | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -20,7 +21,7 @@ export default function Payments() {
   const load = useCallback(async () => {
     const [p, o] = await Promise.all([fetch("/api/payments").then((r) => r.json()), fetch(`/api/orders?store=${SLUG}`).then((r) => r.json())]);
     setD(p); setOrders(o.orders ?? []);
-  }, []);
+  }, [SLUG]);
   useEffect(() => { const first = setTimeout(load, 0); const t = setInterval(load, 4000); return () => { clearTimeout(first); clearInterval(t); }; }, [load]);
 
   async function refund() {

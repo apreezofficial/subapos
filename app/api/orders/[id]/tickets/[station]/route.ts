@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvTicket } from "@/lib/laravel";
 import { db, type Station } from "@/lib/db";
 import { audit, deriveStatus } from "@/lib/commerce";
 import { announce } from "@/lib/pusher";
@@ -6,6 +7,7 @@ import { announce } from "@/lib/pusher";
 /** Kitchen: move one station's ticket forward. The whole order is Ready only when every station is Ready. */
 export async function PATCH(_: Request, { params }: { params: Promise<{ id: string; station: string }> }) {
   const { id, station } = await params;
+  if (laravelOn()) return lvTicket(id, station);
   const order = db.orders.get(id);
   if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
   const t = order.tickets.find((x) => x.station === (station as Station));

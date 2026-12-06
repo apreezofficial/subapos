@@ -3,15 +3,16 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Check, ExternalLink, KeyRound, PackageCheck } from "lucide-react";
 import type { Order } from "@/lib/db";
 import { play } from "@/lib/sounds";
+import { useSession } from "@/components/SessionProvider";
 
-const SLUG = "a-plus-restaurant";
 
 export default function Pickup() {
+  const SLUG = useSession().business.slug;
   const [orders, setOrders] = useState<Order[]>([]);
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<Record<string, { ok: boolean; text: string }>>({});
 
-  const load = useCallback(() => fetch(`/api/orders?store=${SLUG}`).then((r) => r.json()).then((d) => setOrders(d.orders ?? [])).catch(() => {}), []);
+  const load = useCallback(() => fetch(`/api/orders?store=${SLUG}`).then((r) => r.json()).then((d) => setOrders(d.orders ?? [])).catch(() => {}), [SLUG]);
   useEffect(() => {
     const first = setTimeout(load, 0);
     const t = setInterval(load, 3000);

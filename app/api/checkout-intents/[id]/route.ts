@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvIntentGet } from "@/lib/laravel";
 import { db } from "@/lib/db";
 import { expireIfNeeded, verifyOpenAttempt } from "@/lib/commerce";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (laravelOn()) return lvIntentGet(id);
   const i = db.intents.get(id);
   if (!i) return NextResponse.json({ error: "Checkout not found" }, { status: 404 });
   expireIfNeeded(i);

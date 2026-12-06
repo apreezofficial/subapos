@@ -1,15 +1,18 @@
 import crypto from "node:crypto";
+import { laravelOn, lvShiftGet, lvShiftPost } from "@/lib/laravel";
 import { NextResponse } from "next/server";
 import { db, fromMinor } from "@/lib/db";
 import { audit, currentShift, expectedDrawer } from "@/lib/commerce";
 import { verifyManagerPin } from "@/lib/token";
 
 export async function GET() {
+  if (laravelOn()) return lvShiftGet();
   const s = currentShift();
   return NextResponse.json({ shift: s ? { ...s, expectedMinor: expectedDrawer(s) } : null, history: db.shifts.filter((x) => x.closedAt).slice(-5).reverse() });
 }
 
 export async function POST(req: Request) {
+  if (laravelOn()) return lvShiftPost(await req.json().catch(() => ({})));
   const b = await req.json().catch(() => ({}));
   const s = currentShift();
 

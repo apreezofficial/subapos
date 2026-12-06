@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { ExternalLink, Upload } from "lucide-react";
 import type { MenuItem, StoreSettings } from "@/lib/db";
 import Storefront from "@/app/s/[slug]/Storefront";
+import { useSession } from "@/components/SessionProvider";
 
-const SLUG = "a-plus-restaurant"; // TODO: from the signed-in business once auth exists
 const COLORS = ["#0c513f", "#ff884d", "#8c77ec", "#e11d8f", "#0ea5e9", "#0b130f"];
 const HEADERS = [
   "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=70",
@@ -13,13 +13,14 @@ const HEADERS = [
 ];
 
 export default function Builder() {
+  const SLUG = useSession().business.slug;
   const [store, setStore] = useState<StoreSettings | null>(null);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     fetch(`/api/store/${SLUG}`).then((r) => r.json()).then((d) => { setStore(d.store); setMenu(d.menu); });
-  }, []);
+  }, [SLUG]);
   if (!store) return <p className="p-10 font-bold text-ink/60">Loading…</p>;
 
   const set = <K extends keyof StoreSettings>(k: K, v: StoreSettings[K]) => { setStore({ ...store, [k]: v }); setSaved(false); };

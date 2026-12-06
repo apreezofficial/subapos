@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvTablePatch } from "@/lib/laravel";
 import { db, type TableState } from "@/lib/db";
 import { audit } from "@/lib/commerce";
 
@@ -7,6 +8,7 @@ const STATES: TableState[] = ["available", "reserved", "occupied", "cleaning", "
 /** Optimistic concurrency: two staff changing the same table at once can't both win. */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (laravelOn()) return lvTablePatch(id, await req.json().catch(() => ({})));
   const { state, expectedVersion } = await req.json().catch(() => ({}));
   const t = db.tables.find((x) => x.id === id);
   if (!t) return NextResponse.json({ error: "Table not found" }, { status: 404 });

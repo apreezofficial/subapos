@@ -9,8 +9,8 @@ import { ghs } from "@/lib/cart";
 import { play } from "@/lib/sounds";
 import ProductModal from "@/components/ProductModal";
 import BarcodeScanner from "@/components/BarcodeScanner";
+import { useSession } from "@/components/SessionProvider";
 
-const SLUG = "a-plus-restaurant";
 const STORE_KEY = "subapos:pos-lines";
 const HIDE_KEY = "subapos:hide-sales";
 const COLS_KEY = "subapos:pos-cols";
@@ -28,6 +28,7 @@ type Shift = { id: string; floatMinor: number; cashSalesMinor: number; expectedM
 type Pending = { intentId: string; method: "momo" | "card"; totalMinor: number; status: string; txnId?: string; attempt?: string; msg?: string; checkoutUrl?: string };
 
 export default function Terminal() {
+  const SLUG = useSession().business.slug;
   const [lines, setLines] = useState<Line[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [hideSales, setHideSales] = useState(false);
@@ -94,14 +95,14 @@ export default function Terminal() {
       sn.status = Object.fromEntries(list.map((x) => [x.id, x.status]));
       sn.ready = true;
     } catch { /* offline: keep what we have */ }
-  }, [toast]);
+  }, [toast, SLUG]);
 
   useEffect(() => {
     fetch(`/api/store/${SLUG}`).then((r) => r.json()).then((d) => setMenu(d.menu ?? []));
     const first = setTimeout(loadAll, 0);
     const t = setInterval(loadAll, 4000);
     return () => { clearTimeout(first); clearInterval(t); };
-  }, [loadAll]);
+  }, [loadAll, SLUG]);
 
   const byId = useMemo(() => new Map(menu.map((m) => [m.id, m])), [menu]);
   const dishes = menu.filter((m) => m.category !== "Extras");

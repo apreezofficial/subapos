@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvHandover } from "@/lib/laravel";
 import crypto from "node:crypto";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/commerce";
@@ -6,6 +7,7 @@ import { audit } from "@/lib/commerce";
 /** Pickup staff confirm collection with the customer's code. Handing over twice is rejected. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (laravelOn()) return lvHandover(id, String((await req.json().catch(() => ({}))).code ?? ""));
   const { code } = await req.json().catch(() => ({ code: "" }));
   const order = db.orders.get(id);
   if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });

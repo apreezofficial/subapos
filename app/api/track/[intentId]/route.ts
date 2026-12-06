@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvTrack } from "@/lib/laravel";
 import { db } from "@/lib/db";
 
 /** Customer tracking, scoped by the unguessable checkout id. Sequential order numbers can't be used to look up other people's orders. */
 export async function GET(_: Request, { params }: { params: Promise<{ intentId: string }> }) {
   const { intentId } = await params;
+  if (laravelOn()) return lvTrack(intentId);
   const intent = db.intents.get(intentId);
   const order = intent?.orderId ? db.orders.get(intent.orderId) : undefined;
   if (!intent || !order) return NextResponse.json({ error: "Order not found" }, { status: 404 });

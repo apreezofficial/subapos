@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChefHat, Megaphone, Timer } from "lucide-react";
 import { STATIONS, type Order, type Station, type Ticket } from "@/lib/db";
 import { play, speak } from "@/lib/sounds";
+import { useSession } from "@/components/SessionProvider";
 
-const SLUG = "a-plus-restaurant";
 /** Orders placed before call numbers existed fall back to the last 3 digits of the id. */
 const tagOf = (o: Order) => o.tag || o.id.slice(-3);
 const NEXT: Record<string, string> = { queued: "Start", preparing: "Mark ready" };
@@ -14,12 +14,13 @@ const stationLabel = (s: Station) => STATIONS.find((x) => x.id === s)?.label ?? 
 type Card = { order: Order; ticket: Ticket };
 
 export default function Kitchen() {
+  const SLUG = useSession().business.slug;
   const [orders, setOrders] = useState<Order[]>([]);
   const [station, setStation] = useState<Station | "all">("all");
   const [now, setNow] = useState(0);
   const prev = useRef<Record<string, string> | null>(null);
 
-  const load = () => fetch(`/api/orders?store=${SLUG}`).then((r) => r.json()).then((d) => {
+  const load = useCallback(() => fetch(`/api/orders?store=${SLUG}`).then((r) => r.json()).then((d) => {
     const list: Order[] = d.orders ?? [];
     const before = prev.current;
     if (before) {
@@ -31,14 +32,14 @@ export default function Kitchen() {
     }
     prev.current = Object.fromEntries(list.map((o) => [o.id, o.status]));
     setOrders(list);
-  }).catch(() => {});
+  }).catch(() => {}), [SLUG]);
 
   useEffect(() => {
     const first = setTimeout(() => { setNow(Date.now()); load(); }, 0);
     const t = setInterval(load, 3000);
     const clock = setInterval(() => setNow(Date.now()), 5000);
     return () => { clearTimeout(first); clearInterval(t); clearInterval(clock); };
-  }, []);
+  }, [load]);
 
   const advance = async (o: Order, t: Ticket) => {
     play(t.status === "preparing" ? "bell" : "whoosh");

@@ -34,3 +34,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Running against Laravel
+
+Set `LARAVEL_API_URL` (for example `http://127.0.0.1:8000`) and the Next app proxies every call to the Laravel API through `lib/laravel.ts`. Sign in at `/login` (seeded owner `demo@subapos.test` / `password`, manager PIN `1234`; cashier `cashier@subapos.test`; kitchen `kitchen@subapos.test`). New businesses register on `/setup`, which also sets the owner PIN. Without `LARAVEL_API_URL` the in-memory demo backend is used. `RATE_LIMIT_MULTIPLIER` in the backend `.env` scales API rate limits for load tests. End to end check: `BASE_URL=http://localhost:3020 STAFF_EMAIL=cashier@subapos.test OWNER_EMAIL=demo@subapos.test node scripts/payment-gate.test.mjs`.

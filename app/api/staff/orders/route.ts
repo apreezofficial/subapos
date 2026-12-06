@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { laravelOn, lvStaffOrder } from "@/lib/laravel";
 import { NextResponse } from "next/server";
 import { db, fromMinor } from "@/lib/db";
 import { announce } from "@/lib/pusher";
@@ -9,6 +10,7 @@ const DISCOUNT_LIMIT_PERCENT = 10; // above this, a manager must approve
 
 /** Terminal (cashier/waiter) checkout. Cash is confirmed by the cashier and needs an open shift. Mobile money and card go through the gateway like every other order. */
 export async function POST(req: Request) {
+  if (laravelOn()) return lvStaffOrder(await req.json().catch(() => ({})));
   const b = await req.json().catch(() => ({}));
   const kind = b.kind === "takeaway" || b.kind === "delivery" ? b.kind : "dine_in";
   const method = b.method === "momo" || b.method === "card" ? b.method : "cash";

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { laravelOn, lvSandbox } from "@/lib/laravel";
 import { db } from "@/lib/db";
 import { eventFor, handleWebhook } from "@/lib/commerce";
 import { paystackEnabled } from "@/lib/paystack";
@@ -7,6 +8,7 @@ import { paystackEnabled } from "@/lib/paystack";
 export async function POST(req: Request, { params }: { params: Promise<{ txn: string }> }) {
   if (paystackEnabled()) return NextResponse.json({ error: "Sandbox is disabled" }, { status: 404 }); // the sandbox provider only exists without a Paystack key
   const { txn } = await params;
+  if (laravelOn()) return lvSandbox(txn, String((await req.json().catch(() => ({}))).action ?? ""));
   const t = db.gateway.get(txn);
   const attempt = db.attempts.get(txn);
   if (!t || !attempt) return NextResponse.json({ error: "Unknown transaction" }, { status: 404 });

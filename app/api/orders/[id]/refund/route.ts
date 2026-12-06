@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { laravelOn, lvRefund } from "@/lib/laravel";
 import { NextResponse } from "next/server";
 import { db, fromMinor } from "@/lib/db";
 import { audit, currentShift } from "@/lib/commerce";
@@ -8,6 +9,7 @@ import { PaystackError, refund as paystackRefund } from "@/lib/paystack";
 /** Refunds need a reason and manager approval, can never exceed what was paid, and keep the original payment intact (credit note + ledger). */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (laravelOn()) return lvRefund(id, await req.json().catch(() => ({})));
   const b = await req.json().catch(() => ({}));
   const order = db.orders.get(id);
   if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });

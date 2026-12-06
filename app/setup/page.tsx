@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Coffee, ShoppingBag, UtensilsCrossed, Upload } from "lucide-react";
 import Logo from "@/components/Logo";
 import { play } from "@/lib/sounds";
@@ -31,8 +31,18 @@ export default function Setup() {
   const [logo, setLogo] = useState("");
   const [sample, setSample] = useState(true);
   const [busy, setBusy] = useState(false);
+  // On the Laravel backend, setup creates a real owner account and business. In demo mode it edits the demo store.
+  const [laravel, setLaravel] = useState(false);
+  const [owner, setOwner] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [pin, setPin] = useState("");
+  const [slug, setSlug] = useState(STORE);
+  const [err, setErr] = useState("");
+  useEffect(() => { fetch("/api/config").then((r) => r.json()).then((c) => setLaravel(!!c.laravel)).catch(() => {}); }, []);
 
-  const canNext = step === 1 ? name.trim().length > 1 && phone.trim().length > 5 : true;
+  const accountOk = !laravel || (owner.trim().length > 1 && /^\S+@\S+\.\S+$/.test(email) && password.length >= 8 && /^\d{4,8}$/.test(pin));
+  const canNext = step === 1 ? name.trim().length > 1 && phone.trim().length > 5 && accountOk : true;
 
   const upload = (f?: File) => {
     if (!f) return;
@@ -43,7 +53,16 @@ export default function Setup() {
 
   async function finish() {
     setBusy(true);
-    await fetch(`/api/store/${STORE}`, {
+    setErr("");
+    let target = STORE;
+    if (laravel) {
+      const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: owner, email, password, businessName: name, businessType: type, phone, city, pin }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { play("error"); setErr(d.error ?? "Could not create your account."); setBusy(false); setStep(1); return; }
+      target = d.business.slug;
+      setSlug(target);
+    }
+    await fetch(`/api/store/${target}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: name || "My Restaurant", primaryColor: color, logo, type }),
@@ -106,6 +125,17 @@ export default function Setup() {
                 <label className="block text-sm font-bold">Business name<input className="field mt-1.5" value={name} onChange={(e) => setName(e.target.value)} placeholder="A Plus Restaurant" /></label>
                 <label className="block text-sm font-bold">Phone / WhatsApp<input className="field mt-1.5" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="054 551 4179" /></label>
                 <label className="block text-sm font-bold">City<input className="field mt-1.5" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Accra" /></label>
+                {laravel && (
+                  <div className="space-y-4 border-t-2 border-dashed border-ink/20 pt-4">
+                    <h2 className="text-lg font-extrabold">Your account</h2>
+                    {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
+                    <label className="block text-sm font-bold">Your name<input className="field mt-1.5" value={owner} onChange={(e) => setOwner(e.target.value)} autoComplete="name" /></label>
+                    <label className="block text-sm font-bold">Email<input className="field mt-1.5" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+                    <label className="block text-sm font-bold">Password <span className="font-medium text-ink/45">(8 or more characters)</span><input className="field mt-1.5" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
+                    <label className="block text-sm font-bold">Manager PIN <span className="font-medium text-ink/45">(4 to 8 digits)</span><input className="field mt-1.5" inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))} autoComplete="off" />
+                      <span className="mt-1 block text-xs font-medium text-ink/50">Approves big discounts, refunds and closing a shift on a cashier&apos;s device.</span></label>
+                  </div>
+                )}
               </div>
             )}
 
@@ -169,7 +199,7 @@ export default function Setup() {
                 <h1 className="mt-6 text-4xl font-extrabold tracking-tight">You&apos;re all set{name ? `, ${name}` : ""}!</h1>
                 <p className="mt-2 font-medium text-ink/60">Your storefront is live. What would you like to do first?</p>
                 <div className="mt-8 grid gap-3">
-                  <Link href={`/s/${STORE}`} className="btn btn-green !py-4">View my storefront</Link>
+                  <Link href={`/s/${slug}`} className="btn btn-green !py-4">View my storefront</Link>
                   <Link href="/dashboard" className="btn btn-white !py-4">Open the POS terminal</Link>
                   <Link href="/dashboard/qr" className="btn btn-sun !py-4">Get my QR menu</Link>
                 </div>

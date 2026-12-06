@@ -2,13 +2,13 @@
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Download, Minus, Plus, Printer } from "lucide-react";
+import { useSession } from "@/components/SessionProvider";
 
-const SLUG = "a-plus-restaurant"; // TODO: from the signed-in business once auth exists
 
-function Card({ url, table, size, token }: { url: string; table: number; size: number; token?: string }) {
+function Card({ url, table, size, token, slug }: { url: string; table: number; size: number; token?: string; slug: string }) {
   return (
     <div className="nb nb-shadow break-inside-avoid bg-cream p-5 text-center print:shadow-none">
-      <p className="text-[10px] font-extrabold uppercase tracking-widest text-tangerine">{SLUG.replaceAll("-", " ")}</p>
+      <p className="text-[10px] font-extrabold uppercase tracking-widest text-tangerine">{slug.replaceAll("-", " ")}</p>
       <h3 className="mb-3 mt-0.5 text-xl font-extrabold tracking-tight">Scan for the menu</h3>
       <div className="mx-auto w-fit rounded-2xl border-2 border-ink bg-white p-3">{token ? <QRCodeSVG value={`${url}?table=${table}&t=${token}`} size={size} /> : <div style={{ width: size, height: size }} className="animate-pulse rounded bg-ink/10" />}</div>
       <p className="mt-3 inline-block rounded-full border-2 border-ink bg-sun px-3 py-1 text-xs font-extrabold">Table {table} · Order here</p>
@@ -17,6 +17,7 @@ function Card({ url, table, size, token }: { url: string; table: number; size: n
 }
 
 export default function QrPage() {
+  const SLUG = useSession().business.slug;
   const [origin, setOrigin] = useState("");
   const [table, setTable] = useState(4);
   const [count, setCount] = useState(8);
@@ -28,7 +29,7 @@ export default function QrPage() {
   // Table QR codes carry a server-signed token, so a customer cannot edit the URL to claim another table.
   useEffect(() => {
     fetch(`/api/qr/token?slug=${SLUG}&tables=${Math.max(count, table, 8)}`).then((r) => r.json()).then((d) => setTokens(d.tokens ?? {})).catch(() => {});
-  }, [count, table]);
+  }, [count, table, SLUG]);
 
   const download = () => {
     const svg = document.querySelector("#qr-single svg");
@@ -70,10 +71,10 @@ export default function QrPage() {
 
       {origin && (sheet ? (
         <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-4 print:mt-0 print:grid-cols-3">
-          {Array.from({ length: count }, (_, i) => <Card key={i} url={url} table={i + 1} size={130} token={tokens[String(i + 1)]} />)}
+          {Array.from({ length: count }, (_, i) => <Card key={i} url={url} table={i + 1} size={130} token={tokens[String(i + 1)]} slug={SLUG} />)}
         </div>
       ) : (
-        <div id="qr-single" className="mx-auto mt-6 max-w-xs print:mt-0"><Card url={url} table={table} size={220} token={tokens[String(table)]} /></div>
+        <div id="qr-single" className="mx-auto mt-6 max-w-xs print:mt-0"><Card url={url} table={table} size={220} token={tokens[String(table)]} slug={SLUG} /></div>
       ))}
     </div>
   );
