@@ -180,4 +180,13 @@ class PaymentFlowTest extends ApiTestCase
         $this->postJson("/api/dashboard/payment-exceptions/{$ex->id}/resolve", ['resolution' => 'refunded'], $h)->assertOk();
         $this->assertSame(0, $this->getJson('/api/dashboard/payments', $h)->json('reconciliation.open_exceptions'));
     }
+
+    public function test_a_brand_new_customer_with_no_points_record_can_pay_and_earns_points(): void
+    {
+        \App\Models\Customer::query()->delete();
+        $this->paid($this->items('Beef Waakye', 1));
+
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertSame(7, (int) \App\Models\Customer::where('phone', '0240000000')->value('points'), 'GH₵70 earns 7 points');
+    }
 }

@@ -34,6 +34,8 @@ class OrderReleaseService
         $customer = null;
         if ($i->customer_phone) {
             $customer = Customer::firstOrCreate(['business_id' => $i->business_id, 'phone' => $i->customer_phone], ['name' => $i->customer_name]);
+            // A brand-new row has not loaded its database defaults (points = 0) yet.
+            if ($customer->wasRecentlyCreated) $customer->refresh();
         }
 
         $order = Order::create([
@@ -76,8 +78,9 @@ class OrderReleaseService
 
         if ($i->discount_code_id) DiscountCode::where('id', $i->discount_code_id)->increment('used_count');
         if ($customer) {
-            $customer->decrement('points', min($i->points_used, $customer->points));
-            $customer->increment('points', intdiv($i->total_minor, 1000)); // 1 point per GH₵10
+            $spend = min((int) $i->points_used, (int) $customer->points);
+            if ($spend > 0) $customer->decrement('points', $spend);
+            $customer->increment('points', intdiv((int) $i->total_minor, 1000)); // 1 point per GH₵10
         }
 
         OutboxEvent::create(['business_id' => $i->business_id, 'type' => 'order.paid', 'payload' => ['order_id' => $order->id, 'code' => $order->code, 'total_minor' => $i->total_minor]]);
