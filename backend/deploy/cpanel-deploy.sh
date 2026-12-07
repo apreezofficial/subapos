@@ -97,7 +97,7 @@ if [[ -d "$WEB_DIR" ]]; then
     else (cd public && find . -type f ! -name index.php -exec cp --parents {} "$WEB_DIR/" \;); fi
   else
     cp -r public/. "$WEB_DIR/"
-    sed -i "s#__DIR__.'/../#'$APP_DIR/#g" "$WEB_DIR/index.php"
+    sed "s#__DIR__.'/../#'$APP_DIR/#g" public/index.php > "$WEB_DIR/index.php.tmp" && mv "$WEB_DIR/index.php.tmp" "$WEB_DIR/index.php"
     printf 'Created %s/index.php pointing at %s\n' "$WEB_DIR" "$APP_DIR"
   fi
 else
