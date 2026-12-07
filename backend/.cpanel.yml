@@ -1,0 +1,8 @@
+---
+# cPanel > Git Version Control > "Deploy HEAD Commit" runs these tasks in the repository folder.
+# Use it when this repository's clone IS the app folder (~/pastapos-core). cPanel has already updated the files,
+# so the script skips its own git step. For deploy-on-push use .github/workflows/deploy.yml instead.
+deployment:
+  tasks:
+    - export SKIP_GIT=1
+    - /bin/bash deploy/cpanel-deploy.sh

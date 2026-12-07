@@ -1,0 +1,51 @@
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cpanel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # Secrets (Settings > Secrets and variables > Actions):
+      #   SSH_HOST, SSH_USER, SSH_PRIVATE_KEY   required
+      #   SSH_PORT                              optional, defaults to 22
+      #   HEALTH_URL                            optional, e.g. https://api.preciousadedokun.com.ng/pastapos/api/health
+      - name: Set up SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${SSH_PORT:-22}" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Run deploy script on the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" 'cd ~/pastapos-core && BRANCH=main bash deploy/cpanel-deploy.sh'
+
+      - name: Health check
+        env:
+          HEALTH_URL: ${{ secrets.HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          url="${HEALTH_URL:-https://api.preciousadedokun.com.ng/pastapos/api/health}"
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 15 "$url" | grep -q '"status":"ok"'; then echo "healthy: $url"; exit 0; fi
+            echo "attempt $i failed, retrying..."; sleep 5
+          done
+          echo "::error::health check failed for $url"; exit 1
