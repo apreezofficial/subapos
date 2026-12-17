@@ -16,7 +16,8 @@ class CheckoutController extends Controller
     public function store(string $slug, Request $r, CheckoutService $checkout): JsonResponse
     {
         $business = Business::where('slug', $slug)->firstOrFail();
-        abort_unless($business->acceptsOrders(), 403, 'This restaurant is not taking orders right now.');
+        $state = $business->orderingState();
+        abort_unless($state['open'], 403, $state['message']);
         $d = $r->validate([
             'customer_name' => 'required|string|max:120',
             'customer_phone' => 'required|string|max:30',

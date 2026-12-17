@@ -65,6 +65,13 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'active'])->group(functi
     Route::get('/stats/today', [Dashboard\StatsController::class, 'today']);
     Route::get('/storefront', [Dashboard\StorefrontController::class, 'show']);
     Route::put('/storefront', [Dashboard\StorefrontController::class, 'update']);
+    Route::get('/storefront/theme', [Dashboard\StorefrontController::class, 'theme']);
+    Route::put('/storefront/draft', [Dashboard\StorefrontController::class, 'saveDraft']);
+    Route::delete('/storefront/draft', [Dashboard\StorefrontController::class, 'discardDraft']);
+    Route::post('/storefront/publish', [Dashboard\StorefrontController::class, 'publish']);
+    Route::post('/storefront/restore/{revision}', [Dashboard\StorefrontController::class, 'restore']);
+    Route::get('/ordering', [Dashboard\OrderingController::class, 'show']);
+    Route::put('/ordering', [Dashboard\OrderingController::class, 'update']);
     Route::get('/products/barcode/{code}', [Dashboard\ProductController::class, 'byBarcode']);
     Route::apiResource('categories', Dashboard\CategoryController::class)->except('show');
     Route::apiResource('products', Dashboard\ProductController::class);
