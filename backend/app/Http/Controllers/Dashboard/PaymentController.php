@@ -30,6 +30,7 @@ class PaymentController extends DashboardController
                 'verified_count' => $settled->count(),
                 'pending_count' => $attempts->where('status', 'pending')->count(),
                 'open_exceptions' => PaymentException::whereHas('intent', fn ($q) => $q->where('business_id', $b->id))->where('resolved', false)->count(),
+                'open_disputes' => \App\Models\PaymentDispute::where('business_id', $b->id)->whereIn('status', ['open', 'evidence_submitted'])->count(),
                 'orders_without_payment' => $b->orders()->whereDoesntHave('checkoutIntent.attempts', fn ($q) => $q->whereIn('status', ['verified', 'partially_refunded', 'refunded']))->count(),
             ],
         ]);

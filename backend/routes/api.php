@@ -103,6 +103,19 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'active'])->group(functi
     Route::post('/staff/{user}/password', [Dashboard\StaffController::class, 'resetPassword'])->middleware('throttle:approvals');
     Route::apiResource('branches', Dashboard\BranchController::class)->only(['index', 'store', 'update']);
 
+    Route::get('/expense-categories', [Dashboard\ExpenseController::class, 'categories']);
+    Route::post('/expense-categories', [Dashboard\ExpenseController::class, 'storeCategory']);
+    Route::get('/expenses/summary', [Dashboard\ExpenseController::class, 'summary']);
+    Route::get('/expenses/export', [Dashboard\ExpenseController::class, 'export']);
+    Route::get('/expenses', [Dashboard\ExpenseController::class, 'index']);
+    Route::post('/expenses', [Dashboard\ExpenseController::class, 'store']);
+    Route::post('/expenses/{expense}/decision', [Dashboard\ExpenseController::class, 'decide']);
+    Route::post('/expenses/{expense}/pay', [Dashboard\ExpenseController::class, 'pay']);
+    Route::get('/disputes', [Dashboard\DisputeController::class, 'index']);
+    Route::post('/disputes', [Dashboard\DisputeController::class, 'store']);
+    Route::post('/disputes/{dispute}/evidence', [Dashboard\DisputeController::class, 'evidence']);
+    Route::post('/disputes/{dispute}/resolve', [Dashboard\DisputeController::class, 'resolve']);
+
     Route::get('/tax-rules', [Dashboard\TaxController::class, 'index']);
     Route::post('/tax-rules', [Dashboard\TaxController::class, 'store']);
     Route::put('/tax-rules/{taxRule}', [Dashboard\TaxController::class, 'end']);
