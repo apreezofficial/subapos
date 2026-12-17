@@ -20,6 +20,9 @@ final class Roles
     /** Every tenant role a user can hold. */
     public const ALL = [self::OWNER, self::MANAGER, self::CASHIER, self::WAITER, self::KITCHEN, self::PICKUP, self::STOCK, self::ACCOUNTANT];
 
+    /** Roles an invitation can grant. There is one owner, created at sign-up. */
+    public const INVITABLE = [self::MANAGER, self::CASHIER, self::WAITER, self::KITCHEN, self::PICKUP, self::STOCK, self::ACCOUNTANT];
+
     /** Full control of the business. */
     public const MANAGERS = [self::OWNER, self::MANAGER];
 

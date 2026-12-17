@@ -14,7 +14,7 @@ class TicketController extends DashboardController
     public function advance(Request $r, Order $order, string $station): JsonResponse
     {
         $this->allow($r, Roles::FLOOR);
-        $this->owned($r, $order);
+        $this->ownedOrder($r, $order);
         abort_if($order->status === 'picked_up', 409, 'This order was already collected.');
         $ticket = $order->tickets()->where('station', $station)->firstOrFail();
 

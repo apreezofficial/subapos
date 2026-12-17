@@ -16,7 +16,7 @@ class PaymentController extends DashboardController
     /** Finance view: attempts, open exceptions, refunds and a simple reconciliation summary. */
     public function index(Request $r): JsonResponse
     {
-        $this->allow($r, Roles::FINANCE);
+        $this->allowWide($r, Roles::FINANCE);
         $b = $this->business($r);
         $attempts = PaymentAttempt::whereHas('intent', fn ($q) => $q->where('business_id', $b->id))->with('intent:id,reference,order_id')->latest('id')->limit(100)->get();
         $settled = $attempts->whereIn('status', ['verified', 'partially_refunded', 'refunded']);
@@ -37,7 +37,7 @@ class PaymentController extends DashboardController
 
     public function resolve(Request $r, PaymentException $exception): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allowWide($r, ['owner', 'manager']);
         abort_unless(CheckoutIntent::whereKey($exception->checkout_intent_id)->where('business_id', $this->business($r)->id)->exists(), 404);
         $d = $r->validate(['resolution' => 'required|in:refunded,dismissed']);
         $exception->update(['resolved' => true]);

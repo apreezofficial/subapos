@@ -15,7 +15,7 @@ class StorefrontController extends DashboardController
 
     public function update(Request $r): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allowWide($r, ['owner', 'manager']);
         $b = $this->business($r);
         $d = $r->validate([
             'name' => 'sometimes|string|max:120',

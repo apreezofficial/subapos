@@ -39,7 +39,7 @@ class OrderReleaseService
         }
 
         $order = Order::create([
-            'business_id' => $i->business_id, 'checkout_intent_id' => $i->id, 'customer_id' => $customer?->id,
+            'business_id' => $i->business_id, 'branch_id' => $i->branch_id ?? \App\Models\Business::find($i->business_id)?->defaultBranch()->id, 'checkout_intent_id' => $i->id, 'customer_id' => $customer?->id,
             'code' => 'TMP-'.Str::uuid(), 'collection_code' => (string) random_int(1000, 9999),
             'channel' => $i->channel === 'pos' ? 'in_store' : $i->channel, 'table_label' => $i->table_label,
             'customer_name' => $i->customer_name, 'customer_phone' => $i->customer_phone,

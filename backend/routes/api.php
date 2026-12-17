@@ -18,6 +18,10 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+// Staff invitations: the link a new person opens
+Route::get('/invitations/{token}', [Public\InvitationController::class, 'show'])->middleware('throttle:login');
+Route::post('/invitations/{token}', [Public\InvitationController::class, 'accept'])->middleware('throttle:login');
+
 // Public storefront (customers, QR menus, WhatsApp agent)
 Route::prefix('stores/{slug}')->group(function () {
     Route::get('/', [Public\StoreController::class, 'show']);
@@ -40,7 +44,7 @@ Route::post('/webhooks/payments/{provider}', [Public\WebhookController::class, '
 Route::post('/sandbox/gateway/{txn}', [Sandbox\GatewayController::class, 'act']);
 
 // Dashboard (staff), scoped to the signed-in user's business
-Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
+Route::prefix('dashboard')->middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/stats/today', [Dashboard\StatsController::class, 'today']);
     Route::get('/storefront', [Dashboard\StorefrontController::class, 'show']);
     Route::put('/storefront', [Dashboard\StorefrontController::class, 'update']);
@@ -67,6 +71,13 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
     Route::post('/shift/close', [Dashboard\ShiftController::class, 'close']);
 
     Route::get('/reports/x', [Dashboard\ReportController::class, 'x']);
+
+    Route::get('/staff', [Dashboard\StaffController::class, 'index']);
+    Route::post('/staff/invitations', [Dashboard\StaffController::class, 'invite'])->middleware('throttle:approvals');
+    Route::delete('/staff/invitations/{invitation}', [Dashboard\StaffController::class, 'revokeInvitation']);
+    Route::put('/staff/{user}', [Dashboard\StaffController::class, 'update']);
+    Route::post('/staff/{user}/password', [Dashboard\StaffController::class, 'resetPassword'])->middleware('throttle:approvals');
+    Route::apiResource('branches', Dashboard\BranchController::class)->only(['index', 'store', 'update']);
 
     Route::get('/audit', [Dashboard\AuditController::class, 'index']);
     Route::get('/payments', [Dashboard\PaymentController::class, 'index']);

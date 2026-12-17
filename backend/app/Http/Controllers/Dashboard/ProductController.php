@@ -19,7 +19,7 @@ class ProductController extends DashboardController
 
     public function store(Request $r): JsonResponse
     {
-        $this->allow($r, self::MANAGERS);
+        $this->allowWide($r, self::MANAGERS);
         $p = $this->business($r)->products()->create($this->rules($r));
         $this->audit($r, 'product.created', $p);
         return response()->json(['data' => $p->fresh('category:id,name')], 201);
@@ -44,6 +44,7 @@ class ProductController extends DashboardController
     {
         // The stock officer counts and adjusts stock, nothing else: no prices, names, photos or availability.
         if ($r->user()->role === Roles::STOCK) {
+            $this->businessWide($r);
             abort_if(array_diff(array_keys($r->all()), ['stock']) !== [], 403, 'Stock officers can only change stock counts.');
             $d = $r->validate(['stock' => 'required|integer|min:0|max:1000000']);
             $before = $product->stock;
@@ -51,7 +52,7 @@ class ProductController extends DashboardController
             $this->audit($r, 'product.stock', $product, ['from' => $before, 'to' => $d['stock']]);
             return response()->json(['data' => $product->fresh('category:id,name')]);
         }
-        $this->allow($r, self::MANAGERS);
+        $this->allowWide($r, self::MANAGERS);
         $this->owned($r, $product)->update($this->rules($r, true));
         $this->audit($r, 'product.updated', $product);
         return response()->json(['data' => $product->fresh('category:id,name')]);
@@ -59,7 +60,7 @@ class ProductController extends DashboardController
 
     public function destroy(Request $r, Product $product): JsonResponse
     {
-        $this->allow($r, self::MANAGERS);
+        $this->allowWide($r, self::MANAGERS);
         $this->owned($r, $product)->delete();
         $this->audit($r, 'product.deleted', null, ['id' => $product->id, 'name' => $product->name]);
         return response()->json(['ok' => true]);

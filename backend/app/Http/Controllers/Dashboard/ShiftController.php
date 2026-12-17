@@ -14,7 +14,7 @@ class ShiftController extends DashboardController
     {
         $this->allow($r, [...Roles::FLOOR, Roles::ACCOUNTANT]);
         $s = $this->current($r);
-        $history = Shift::where('business_id', $this->business($r)->id)->whereNotNull('closed_at')->latest('id')->limit(5)
+        $history = $this->branchScoped(Shift::where('business_id', $this->business($r)->id)->whereNotNull('closed_at'), $r)->latest('id')->limit(5)
             ->get(['id', 'opened_at', 'closed_at', 'float_minor', 'counted_minor', 'variance_minor']);
 
         return response()->json(['shift' => $s ? $this->present($s) : null, 'history' => $history]);
@@ -25,7 +25,7 @@ class ShiftController extends DashboardController
         $this->allow($r, ['owner', 'manager', 'cashier']);
         abort_if($this->current($r), 409, 'A shift is already open.');
         $d = $r->validate(['float_minor' => 'required|integer|min:0']);
-        $s = Shift::create(['business_id' => $this->business($r)->id, 'opened_by' => $r->user()->id, 'float_minor' => $d['float_minor'], 'opened_at' => now()]);
+        $s = Shift::create(['business_id' => $this->business($r)->id, 'branch_id' => $this->branchOf($r), 'opened_by' => $r->user()->id, 'float_minor' => $d['float_minor'], 'opened_at' => now()]);
         $this->audit($r, 'shift.open', $s, ['float_minor' => $d['float_minor']]);
 
         return response()->json(['shift' => $this->present($s)], 201);
@@ -57,7 +57,7 @@ class ShiftController extends DashboardController
 
     private function current(Request $r): ?Shift
     {
-        return Shift::where('business_id', $this->business($r)->id)->whereNull('closed_at')->latest('id')->first();
+        return $this->branchScoped(Shift::where('business_id', $this->business($r)->id)->whereNull('closed_at'), $r)->latest('id')->first();
     }
 
     private function present(Shift $s): array

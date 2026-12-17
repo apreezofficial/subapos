@@ -26,6 +26,41 @@ abstract class DashboardController extends Controller
         abort_unless(in_array($r->user()->role, $roles, true) || $this->approved($r), 403, 'You do not have permission to do that.');
     }
 
+    /** Like allow(), and also refuses staff who work at one branch only: for settings that belong to the whole business. */
+    protected function allowWide(Request $r, array $roles): void
+    {
+        $this->allow($r, $roles);
+        $this->businessWide($r);
+    }
+
+    protected function businessWide(Request $r): void
+    {
+        abort_if($r->user()->branch_id !== null, 403, 'This is only available to staff who work across all branches.');
+    }
+
+    /** The branch a new sale belongs to: the user's own branch, or the default branch for staff who work across all of them. */
+    protected function branchOf(Request $r): int
+    {
+        return $r->user()->branch_id ?? $this->business($r)->defaultBranch()->id;
+    }
+
+    /** Limits a query to the user's branch (staff who work across branches are not limited). */
+    protected function branchScoped($query, Request $r, string $column = 'branch_id')
+    {
+        if ($id = $r->user()->branch_id) $query->where($column, $id);
+
+        return $query;
+    }
+
+    /** An order of this business, and of this user's branch when they are limited to one. A foreign order is a 404, as if it did not exist. */
+    protected function ownedOrder(Request $r, \App\Models\Order $order): \App\Models\Order
+    {
+        $this->owned($r, $order);
+        abort_if($r->user()->branch_id !== null && $order->branch_id !== $r->user()->branch_id, 404);
+
+        return $order;
+    }
+
     /** True when a manager approved this request with their PIN (single-use token from /dashboard/approvals). */
     private function approved(Request $r): bool
     {

@@ -16,6 +16,15 @@ class Business extends Model
     }
 
     public function storefront(): HasOne { return $this->hasOne(Storefront::class); }
+    public function branches(): HasMany { return $this->hasMany(Branch::class); }
+
+    /** The branch that orders without a branch of their own (online orders) belong to. Created on first use. */
+    public function defaultBranch(): Branch
+    {
+        return $this->branches()->where('is_default', true)->first()
+            ?? $this->branches()->create(['name' => 'Main', 'is_default' => true]);
+    }
+
     public function users(): HasMany { return $this->hasMany(User::class); }
     public function categories(): HasMany { return $this->hasMany(Category::class); }
     public function products(): HasMany { return $this->hasMany(Product::class); }

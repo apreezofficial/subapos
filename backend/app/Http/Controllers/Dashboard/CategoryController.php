@@ -16,7 +16,7 @@ class CategoryController extends DashboardController
 
     public function store(Request $r): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allowWide($r, ['owner', 'manager']);
         $b = $this->business($r);
         $d = $r->validate([
             'name' => ['required', 'string', 'max:80', Rule::unique('categories')->where('business_id', $b->id)],
@@ -27,7 +27,7 @@ class CategoryController extends DashboardController
 
     public function update(Request $r, Category $category): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allowWide($r, ['owner', 'manager']);
         $d = $r->validate([
             'name' => ['sometimes', 'string', 'max:80', Rule::unique('categories')->where('business_id', $category->business_id)->ignore($category->id)],
             'sort_order' => 'sometimes|integer|min:0',
@@ -38,7 +38,7 @@ class CategoryController extends DashboardController
 
     public function destroy(Request $r, Category $category): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allowWide($r, ['owner', 'manager']);
         $this->owned($r, $category)->delete();
         return response()->json(['ok' => true]);
     }

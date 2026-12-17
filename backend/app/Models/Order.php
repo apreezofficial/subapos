@@ -11,7 +11,7 @@ class Order extends Model
     public const STATUS_FLOW = ['placed', 'preparing', 'ready', 'picked_up'];
 
     protected $fillable = [
-        'business_id', 'customer_id', 'created_by', 'code', 'channel', 'table_label', 'customer_name', 'customer_phone',
+        'business_id', 'branch_id', 'customer_id', 'created_by', 'code', 'channel', 'table_label', 'customer_name', 'customer_phone',
         'fulfilment', 'payment_method', 'payment_status', 'status', 'note', 'subtotal', 'points_used', 'discount_total', 'total',
         'checkout_intent_id', 'total_minor', 'refunded_minor', 'collection_code', 'paid_at', 'tag', 'handed_over_at', 'handed_over_by',
     ];

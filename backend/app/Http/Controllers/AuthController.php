@@ -37,6 +37,7 @@ class AuthController extends Controller
                 'trial_ends_at' => now()->addDays(14),
             ]);
             $business->storefront()->create([]);
+            $business->defaultBranch();
             $business->spinPrizes()->createMany([
                 ['label' => 'TRY AGAIN', 'kind' => 'none', 'weight' => 4],
                 ['label' => '10% OFF', 'kind' => 'percent', 'value' => 10, 'weight' => 2],
@@ -64,6 +65,9 @@ class AuthController extends Controller
         $user = User::where('email', $d['email'])->first();
         if (! $user || ! Hash::check($d['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
+        }
+        if (! $user->is_active) {
+            throw ValidationException::withMessages(['email' => 'This account has been turned off. Ask the owner of the business.']);
         }
         return response()->json([
             'token' => $user->createToken('web')->plainTextToken,

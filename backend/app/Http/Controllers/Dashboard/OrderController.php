@@ -25,7 +25,7 @@ class OrderController extends DashboardController
     public function index(Request $r): JsonResponse
     {
         $this->allow($r, Roles::ORDER_READERS);
-        $q = $this->business($r)->orders()->with(['items', 'tickets'])->latest('id');
+        $q = $this->branchScoped($this->business($r)->orders()->with(['items', 'tickets'])->latest('id'), $r);
         if ($r->filled('status')) $q->whereIn('status', explode(',', $r->query('status')));
         if ($r->boolean('active')) $q->whereNotIn('status', ['picked_up', 'cancelled']);
 
@@ -35,7 +35,7 @@ class OrderController extends DashboardController
     public function show(Request $r, Order $order): JsonResponse
     {
         $this->allow($r, Roles::ORDER_READERS);
-        return response()->json(['data' => $this->owned($r, $order)->load(['items', 'tickets'])]);
+        return response()->json(['data' => $this->ownedOrder($r, $order)->load(['items', 'tickets'])]);
     }
 
     /**
@@ -74,7 +74,7 @@ class OrderController extends DashboardController
             $this->audit($r, 'discount.applied', null, $d['discount']);
         }
 
-        $shift = Shift::where('business_id', $b->id)->whereNull('closed_at')->latest('id')->first();
+        $shift = $this->branchScoped(Shift::where('business_id', $b->id)->whereNull('closed_at'), $r)->latest('id')->first();
         abort_if($d['method'] === 'cash' && ! $shift, 409, 'Open a shift before taking cash.');
 
         $label = $kind === 'dine_in' ? 'Table '.($d['table_label'] ?? '?') : ($kind === 'takeaway' ? 'Takeaway' : 'Delivery');
@@ -83,6 +83,7 @@ class OrderController extends DashboardController
             'note' => $d['note'] ?? null, 'tag' => $d['tag'] ?? null, 'items' => $d['items'], 'table_label' => $kind === 'dine_in' ? ($d['table_label'] ?? null) : null,
             'staff_discount' => $staffDiscount,
         ], null, 'pos');
+        $intent->update(['branch_id' => $this->branchOf($r)]);
 
         if ($d['method'] !== 'cash') {
             return response()->json(['intent' => ['public_id' => $intent->public_id, 'status' => $intent->status, 'total_minor' => (int) $intent->total_minor]], 201);
@@ -109,7 +110,7 @@ class OrderController extends DashboardController
     {
         $this->allow($r, Roles::FLOOR);
         $d = $r->validate(['status' => ['sometimes', Rule::in([...Order::STATUS_FLOW, 'cancelled'])]]);
-        $this->owned($r, $order);
+        $this->ownedOrder($r, $order);
 
         $new = $d['status'] ?? $order->nextStatus();
         abort_unless($new, 422, 'Order is already complete.');
@@ -128,7 +129,7 @@ class OrderController extends DashboardController
     public function handover(Request $r, Order $order): JsonResponse
     {
         $this->allow($r, Roles::HANDOVER);
-        $this->owned($r, $order);
+        $this->ownedOrder($r, $order);
         $d = $r->validate(['code' => 'required|string|max:8']);
 
         // Failures are returned (not thrown) so the audit row for a bad attempt is committed rather than rolled back.
@@ -160,7 +161,7 @@ class OrderController extends DashboardController
     public function refund(Request $r, Order $order, PaystackClient $paystack): JsonResponse
     {
         $this->allow($r, ['owner', 'manager']);
-        $this->owned($r, $order);
+        $this->ownedOrder($r, $order);
         $d = $r->validate(['reason' => 'required|string|max:200', 'amount_minor' => 'sometimes|integer|min:1']);
 
         return DB::transaction(function () use ($r, $order, $d, $paystack) {

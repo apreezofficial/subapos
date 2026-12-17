@@ -30,6 +30,8 @@ class DemoSeeder extends Seeder
             'header_image_url' => $img('photo-1555939594-58d7cb561ad1'), 'primary_color' => '#0c513f', 'heading_font' => 'sans',
         ]);
 
+        $b->defaultBranch();
+
         User::updateOrCreate(['email' => 'demo@pastapos.test'], [
             'name' => 'Demo Owner', 'password' => 'password', 'business_id' => $b->id, 'role' => 'owner', 'pin_hash' => \Illuminate\Support\Facades\Hash::make('1234'), // demo manager PIN, dev only
         ]);

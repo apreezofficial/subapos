@@ -19,7 +19,7 @@ class TableController extends DashboardController
 
     public function store(Request $r): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allowWide($r, ['owner', 'manager']);
         $b = $this->business($r);
         $d = $r->validate([
             'label' => ['required', 'string', 'max:20', Rule::unique('floor_tables')->where('business_id', $b->id)],
@@ -53,7 +53,7 @@ class TableController extends DashboardController
 
     public function destroy(Request $r, FloorTable $table): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allowWide($r, ['owner', 'manager']);
         $this->owned($r, $table)->delete();
 
         return response()->json(['ok' => true]);
@@ -77,7 +77,7 @@ class TableController extends DashboardController
      */
     public function savePlan(Request $r): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allowWide($r, ['owner', 'manager']);
         $b = $this->business($r);
         $d = $r->validate([
             'tables' => 'present|array|max:200',

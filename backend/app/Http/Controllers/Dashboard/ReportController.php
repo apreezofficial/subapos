@@ -14,9 +14,9 @@ class ReportController extends DashboardController
     {
         $this->allow($r, [...Roles::FINANCE, Roles::CASHIER]);
         $b = $this->business($r);
-        $shift = Shift::where('business_id', $b->id)->whereNull('closed_at')->latest('id')->first();
+        $shift = $this->branchScoped(Shift::where('business_id', $b->id)->whereNull('closed_at'), $r)->latest('id')->first();
         $since = $shift?->opened_at ?? now()->startOfDay();
-        $orders = $b->orders()->where('paid_at', '>=', $since)->get();
+        $orders = $this->branchScoped($b->orders()->where('paid_at', '>=', $since), $r)->get();
 
         $gross = (int) $orders->sum(fn ($o) => (int) round(((float) $o->subtotal) * 100));
         $discounts = (int) $orders->sum(fn ($o) => (int) round(((float) $o->discount_total) * 100) + $o->points_used * 10);
