@@ -15,7 +15,7 @@ class CheckoutService
 {
     public const POINT_MINOR = 10; // 1 loyalty point = 10 pesewas
 
-    public function __construct(private SpinService $spins) {}
+    public function __construct(private SpinService $spins, private InventoryService $inventory) {}
 
     /**
      * Creates a checkout intent. The browser only says what and how many; every price comes from the database, in integer pesewas.
@@ -49,6 +49,7 @@ class CheckoutService
             }
             $lines[] = ['product_id' => $p->id, 'name' => $p->name, 'unit_minor' => (int) round(((float) $p->price) * 100), 'qty' => (int) $item['quantity']];
         }
+        $this->inventory->assertAvailable($b, $lines);
         $subtotal = (int) collect($lines)->sum(fn ($l) => $l['unit_minor'] * $l['qty']);
 
         // Loyalty points

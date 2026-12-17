@@ -14,5 +14,7 @@ class Product extends Model
         return ['price' => 'decimal:2', 'is_extra' => 'boolean', 'is_available' => 'boolean'];
     }
 
+    public function recipe(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(RecipeLine::class); }
+
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
 }

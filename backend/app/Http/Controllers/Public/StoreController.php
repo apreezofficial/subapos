@@ -14,7 +14,8 @@ class StoreController extends Controller
     public function show(string $slug): JsonResponse
     {
         $b = $this->store($slug);
-        $products = $b->products()->where('is_available', true)->orderBy('sort_order')->orderBy('id')->get();
+        $soldOut = app(\App\Services\InventoryService::class)->soldOutProducts($b);
+        $products = $b->products()->where('is_available', true)->orderBy('sort_order')->orderBy('id')->get()->each(fn ($p) => $p->setAttribute('sold_out', in_array($p->id, $soldOut, true)));
 
         return response()->json([
             'store' => [

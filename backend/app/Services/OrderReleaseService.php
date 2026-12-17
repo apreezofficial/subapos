@@ -60,6 +60,8 @@ class OrderReleaseService
             Product::where('id', $l['product_id'])->whereNotNull('stock')->decrement('stock', $l['qty']);
         }
 
+        app(InventoryService::class)->consume($order, $i->lines);
+
         // Split into one ticket per prep station.
         $stations = Product::whereIn('id', collect($i->lines)->pluck('product_id'))->pluck('station', 'id');
         $groups = [];

@@ -96,6 +96,23 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'active'])->group(functi
     Route::post('/staff/{user}/password', [Dashboard\StaffController::class, 'resetPassword'])->middleware('throttle:approvals');
     Route::apiResource('branches', Dashboard\BranchController::class)->only(['index', 'store', 'update']);
 
+    // Inventory, recipes and purchasing
+    Route::get('/inventory/ingredients', [Dashboard\InventoryController::class, 'index']);
+    Route::post('/inventory/ingredients', [Dashboard\InventoryController::class, 'store']);
+    Route::put('/inventory/ingredients/{ingredient}', [Dashboard\InventoryController::class, 'update']);
+    Route::post('/inventory/ingredients/{ingredient}/movements', [Dashboard\InventoryController::class, 'move']);
+    Route::get('/inventory/ingredients/{ingredient}/movements', [Dashboard\InventoryController::class, 'movements']);
+    Route::get('/inventory/recipes/{product}', [Dashboard\InventoryController::class, 'recipe']);
+    Route::put('/inventory/recipes/{product}', [Dashboard\InventoryController::class, 'saveRecipe']);
+    Route::get('/suppliers', [Dashboard\PurchaseController::class, 'suppliers']);
+    Route::post('/suppliers', [Dashboard\PurchaseController::class, 'storeSupplier']);
+    Route::put('/suppliers/{supplier}', [Dashboard\PurchaseController::class, 'updateSupplier']);
+    Route::get('/purchase-orders', [Dashboard\PurchaseController::class, 'index']);
+    Route::post('/purchase-orders', [Dashboard\PurchaseController::class, 'store']);
+    Route::post('/purchase-orders/{purchaseOrder}/order', [Dashboard\PurchaseController::class, 'order']);
+    Route::post('/purchase-orders/{purchaseOrder}/receive', [Dashboard\PurchaseController::class, 'receive']);
+    Route::post('/purchase-orders/{purchaseOrder}/cancel', [Dashboard\PurchaseController::class, 'cancel']);
+
     Route::get('/audit', [Dashboard\AuditController::class, 'index']);
     Route::get('/payments', [Dashboard\PaymentController::class, 'index']);
     Route::post('/payment-exceptions/{exception}/resolve', [Dashboard\PaymentController::class, 'resolve']);

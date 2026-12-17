@@ -118,6 +118,7 @@ class OrderController extends DashboardController
 
         $from = $order->status;
         $order->update(['status' => $new]);
+        if ($new === 'cancelled') app(\App\Services\InventoryService::class)->cancelled($order, $from !== 'placed' || $order->tickets()->where('status', '!=', 'queued')->exists(), $r->user()->id);
         // A manual override moves the station tickets along with it.
         if ($new === 'preparing') $order->tickets()->where('status', 'queued')->update(['status' => 'preparing', 'started_at' => now()]);
         if (in_array($new, ['ready', 'picked_up'], true)) $order->tickets()->where('status', '!=', 'ready')->update(['status' => 'ready', 'ready_at' => now()]);
