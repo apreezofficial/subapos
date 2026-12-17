@@ -15,8 +15,8 @@ export const stack = [
   },
   {
     bg: "bg-butter", tag: "Storefront", id: "storefront", title: "Your own branded website.",
-    body: "Upload a logo, set a header, pick a color. Your online store is live in minutes, with checkout, loyalty points, discount codes and live order tracking.",
-    points: ["Logo, header, color & font builder", "Pickup & delivery checkout", "Points and discount codes", "Live order tracking for customers"],
+    body: "Upload a logo, set a header, pick a colour. Your online store is live in minutes, with checkout, loyalty points, discount codes and live order tracking.",
+    points: ["Logo, header, colour & font builder", "Pickup & delivery checkout", "Points and discount codes", "Live order tracking for customers"],
     icon: Store,
   },
   {
@@ -39,7 +39,7 @@ export const faqs = [
   ["Can customers order from their phones?", "Yes. Your storefront and table QR menus take orders with live tracking. Each order is paid first, so the kitchen never prepares food that isn't paid for."],
   ["How does the WhatsApp AI agent work?", "It reads your menu and prices, answers customer questions and takes orders on WhatsApp, then sends them straight to your kitchen."],
   ["Is there a contract?", "No. Pay monthly (GH₵300) or yearly (GH₵3,000) and save 17%. Cancel anytime."],
-  ["Can I use my own logo and colors?", "Yes. The storefront builder lets you upload a logo, pick a header image, a primary color and a heading font, then publish in one click."],
+  ["Can I use my own logo and colours?", "Yes. The storefront builder lets you upload a logo, pick a header image, a primary colour and a heading font, then publish in one click."],
   ["Which payment methods are supported?", "Online and QR orders are paid up front by mobile money or card, and only paid orders reach your kitchen. At the counter, a cashier can also take cash during an open shift."],
 ];
 

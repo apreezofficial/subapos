@@ -57,7 +57,7 @@ export default function Builder() {
             <button key={h} onClick={() => set("headerImage", h)} className={`h-14 rounded-xl bg-cover bg-center transition hover:scale-105 ${store.headerImage === h ? "ring-2 ring-sun ring-offset-2 ring-offset-white" : ""}`} style={{ backgroundImage: `url(${h})` }} />
           ))}
         </div>
-        <label className={label}>Primary color</label>
+        <label className={label}>Primary colour</label>
         <div className="flex gap-2.5">
           {COLORS.map((c) => (
             <button key={c} onClick={() => set("primaryColor", c)} className={`h-9 w-9 rounded-xl border border-ink/30 transition hover:scale-110 ${store.primaryColor === c ? "ring-2 ring-sun ring-offset-2 ring-offset-white" : ""}`} style={{ background: c }} />

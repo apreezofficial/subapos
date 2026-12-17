@@ -16,7 +16,7 @@ const STEPS = ["Business type", "Your details", "Branding", "Menu", "All set"];
 const SIDE = [
   ["What are you running?", "Pick the closest match. You can change it later."],
   ["Tell us about your place.", "This shows on your storefront, receipts and QR menus."],
-  ["Make it yours.", "A logo and a color is all it takes to look the part."],
+  ["Make it yours.", "A logo and a colour is all it takes to look the part."],
   ["Start with a menu.", "Use our sample menu to explore, or add your own dishes later."],
   ["Your storefront is ready.", "Share it, print the QR code and start taking orders."],
 ];
@@ -154,7 +154,7 @@ export default function Setup() {
                   </label>
                 </div>
                 <div>
-                  <p className="mb-2 text-sm font-bold">Primary color</p>
+                  <p className="mb-2 text-sm font-bold">Primary colour</p>
                   <div className="flex gap-3">
                     {COLORS.map((c) => (
                       <button key={c} onClick={() => setColor(c)} aria-label={c} className={`h-11 w-11 rounded-2xl border-2 border-ink transition hover:scale-110 ${color === c ? "scale-110 ring-4 ring-sun" : ""}`} style={{ background: c }} />

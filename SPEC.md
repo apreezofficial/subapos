@@ -1,6 +1,6 @@
 # PastaPOS: product spec (from promo video + flyers)
 
-All-in-one restaurant/retail POS. Sell in-store, online and on WhatsApp from one place. Currency: GH₵ (Ghana). Stack: Next.js (App Router) for frontend and backend (route handlers / server actions).
+All-in-one restaurant/retail POS. Sell in-store, online and on WhatsApp from one place. Currency: GH₵ (Ghana). Stack: Next.js (App Router) for the frontend and a Laravel API for the backend (the demo mode keeps route handlers in `app/api`).
 
 Plans: GH₵300/month or GH₵3,000/year (save 17%).
 
@@ -11,14 +11,14 @@ Plans: GH₵300/month or GH₵3,000/year (save 17%).
 - **Kitchen app**: orders sent to the kitchen in real time.
 - **Ready/Picking screen**: order status Preparing, Ready, Picking.
 - **Sales and checkout**, **Shifts** (staff shifts and performance), **Audit logs**.
-- **Inventory and catalog**: stock, barcodes, products.
+- **Inventory and catalogue**: stock, barcodes, products.
 - **Customers**: details, order history, loyalty.
 - **Receipts and invoices** with tax breakdown.
 - **Reports and analytics**: real-time sales (dashboard: total sales, orders, top products).
 - **Works offline**: sales continue and sync when back online.
 
 ### Online
-- **Storefront / website builder**: branded store (for example "A Plus Restaurant"). Builder steps: upload logo, set header image, choose primary color, heading font, pick storefront type. Public menu grid with categories, search, Add buttons.
+- **Storefront / website builder**: branded store (for example "A Plus Restaurant"). Builder steps: upload logo, set header image, choose primary colour, heading font, pick storefront type. Public menu grid with categories, search, Add buttons.
 - **Online checkout**: contact info, pickup or delivery, payment method, special instructions, order summary.
 - **Live order tracking**: Placed, Preparing, Ready, Picked up (for example ORD-098070).
 - **Points and discounts**: loyalty points ("Use points"), discount codes (for example WELCOME).
@@ -43,16 +43,16 @@ Plans: GH₵300/month or GH₵3,000/year (save 17%).
 7. WhatsApp AI agent.
 
 ## Status (MVP built from the promo video)
-Done (demo data, in-memory store in `lib/db.ts`): landing, public storefront `/s/[slug]` (categories, search, cart), website builder `/dashboard/builder` (logo, header, color, font, type, live preview, publish), checkout with points + discount code (`WELCOME`) + Spin-It reward, live order tracking, kitchen board `/dashboard/kitchen`, QR menu `/s/[slug]/qr`. Backend = Next route handlers under `app/api`.
-Not yet: auth/tenants, real database, payments (MoMo/card), POS/waiter/inventory/reports, subdomains, offline sync, WhatsApp AI agent.
+Done (demo data, in-memory store in `lib/db.ts`): landing, public storefront `/s/[slug]` (categories, search, cart), website builder `/dashboard/builder` (logo, header, colour, font, type, live preview, publish), checkout with points + discount code (`WELCOME`) + Spin-It reward, live order tracking, kitchen board `/dashboard/kitchen`, QR menu `/s/[slug]/qr`. Backend = Next route handlers under `app/api`.
+This section is the original MVP snapshot and is out of date. Auth, tenants, a real database, payments (Paystack), POS, kitchen, inventory and reports are now built; see `docs/PRD-STATUS.md` for the current built and not-built list.
 
 ## Repo layout
-- `/` (root): Next.js frontend (currently also hosts demo route handlers in `app/api`, to be replaced by the Laravel API).
+- `/` (root): Next.js frontend (also hosts the in-memory demo route handlers in `app/api`, used when no API is configured).
 - `backend/`: Laravel 13 API with Sanctum (`php artisan serve`, then `GET /api/health`). Next step: port the store, menu and order models and endpoints here.
 
 ## Update: marketing pages + Laravel API
 - Marketing site now has its own pages: `/features`, `/storefront`, `/pricing`, `/faq` (shared sections in `components/marketing.tsx`), responsive down to 390px.
-- `backend/` has the full multi-tenant schema, auth, public store/order/spin endpoints, dashboard CRUD and 15 passing tests. See `backend/README.md`. **Not connected to the frontend yet.**
+- `backend/` has the full multi-tenant schema, auth, public store/order/spin endpoints, dashboard CRUD and automated tests. See `backend/README.md`. It is now connected to the frontend through `LARAVEL_API_URL`.
 
 ## Update: payment-first (PRD v1.1)
 Orders now exist only after the server verifies full payment (checkout intent, signed webhook, provider re-check, atomic release, quarantine). See `docs/PRD-STATUS.md` for the full built / not-built table.

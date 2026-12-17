@@ -1,39 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PastaPOS
 
-## Getting Started
+Restaurant POS and management platform by Geeks Global Solutions: in-store sales, prepaid online ordering, kitchen coordination, table QR menus, loyalty and reporting. It follows the *PastaPOS PRD v1.1*; what is built and what is not is tracked in [docs/PRD-STATUS.md](docs/PRD-STATUS.md).
 
-First, run the development server:
+**The release rule:** no order reaches the kitchen, the order queue or a staff notification until the server has verified full payment. There is no pay-later option.
+
+| Folder | What | Notes |
+| --- | --- | --- |
+| `/` (Next.js 16) | Marketing site, storefront, staff POS and dashboard | Runs on an in-memory demo backend, or on the API below |
+| `backend/` (Laravel 13) | Multi-tenant REST API, payments, orders, reports | See [backend/README.md](backend/README.md) and [backend/deploy/README.md](backend/deploy/README.md) |
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `LARAVEL_API_URL` the app uses its built-in demo data. To run against the API, start it (see `backend/README.md`) and set `LARAVEL_API_URL` as described below.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tests and checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run build
+npm run test:payments    # end-to-end payment gate (needs the app running; see below)
+npm run test:paystack    # Paystack flow against a faked provider
+cd backend && php artisan test
+```
 
 ## Running against Laravel
 

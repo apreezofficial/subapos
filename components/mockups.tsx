@@ -255,7 +255,7 @@ export function BuilderMock() {
         <div className="space-y-2 border-r border-ink/10 bg-white p-2.5">
           <p className="font-extrabold">Storefront</p>
           <div className="rounded-lg border border-ink/20 px-2 py-1.5">A Plus Restaurant</div>
-          <p className="text-[8px] font-extrabold uppercase tracking-widest text-ink/40">Color</p>
+          <p className="text-[8px] font-extrabold uppercase tracking-widest text-ink/40">Colour</p>
           <div className="flex gap-1.5">{["#0c513f", "#ff884d", "#8c77ec", "#e11d8f"].map((c, i) => <span key={c} className={`h-5 w-5 rounded-md ${i === 0 ? "ring-2 ring-ink ring-offset-1" : ""}`} style={{ background: c }} />)}</div>
           <p className="text-[8px] font-extrabold uppercase tracking-widest text-ink/40">Header</p>
           <div className="grid grid-cols-3 gap-1">{[DISH.fried, DISH.jollof, DISH.noodles].map((i) => <img key={i} src={i} alt="" className="h-7 rounded object-cover" />)}</div>
