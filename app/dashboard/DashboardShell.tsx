@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
+import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Boxes, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
 import Logo from "@/components/Logo";
 import SessionProvider, { useSession } from "@/components/SessionProvider";
 import SoundToggle from "@/components/SoundToggle";
 import { enableNotifications, listen, notify } from "@/lib/realtime";
 import { startBeams } from "@/lib/beams";
+import { roleLabel } from "@/lib/roles";
 
 const nav = [
   ["/dashboard", "Terminal", LayoutGrid],
@@ -16,6 +17,7 @@ const nav = [
   ["/dashboard/pickup", "Pickup", PackageCheck],
   ["/dashboard/reports", "Reports", BarChart3],
   ["/dashboard/menu", "Menu", UtensilsCrossed],
+  ["/dashboard/stock", "Stock", Boxes],
   ["/dashboard/payments", "Payments", Wallet],
   ["/dashboard/builder", "Storefront", Palette],
   ["/dashboard/qr", "QR menus", QrCode],
@@ -27,12 +29,16 @@ const ACCESS: Record<string, string[] | "all"> = {
   cashier: ["/dashboard", "/dashboard/kitchen", "/dashboard/tables", "/dashboard/pickup", "/dashboard/reports", "/dashboard/qr"],
   waiter: ["/dashboard", "/dashboard/kitchen", "/dashboard/tables", "/dashboard/pickup", "/dashboard/qr"],
   kitchen: ["/dashboard/kitchen", "/dashboard/pickup", "/dashboard/tables"],
+  pickup: ["/dashboard/pickup"],
+  stock: ["/dashboard/stock"],
+  accountant: ["/dashboard/reports", "/dashboard/payments"],
 };
 
 /** Orders still in the kitchen (placed, preparing or ready). */
-function useActiveOrders(slug: string) {
+function useActiveOrders(slug: string, enabled: boolean) {
   const [n, setN] = useState(0);
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     const load = () => fetch(`/api/orders?store=${slug}`).then((r) => r.json())
       .then((d) => { if (alive) setN((d.orders ?? []).filter((o: { status: string }) => o.status !== "picked_up").length); })
@@ -40,7 +46,7 @@ function useActiveOrders(slug: string) {
     load();
     const t = setInterval(load, 4000);
     return () => { alive = false; clearInterval(t); };
-  }, [slug]);
+  }, [slug, enabled]);
   return n;
 }
 
@@ -53,7 +59,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const { user, business, laravel } = useSession();
-  const active = useActiveOrders(business.slug);
+  const active = useActiveOrders(business.slug, user.role !== "stock");
   const [perm, setPerm] = useState<string>("default");
 
   const allowed = ACCESS[user.role] ?? ACCESS.cashier;
@@ -106,7 +112,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           </Link>
           <div className="flex items-center gap-3 rounded-2xl bg-cream p-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-tangerine font-extrabold text-white">{user.name[0]?.toUpperCase()}</span>
-            <div className="min-w-0 flex-1 leading-tight"><p className="truncate text-sm font-extrabold">{user.name}</p><p className="truncate text-xs font-medium capitalize text-ink/50">{user.role} · {business.name}</p></div>
+            <div className="min-w-0 flex-1 leading-tight"><p className="truncate text-sm font-extrabold">{user.name}</p><p className="truncate text-xs font-medium text-ink/50">{roleLabel(user.role)} · {business.name}</p></div>
             <SoundToggle className="!h-9 !w-9" />
           </div>
           {perm === "default" && (

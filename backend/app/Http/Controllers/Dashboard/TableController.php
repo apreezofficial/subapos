@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Models\FloorTable;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,7 @@ class TableController extends DashboardController
 {
     public function index(Request $r): JsonResponse
     {
+        $this->allow($r, Roles::FLOOR);
         return response()->json(['data' => $this->business($r)->floorTables()->orderBy('zone')->orderByRaw('CAST(label AS INTEGER)')->orderBy('label')->get()]);
     }
 

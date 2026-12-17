@@ -30,7 +30,7 @@ cd backend && php artisan test
 
 ## Running against Laravel
 
-Set `LARAVEL_API_URL` (for example `http://127.0.0.1:8000`) and the Next app proxies every call to the Laravel API through `lib/laravel.ts`. Sign in at `/login` (seeded owner `demo@pastapos.test` / `password`, manager PIN `1234`; cashier `cashier@pastapos.test`; kitchen `kitchen@pastapos.test`). New businesses register on `/setup`, which also sets the owner PIN. Without `LARAVEL_API_URL` the in-memory demo backend is used. `RATE_LIMIT_MULTIPLIER` in the backend `.env` scales API rate limits for load tests. End to end check: `BASE_URL=http://localhost:3020 STAFF_EMAIL=cashier@pastapos.test OWNER_EMAIL=demo@pastapos.test node scripts/payment-gate.test.mjs`.
+Set `LARAVEL_API_URL` (for example `http://127.0.0.1:8000`) and the Next app proxies every call to the Laravel API through `lib/laravel.ts`. Sign in at `/login` (seeded owner `demo@pastapos.test` / `password`, manager PIN `1234`; cashier `cashier@pastapos.test`; kitchen `kitchen@pastapos.test`; pickup `pickup@pastapos.test`; stock officer `stock@pastapos.test`; accountant `accountant@pastapos.test`). New businesses register on `/setup`, which also sets the owner PIN. Without `LARAVEL_API_URL` the in-memory demo backend is used. `RATE_LIMIT_MULTIPLIER` in the backend `.env` scales API rate limits for load tests. End to end check: `BASE_URL=http://localhost:3020 STAFF_EMAIL=cashier@pastapos.test OWNER_EMAIL=demo@pastapos.test node scripts/payment-gate.test.mjs`.
 
 ## Push notifications (Pusher)
 

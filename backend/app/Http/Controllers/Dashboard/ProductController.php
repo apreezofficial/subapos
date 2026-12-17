@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Models\Product;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ProductController extends DashboardController
 {
-    private const MANAGERS = ['owner', 'manager'];
+    private const MANAGERS = Roles::MANAGERS;
 
     public function index(Request $r): JsonResponse
     {
+        $this->allow($r, Roles::MENU_READERS);
         return response()->json(['data' => $this->business($r)->products()->with('category:id,name')->orderBy('sort_order')->orderBy('id')->get()]);
     }
 
@@ -26,6 +28,7 @@ class ProductController extends DashboardController
     /** POS barcode scan: a known code returns the item, an unknown one is a 404 and is never silently added. */
     public function byBarcode(Request $r, string $code): JsonResponse
     {
+        $this->allow($r, Roles::FLOOR);
         $p = $this->business($r)->products()->where('barcode', $code)->where('is_available', true)->first();
         abort_unless($p, 404, 'No item with that barcode.');
         return response()->json(['data' => $p]);
@@ -33,11 +36,21 @@ class ProductController extends DashboardController
 
     public function show(Request $r, Product $product): JsonResponse
     {
+        $this->allow($r, Roles::MENU_READERS);
         return response()->json(['data' => $this->owned($r, $product)]);
     }
 
     public function update(Request $r, Product $product): JsonResponse
     {
+        // The stock officer counts and adjusts stock, nothing else: no prices, names, photos or availability.
+        if ($r->user()->role === Roles::STOCK) {
+            abort_if(array_diff(array_keys($r->all()), ['stock']) !== [], 403, 'Stock officers can only change stock counts.');
+            $d = $r->validate(['stock' => 'required|integer|min:0|max:1000000']);
+            $before = $product->stock;
+            $this->owned($r, $product)->update($d);
+            $this->audit($r, 'product.stock', $product, ['from' => $before, 'to' => $d['stock']]);
+            return response()->json(['data' => $product->fresh('category:id,name')]);
+        }
         $this->allow($r, self::MANAGERS);
         $this->owned($r, $product)->update($this->rules($r, true));
         $this->audit($r, 'product.updated', $product);

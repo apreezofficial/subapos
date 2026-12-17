@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Models\CashMovement;
 use App\Models\Shift;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -11,6 +12,7 @@ class ShiftController extends DashboardController
 {
     public function show(Request $r): JsonResponse
     {
+        $this->allow($r, [...Roles::FLOOR, Roles::ACCOUNTANT]);
         $s = $this->current($r);
         $history = Shift::where('business_id', $this->business($r)->id)->whereNotNull('closed_at')->latest('id')->limit(5)
             ->get(['id', 'opened_at', 'closed_at', 'float_minor', 'counted_minor', 'variance_minor']);

@@ -11,7 +11,9 @@ const g = (m: number) => `GH₵${(m / 100).toFixed(2)}`;
 const PILL: Record<string, string> = { verified: "bg-mint", pending: "bg-butter", failed: "bg-blush", refund_pending: "bg-sun", partially_refunded: "bg-sky", refunded: "bg-lilac", disputed: "bg-blush", initiated: "bg-butter", expired: "bg-neutral-200" };
 
 export default function Payments() {
-  const SLUG = useSession().business.slug;
+  const session = useSession();
+  const SLUG = session.business.slug;
+  const readOnly = session.user.role === "accountant"; // reconciliation is read only for the accountant
   const [d, setD] = useState<Data | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -64,7 +66,7 @@ export default function Payments() {
               <div key={e.id} className={`rounded-xl border-2 border-ink p-3 ${e.resolved ? "bg-cream/60 opacity-60" : "bg-blush/50"}`}>
                 <p className="text-xs font-extrabold uppercase tracking-wider">{e.type.replaceAll("_", " ")} · {e.txnId}</p>
                 <p className="mt-0.5 text-sm font-medium">{e.detail}</p>
-                {!e.resolved && (
+                {!e.resolved && !readOnly && (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <input type="password" value={pin} onChange={(ev) => setPin(ev.target.value)} placeholder="Manager PIN" aria-label="Manager PIN" className="field !w-32 !rounded-lg !py-1.5 text-xs" />
                     <button onClick={() => resolve(e.id, "refunded")} className="btn btn-green btn-sm !px-3 !text-[11px]">Mark refunded</button>
@@ -76,7 +78,7 @@ export default function Payments() {
           </div>
         </section>
 
-        <section className={card}>
+        <section className={`${card} ${readOnly ? "hidden" : ""}`}>
           <h2 className="flex items-center gap-2 font-extrabold"><ShieldCheck size={16} /> Refund an order</h2>
           <p className="mt-1 text-xs font-medium text-ink/55">Needs a reason and manager approval. You can never refund more than was paid. The original payment stays on record.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">

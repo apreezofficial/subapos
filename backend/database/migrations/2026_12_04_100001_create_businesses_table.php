@@ -21,7 +21,7 @@ return new class extends Migration {
 
         Schema::table('users', function (Blueprint $t) {
             $t->foreignId('business_id')->nullable()->after('id')->constrained()->nullOnDelete();
-            $t->string('role')->default('owner')->after('password'); // owner | manager | waiter | kitchen
+            $t->string('role')->default('owner')->after('password'); // owner | manager | cashier | waiter | kitchen | pickup | stock | accountant (see App\Support\Roles)
             $t->string('phone')->nullable()->after('role');
         });
 

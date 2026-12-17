@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Models\Shift;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -11,7 +12,7 @@ class ReportController extends DashboardController
     /** X-report: an interim snapshot for the open shift (or today). It never closes or resets the shift. */
     public function x(Request $r): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager', 'cashier']);
+        $this->allow($r, [...Roles::FINANCE, Roles::CASHIER]);
         $b = $this->business($r);
         $shift = Shift::where('business_id', $b->id)->whereNull('closed_at')->latest('id')->first();
         $since = $shift?->opened_at ?? now()->startOfDay();

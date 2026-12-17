@@ -7,6 +7,7 @@ use App\Models\PaymentAttempt;
 use App\Models\PaymentException;
 use App\Models\Refund;
 use App\Support\TableToken;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,7 +16,7 @@ class PaymentController extends DashboardController
     /** Finance view: attempts, open exceptions, refunds and a simple reconciliation summary. */
     public function index(Request $r): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allow($r, Roles::FINANCE);
         $b = $this->business($r);
         $attempts = PaymentAttempt::whereHas('intent', fn ($q) => $q->where('business_id', $b->id))->with('intent:id,reference,order_id')->latest('id')->limit(100)->get();
         $settled = $attempts->whereIn('status', ['verified', 'partially_refunded', 'refunded']);
@@ -49,6 +50,7 @@ class PaymentController extends DashboardController
     /** Signed table tokens for printing QR codes. */
     public function qrTokens(Request $r): JsonResponse
     {
+        $this->allow($r, Roles::FLOOR);
         $slug = $this->business($r)->slug;
         $n = min(max((int) $r->query('tables', 8), 1), 100);
 

@@ -17,12 +17,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Support\Roles;
 use Illuminate\Validation\Rule;
 
 class OrderController extends DashboardController
 {
     public function index(Request $r): JsonResponse
     {
+        $this->allow($r, Roles::ORDER_READERS);
         $q = $this->business($r)->orders()->with(['items', 'tickets'])->latest('id');
         if ($r->filled('status')) $q->whereIn('status', explode(',', $r->query('status')));
         if ($r->boolean('active')) $q->whereNotIn('status', ['picked_up', 'cancelled']);
@@ -32,6 +34,7 @@ class OrderController extends DashboardController
 
     public function show(Request $r, Order $order): JsonResponse
     {
+        $this->allow($r, Roles::ORDER_READERS);
         return response()->json(['data' => $this->owned($r, $order)->load(['items', 'tickets'])]);
     }
 
@@ -41,6 +44,7 @@ class OrderController extends DashboardController
      */
     public function store(Request $r, CheckoutService $checkout, OrderReleaseService $release): JsonResponse
     {
+        $this->allow($r, Roles::FLOOR);
         $b = $this->business($r);
         $d = $r->validate([
             'kind' => 'sometimes|in:dine_in,takeaway,delivery',
@@ -103,6 +107,7 @@ class OrderController extends DashboardController
     /** Kitchen: advance to next status, or set one explicitly. */
     public function updateStatus(Request $r, Order $order): JsonResponse
     {
+        $this->allow($r, Roles::FLOOR);
         $d = $r->validate(['status' => ['sometimes', Rule::in([...Order::STATUS_FLOW, 'cancelled'])]]);
         $this->owned($r, $order);
 
@@ -122,6 +127,7 @@ class OrderController extends DashboardController
     /** Pickup staff confirm collection with the customer's code. Handing over twice, or before it's ready, is refused. */
     public function handover(Request $r, Order $order): JsonResponse
     {
+        $this->allow($r, Roles::HANDOVER);
         $this->owned($r, $order);
         $d = $r->validate(['code' => 'required|string|max:8']);
 

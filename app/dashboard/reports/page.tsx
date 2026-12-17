@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, ArrowDownToLine, ArrowUpFromLine, Printer, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
 import { play } from "@/lib/sounds";
+import { useSession } from "@/components/SessionProvider";
 
 type Shift = { id: string; openedAt: number; floatMinor: number; cashSalesMinor: number; expectedMinor: number; moves: { type: "in" | "out"; amountMinor: number; reason: string; at: number }[] };
 type Closed = { id: string; openedAt: number; closedAt: number; floatMinor: number; countedMinor: number; varianceMinor: number };
@@ -13,6 +14,7 @@ const g = (m: number) => `GH₵${(m / 100).toFixed(2)}`;
 const toMinor = (v: string) => Math.round(Number(v) * 100);
 
 export default function Reports() {
+  const readOnly = useSession().user.role === "accountant"; // the accountant reads the numbers; opening and closing the till is not theirs
   const [shift, setShift] = useState<Shift | null>(null);
   const [history, setHistory] = useState<Closed[]>([]);
   const [x, setX] = useState<X | null>(null);
@@ -46,7 +48,7 @@ export default function Reports() {
       {err && <p className="pop mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold print:hidden"><AlertCircle size={15} /> {err}</p>}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section id="shift" className={`${card} print:hidden`}>
+        <section id="shift" className={`${card} print:hidden ${readOnly ? "hidden" : ""}`}>
           <h2 className="flex items-center gap-2 font-extrabold"><Wallet size={17} /> Cash shift</h2>
           {!shift ? (
             <div className="mt-3">

@@ -51,3 +51,17 @@ npm run dev && npm run test:payments      # 39 payment-gate and operations check
 npm run build && node scripts/paystack-flow.test.mjs   # 29 checks of the Paystack flow against a fake Paystack
 cd backend && php artisan test            # 80 feature tests
 ```
+
+## Roles (section 2)
+| Role | Status |
+|---|---|
+| Restaurant owner, Branch manager | Done (`owner`, `manager`: everything in the business; there are no branch-scoped permissions yet because the app has one location per business) |
+| Cashier, Waiter, Kitchen staff | Done (`cashier`, `waiter`, `kitchen`) |
+| Pickup and dispatch staff | Done (`pickup`: sees orders and confirms handover with the collection code; nothing else) |
+| Stock officer | Done (`stock`: sees the menu and changes stock counts only, each change audited; the Stock screen) |
+| Accountant | Done (`accountant`: read-only orders, payments and reconciliation, shift view, X-report, today's numbers and the audit log; cannot change anything) |
+| Customer | Partly: ordering, paying and tracking through a private link; no customer accounts yet |
+| GGS platform administrator | Not built (tenant list, plans, billing) |
+| Invitations that expire; role change revokes access; branch scope | Not built |
+
+Every role list lives in `backend/app/Support/Roles.php` and is enforced in the Laravel controllers; the dashboard only hides screens a role cannot use. Demo logins (password `password`): `pickup@`, `stock@` and `accountant@pastapos.test`, next to the existing `cashier@` and `kitchen@`.

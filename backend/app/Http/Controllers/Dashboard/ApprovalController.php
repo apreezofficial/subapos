@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Models\User;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -20,6 +21,7 @@ class ApprovalController extends DashboardController
      */
     public function store(Request $r): JsonResponse
     {
+        $this->allow($r, Roles::FLOOR);
         $d = $r->validate(['pin' => 'required|string|digits_between:4,8']);
         $b = $this->business($r);
 

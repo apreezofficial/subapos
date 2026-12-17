@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -10,7 +11,7 @@ class StatsController extends DashboardController
     /** Today's headline numbers for the dashboard. */
     public function today(Request $r): JsonResponse
     {
-        $this->allow($r, ['owner', 'manager']);
+        $this->allow($r, Roles::FINANCE);
         $orders = $this->business($r)->orders()->whereDate('created_at', today())->where('status', '!=', 'cancelled');
 
         return response()->json([

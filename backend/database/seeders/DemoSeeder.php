@@ -35,7 +35,7 @@ class DemoSeeder extends Seeder
         ]);
 
         // Demo staff for local testing, password "password". The cashier has no manager rights and must ask for the manager PIN.
-        foreach ([['cashier@pastapos.test', 'Demo Cashier', 'cashier'], ['kitchen@pastapos.test', 'Demo Kitchen', 'kitchen']] as [$email, $name, $role]) {
+        foreach ([['cashier@pastapos.test', 'Demo Cashier', 'cashier'], ['kitchen@pastapos.test', 'Demo Kitchen', 'kitchen'], ['pickup@pastapos.test', 'Demo Pickup', 'pickup'], ['stock@pastapos.test', 'Demo Stock Officer', 'stock'], ['accountant@pastapos.test', 'Demo Accountant', 'accountant']] as [$email, $name, $role]) {
             User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => 'password', 'business_id' => $b->id, 'role' => $role]);
         }
 
