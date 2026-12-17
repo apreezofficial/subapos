@@ -31,7 +31,7 @@ class ReservationService
 
     public function create(Business $b, array $d, string $source, ?int $userId, string $status): Reservation
     {
-        $start = Carbon::parse($d['starts_at']);
+        $start = Carbon::parse($d['starts_at'], $b->timezone); // a time typed without an offset is the restaurant's local time
         $end = $start->copy()->addMinutes((int) ($d['duration_minutes'] ?? $b->reservation_minutes));
 
         return DB::transaction(function () use ($b, $d, $source, $userId, $status, $start, $end) {

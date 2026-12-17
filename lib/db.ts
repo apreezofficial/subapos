@@ -6,12 +6,16 @@ export const STATIONS: { id: Station; label: string }[] = [
   { id: "pots", label: "Pots & sides" },
 ];
 
-export type MenuItem = { id: string; name: string; price: number; category: string; image: string; description: string; barcode?: string; station?: Station };
+export type MenuItem = { id: string; name: string; price: number; category: string; image: string; description: string; barcode?: string; station?: Station; soldOut?: boolean };
 export type StoreSettings = {
   slug: string; name: string; logo: string; headerImage: string; primaryColor: string;
   headingFont: "sans" | "serif" | "mono"; type: "restaurant" | "retail" | "cafe";
   /** False while the account is suspended: customers can look at the menu but not order. */
   acceptingOrders?: boolean;
+  /** Why not, in words the customer can read (paused, closed, busy, suspended). */
+  orderingMessage?: string;
+  /** The restaurant takes table requests on its page. */
+  reservationsEnabled?: boolean;
 };
 
 /** Order lifecycle. "placed" means paid and queued (the PRD's paid_queued). Unpaid orders never exist. */

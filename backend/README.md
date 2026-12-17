@@ -6,7 +6,7 @@ Multi-tenant REST API for PastaPOS. The Next.js app talks to it when `LARAVEL_AP
 composer install && cp .env.example .env && php artisan key:generate
 php artisan migrate --seed      # seeds the "A Plus Restaurant" demo (demo@pastapos.test / password, dev only)
 php artisan serve               # http://localhost:8000
-php artisan test                # 122 feature tests
+php artisan test                # 153 feature tests
 php artisan schedule:work       # runs outbox:publish every minute (or add `schedule:run` to cron)
 ```
 
@@ -15,6 +15,9 @@ php artisan schedule:work       # runs outbox:publish every minute (or add `sche
 - Staff are invited from the dashboard (`/dashboard/team`); the invitation link comes back once and is built from `FRONTEND_URL`. Links expire after `STAFF_INVITE_DAYS` (default 7).
 - Create the first platform administrator on the server: `php artisan platform:admin you@example.com` (it asks for a password of at least 12 characters). They sign in at `/login` and land on `/platform`.
 - `SUBSCRIPTION_GRACE_DAYS` (default 7) is how long orders are still accepted after a trial ends.
+- The platform console needs two-step sign-in (`MFA_PLATFORM_REQUIRED`, default true). The first time, sign in, open `/platform`, and set it up with an authenticator app; keep the recovery codes. `MFA_ISSUER` is the name the app shows.
+- Opening hours use each restaurant's `timezone` (default `Africa/Accra`). Tax rates are set by each restaurant in Settings; none are built in.
+- Run `php artisan migrate --force` after pulling: inventory, tax, hours, reservations, expenses, disputes and two-step sign-in all add tables or columns.
 
 ## The release rule
 **No order exists until the server has verified full payment.** Customers create a *checkout intent*, pay it through the gateway, and only a verified payment creates the order (and therefore the kitchen ticket, notification and outbox event). Cash is the one exception: a cashier records it, and only while a shift is open.

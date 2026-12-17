@@ -64,7 +64,10 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
       </div>
 
       {store.acceptingOrders === false && !preview && (
-        <p role="status" className="mx-auto mt-4 max-w-5xl rounded-2xl border-2 border-ink bg-blush px-4 py-3 text-center text-sm font-bold">We are not taking orders right now. You can still look at the menu.</p>
+        <p role="status" className="mx-auto mt-4 max-w-5xl rounded-2xl border-2 border-ink bg-blush px-4 py-3 text-center text-sm font-bold">{store.orderingMessage || "We are not taking orders right now."} You can still look at the menu.</p>
+      )}
+      {store.reservationsEnabled && !preview && (
+        <p className="mx-auto mt-4 max-w-5xl px-4 text-center text-sm font-bold"><Link href={`/s/${store.slug}/reserve`} className="underline" style={{ color: brand }}>Book a table</Link></p>
       )}
       <main className="mx-auto max-w-5xl px-4 pb-32 pt-8">
         <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -91,15 +94,21 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
           {items.map((m, i) => (
             <button
               key={m.id}
-              onClick={() => setOpen(m)}
-              className="nb nb-lift group overflow-hidden bg-white text-left !rounded-3xl"
+              onClick={() => !m.soldOut && setOpen(m)}
+              disabled={!!m.soldOut}
+              aria-label={m.soldOut ? `${m.name}, sold out` : undefined}
+              className={`nb nb-lift group overflow-hidden bg-white text-left !rounded-3xl ${m.soldOut ? "opacity-60 grayscale" : ""}`}
               style={{ animation: `rise .55s ${Math.min(i, 8) * 0.05}s both` }}
             >
               <div className="relative overflow-hidden">
                 <img src={m.image} alt={m.name} className="h-36 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-44" />
-                <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-white transition group-hover:rotate-90" style={{ color: brand }}>
-                  <Plus size={18} strokeWidth={3} />
-                </span>
+                {m.soldOut ? (
+                  <span className="absolute bottom-2 right-2 rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-extrabold">Sold out</span>
+                ) : (
+                  <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-white transition group-hover:rotate-90" style={{ color: brand }}>
+                    <Plus size={18} strokeWidth={3} />
+                  </span>
+                )}
               </div>
               <div className="p-3.5">
                 <p className="truncate font-extrabold">{m.name}</p>

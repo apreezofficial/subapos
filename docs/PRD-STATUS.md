@@ -18,7 +18,7 @@ Source: *PastaPOS PRD v1.1* (Geeks Global Solutions), 03 Dec 2026. This file rec
 | PAY-04 duplicate and concurrent webhooks | Done. Event-id dedupe, row locks (Laravel), unique one-order-per-intent |
 | PAY-05 late payment after expiry | Done. Released only if price and stock are unchanged, else quarantined for refund |
 | PAY-06 timeout / lost browser | Done: status page resumes by checkout id, the return page verifies immediately, and a scheduled reconcile (Laravel) covers missed webhooks and abandoned payments |
-| PAY-07 refund + chargeback preserve ledger | Refunds: done (partial/full, credit note, capped, audited). Chargeback/dispute flow: not built |
+| PAY-07 refund + chargeback preserve ledger | Refunds: done (partial/full, credit note, capped, audited). Chargebacks: done in Laravel (Paystack dispute events and manual records, evidence, outcome by a manager, order flagged `disputed`/`chargeback`, original order and payment untouched) |
 | Integer minor units | Verified amounts are integer pesewas end to end. Legacy display fields keep decimals |
 | Cash only by an authorised cashier with an open shift | Done |
 | No pay-later | Done. "Pay at pickup" removed everywhere |
@@ -31,25 +31,32 @@ Source: *PastaPOS PRD v1.1* (Geeks Global Solutions), 03 Dec 2026. This file rec
 | POS-12 discount limits + approval, refunds | Done (10% limit, reason, manager PIN, audit) | Done (role-based) |
 | POS-13 kitchen ticket only after verified payment | Done | Done (order exists only after payment) |
 | TAB-11 floor states + concurrency | Done (5 states, optimistic version check) | Done (version check returns 409; paid dine-in occupies the table; handover moves it to cleaning) |
-| TAB-12/13 reservations | Not built | not yet |
+| TAB-12/13 reservations | Not built | Done (no double-booking, capacity, lead time and opening hours, public request that staff confirm, guest cancel link, never creates an order). Deposits: not built |
 | KIT-11 stations, split tickets, order ready only when all ready | Done | Done |
 | PICK-11 now-serving screen + collection code handover | Done (numbers only on the public screen, duplicate handover blocked) | Done (feed + handover; bad attempts audited) |
 | WEB-01 / QR-01 signed table tokens | Done | Done |
 | ORD-12 customer timeline + scoped tracking | Done (private checkout id, collection code when ready) | Done |
 | REP-11 X-report (non-closing) + shifts | Done | Done (reconciles to net sales and the drawer) |
-| WEB-11 draft/publish/restore themes, live hours | Builder with live preview exists. Draft/restore history and opening hours not built | not yet |
+| WEB-11 draft/publish/restore themes, live hours | Builder with live preview. Drafts, publish and restore: done in Laravel. Opening hours, holiday closures, pause, busy cap and prep time: done (`/dashboard/settings`) | Done |
 | LOY-11, GAME-11 | Points and a server-decided spin wheel exist (signed single-use reward). Spend rules, expiry, campaigns and legal gating not built | partial |
 | WA-11, AI-11, OFF-11 | Not built (marketing mockups only) | not yet |
 | OFF-12 connection status / cached shell | PWA offline shell only. No sync queue or status banner | n/a |
 
-## Not started
-Inventory ledger, recipes and reservations (INV-01/02), suppliers and purchase orders, expenses, multi-branch, staff invitations and MFA, subscriptions and the platform admin, SaaS billing, tax rules, row-level isolation, a websocket/Pusher consumer for the outbox event (the publisher itself is built), settlement reconciliation against provider files, and the 16-week plan's hardening work (security review, load and restore tests).
+## Built since the first status
+Inventory (ingredients, recipes, an append-only stock ledger, no overselling with reservations that expire with the checkout, waste, counts, low-stock alerts, valuation), suppliers and purchase orders with receiving (INV-01/02), expenses with approval, paid status and CSV export (EXP-01), configurable effective-dated tax with inclusive and exclusive rules snapshotted on every order, opening hours and ordering controls (WEB-12, ORD-02), theme drafts and restore (WEB-11), reservations (TAB-12/13), chargebacks (PAY-07), and two-step sign-in with an authenticator app (required for the platform console). Staff, branches and the platform console are in the roles section below.
+
+## Not built
+- **WhatsApp ordering and the AI sales agent (WA-11, AI-11, AI-01):** need a WhatsApp Business account and an AI provider; only marketing mockups exist.
+- **Offline cash queue (OFF-11) and a sync banner (OFF-12):** only the PWA shell works offline.
+- **Spin-wheel campaigns and loyalty spend rules (GAME-11, LOY-11):** the single-use spin reward and points exist; campaign limits, point expiry and the legal review the PRD asks for before activation do not.
+- **Customer accounts** (guest checkout and private tracking links only), **row-level database isolation** (isolation is enforced in the application), **automatic subscription billing and renewal reminders**, **time-limited support access**, and **per-branch menus, prices, stock and floor plans**.
+- **Food-cost variance reports and stock transfers between branches** (INV-02 advanced items), **reservation deposits** (TAB-13), and **an email or SMS sender** (staff invitations and booking confirmations are shown on screen for the person to pass on).
 
 ## Run the checks
 ```bash
 npm run dev && npm run test:payments      # 39 payment-gate and operations checks against the demo API
 npm run build && node scripts/paystack-flow.test.mjs   # 29 checks of the Paystack flow against a fake Paystack
-cd backend && php artisan test            # 80 feature tests
+cd backend && php artisan test            # 153 feature tests
 ```
 
 ## Roles (section 2)

@@ -17,22 +17,48 @@ export default function Builder() {
   const [store, setStore] = useState<StoreSettings | null>(null);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [saved, setSaved] = useState(false);
+  const [draft, setDraft] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [hist, setHist] = useState<{ id: number; label: string | null; created_at: string; snapshot: { primary_color?: string; heading_font?: string } }[]>([]);
+  const [identity, setIdentity] = useState<{ name: string; type: string } | null>(null);
 
   useEffect(() => {
-    fetch(`/api/store/${SLUG}`).then((r) => r.json()).then((d) => { setStore(d.store); setMenu(d.menu); });
+    // The live page, plus any unpublished draft laid over it. Changes stay a draft until Publish.
+    Promise.all([fetch(`/api/store/${SLUG}`).then((r) => r.json()), fetch("/api/x/theme").then((r) => r.json()).catch(() => ({}))]).then(([d, t]) => {
+      const dr = t?.draft;
+      setStore(dr ? { ...d.store, logo: dr.logo_url ?? "", headerImage: dr.header_image_url ?? "", primaryColor: dr.primary_color ?? d.store.primaryColor, headingFont: dr.heading_font ?? d.store.headingFont } : d.store);
+      setDraft(!!dr); setHist(t?.revisions ?? []); setMenu(d.menu); setIdentity({ name: d.store.name, type: d.store.type });
+    });
   }, [SLUG]);
   if (!store) return <p className="p-10 font-bold text-ink/60">Loading…</p>;
 
-  const set = <K extends keyof StoreSettings>(k: K, v: StoreSettings[K]) => { setStore({ ...store, [k]: v }); setSaved(false); };
+  const set = <K extends keyof StoreSettings>(k: K, v: StoreSettings[K]) => { setStore({ ...store, [k]: v }); setSaved(false); setMsg(""); };
   const upload = (f?: File) => {
     if (!f) return;
     const r = new FileReader();
     r.onload = () => set("logo", String(r.result));
     r.readAsDataURL(f);
   };
+  const theme = () => ({ logo_url: store.logo || null, header_image_url: store.headerImage || null, primary_color: store.primaryColor, heading_font: store.headingFont });
+  const put = (url: string, method: string, body?: unknown) => fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const refreshHist = async () => { const t = await (await fetch("/api/x/theme")).json().catch(() => ({})); setHist(t.revisions ?? []); };
+  const saveDraft = async () => {
+    const r = await put("/api/x/theme/draft", "PUT", theme());
+    if (!r.ok) return setMsg((await r.json().catch(() => ({}))).error ?? "Could not save the draft.");
+    setDraft(true); setSaved(false); setMsg("Draft saved. Your live page has not changed yet.");
+  };
   const publish = async () => {
-    await fetch(`/api/store/${SLUG}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(store) });
-    setSaved(true);
+    let r = await put("/api/x/theme/draft", "PUT", theme());
+    if (r.ok && identity && (identity.name !== store.name || identity.type !== store.type)) r = await put(`/api/store/${SLUG}`, "PUT", { name: store.name, type: store.type });
+    if (r.ok) r = await put("/api/x/theme/publish", "POST", {});
+    if (!r.ok) return setMsg((await r.json().catch(() => ({}))).error ?? "Could not publish.");
+    setIdentity({ name: store.name, type: store.type }); setDraft(false); setSaved(true); setMsg("Published. Customers see it now."); refreshHist();
+  };
+  const discard = async () => { await put("/api/x/theme/draft", "DELETE"); window.location.reload(); };
+  const restore = async (id: number) => {
+    const r = await put(`/api/x/theme/restore/${id}`, "POST", {});
+    if (!r.ok) return setMsg((await r.json().catch(() => ({}))).error ?? "Could not restore.");
+    window.location.reload();
   };
   const label = "mb-2 mt-6 block text-[10px] font-extrabold uppercase tracking-widest text-ink/45";
   const input = "w-full rounded-2xl border border-ink/15 bg-white px-3 py-2.5 text-sm font-medium outline-none transition focus:border-ink";
@@ -75,7 +101,27 @@ export default function Builder() {
           <option value="cafe">Cafe</option>
           <option value="retail">Retail</option>
         </select>
-        <button onClick={publish} className={`btn mt-8 w-full ${saved ? "btn-white" : "btn-sun"}`}>{saved ? "Published" : "Publish changes"}</button>
+        {draft && <p className="mt-6 rounded-xl bg-butter px-3 py-2 text-xs font-bold">You have an unpublished draft. The live page still shows the last published version.</p>}
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          <button onClick={saveDraft} className="btn btn-white">Save draft</button>
+          <button onClick={publish} className={`btn ${saved ? "btn-white" : "btn-sun"}`}>{saved ? "Published" : "Publish"}</button>
+        </div>
+        {draft && <button onClick={discard} className="mt-2 w-full text-center text-xs font-bold text-ink/55 underline">Discard the draft</button>}
+        {msg && <p role="status" className="mt-3 text-xs font-bold text-ink/70">{msg}</p>}
+        {hist.length > 0 && (
+          <>
+            <label className={label}>Earlier versions</label>
+            <ul className="space-y-1.5">
+              {hist.slice(0, 6).map((h) => (
+                <li key={h.id} className="flex items-center gap-2 text-xs font-semibold">
+                  <span className="h-4 w-4 shrink-0 rounded-full border border-ink/30" style={{ background: h.snapshot.primary_color }} />
+                  <span className="min-w-0 flex-1 truncate">{h.label ?? "Published"} · {new Date(h.created_at).toLocaleDateString()}</span>
+                  <button onClick={() => restore(h.id)} className="font-extrabold underline">Restore</button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </aside>
       <div className="min-w-0 flex-1 overflow-y-auto bg-cream text-ink">
         <Storefront store={store} menu={menu} preview />

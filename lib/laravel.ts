@@ -89,10 +89,10 @@ export async function lvStoreData(slug: string) {
   const r = await lv(`/stores/${encodeURIComponent(slug)}`);
   if (r.status !== 200) return null;
   const cats = new Map<number, string>((r.data.categories ?? []).map((c: any) => [c.id, c.name]));
-  const item = (p: any, extra = false) => ({ id: String(p.id), name: p.name, price: Number(p.price), category: extra ? "Extras" : cats.get(p.category_id) ?? "Menu", image: p.image_url ?? "", description: p.description ?? "", barcode: p.barcode ?? undefined, station: p.station ?? undefined });
+  const item = (p: any, extra = false) => ({ id: String(p.id), name: p.name, soldOut: !!p.sold_out, price: Number(p.price), category: extra ? "Extras" : cats.get(p.category_id) ?? "Menu", image: p.image_url ?? "", description: p.description ?? "", barcode: p.barcode ?? undefined, station: p.station ?? undefined });
   const s = r.data.store;
   return {
-    store: { slug: s.slug as string, name: s.name as string, logo: (s.logo_url ?? "") as string, headerImage: (s.header_image_url ?? "") as string, primaryColor: (s.primary_color ?? "#0c513f") as string, headingFont: (s.heading_font ?? "sans") as "sans" | "serif" | "mono", type: s.type as "restaurant" | "retail" | "cafe", acceptingOrders: s.accepting_orders !== false },
+    store: { slug: s.slug as string, name: s.name as string, logo: (s.logo_url ?? "") as string, headerImage: (s.header_image_url ?? "") as string, primaryColor: (s.primary_color ?? "#0c513f") as string, headingFont: (s.heading_font ?? "sans") as "sans" | "serif" | "mono", type: s.type as "restaurant" | "retail" | "cafe", acceptingOrders: s.accepting_orders !== false, orderingMessage: (s.ordering_message ?? "") as string, reservationsEnabled: !!s.reservations_enabled },
     menu: [...(r.data.products ?? []).map((p: any) => item(p)), ...(r.data.extras ?? []).map((p: any) => item(p, true))],
   };
 }
@@ -315,7 +315,7 @@ export async function lvPaymentsPost(b: any) {
 
 /* ---------------- sessions ---------------- */
 const secureCookie = (req: Request) => (req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol.replace(":", "")) === "https";
-const sessionBody = (user: any, business: any) => ({ laravel: true, user: { name: user.name, email: user.email, role: user.role, branchId: user.branch_id ?? null }, business: { slug: business?.slug, name: business?.name, type: business?.type } });
+const sessionBody = (user: any, business: any) => ({ laravel: true, user: { name: user.name, email: user.email, role: user.role, branchId: user.branch_id ?? null, mfaEnabled: !!user.mfa_enabled }, business: { slug: business?.slug, name: business?.name, type: business?.type } });
 function withSession(res: NextResponse, req: Request, token: string) {
   res.cookies.set(TOKEN_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: secureCookie(req), path: "/", maxAge: 60 * 60 * 24 * 30 });
   return res;
@@ -323,8 +323,15 @@ function withSession(res: NextResponse, req: Request, token: string) {
 
 export async function lvLogin(req: Request, email: string, password: string) {
   const r = await lv("/auth/login", { body: { email, password } });
-  if (r.status === 422) return json({ error: "That email and password don't match." }, 401);
+  if (r.status === 422) return json({ error: /turned off/i.test(message(r.data)) ? message(r.data) : "That email and password don't match." }, 401);
   if (r.status !== 200) return fail(r);
+  // Two-step sign-in is on: no session yet, only a short-lived challenge that the code turns into one.
+  if (r.data.mfa_required) return json({ mfaRequired: true, challenge: r.data.challenge });
+  return withSession(json(sessionBody(r.data.user, r.data.business)), req, r.data.token);
+}
+export async function lvMfaVerify(req: Request, challenge: string, code: string) {
+  const r = await lv("/auth/mfa/verify", { body: { challenge, code } });
+  if (r.status !== 200) return json({ error: message(r.data) }, r.status === 422 ? 401 : r.status);
   return withSession(json(sessionBody(r.data.user, r.data.business)), req, r.data.token);
 }
 export async function lvRegister(req: Request, b: any) {
@@ -416,4 +423,10 @@ export async function lvAcceptInvitation(req: Request, token: string, b: any) {
   const r = await lv(`/invitations/${encodeURIComponent(token)}`, { body: { name: b.name, password: b.password, phone: b.phone || undefined } });
   if (r.status !== 201) return fail(r);
   return withSession(json(sessionBody(r.data.user, r.data.business), 201), req, r.data.token);
+}
+
+/** A call that needs no sign-in (a guest's table request or their own booking link). Failures become a plain message. */
+export async function lvPublic(path: string, method: "GET" | "POST", body?: unknown) {
+  const r = await lv(path, { method, body: method === "POST" ? (body ?? {}) : undefined });
+  return r.status >= 200 && r.status < 300 ? json(r.data, r.status) : fail(r);
 }

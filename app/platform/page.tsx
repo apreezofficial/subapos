@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Check, Receipt } from "lucide-react";
 import { play } from "@/lib/sounds";
+import MfaPanel from "@/components/MfaPanel";
+import { useSession } from "@/components/SessionProvider";
 
 type Tenant = { id: number; name: string; slug: string; type: string; city: string | null; plan_key: string; billing_cycle: string; status: string; accepting_orders: boolean; trial_ends_at: string | null; period_ends_at: string | null; suspended_reason: string | null; users: number; branches: number; orders_30d: number; sales_30d_minor: number };
 type Plan = { id: number; key: string; name: string; description: string | null; price_monthly_minor: number | null; price_yearly_minor: number | null; max_branches: number | null; is_active: boolean };
@@ -15,6 +17,7 @@ const STATUS_TONE: Record<string, string> = { active: "bg-forest/20", trial: "bg
 
 /** Geeks Global Solutions: every restaurant on the platform, its plan and subscription, billing and service health. Totals only, never customers or menus. */
 export default function Platform() {
+  const { user } = useSession();
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [health, setHealth] = useState<Health | null>(null);
@@ -50,6 +53,17 @@ export default function Platform() {
     setInvoices(j.invoices ?? []);
   }
   async function refreshInvoices(id: number) { const j = await (await fetch(`/api/platform/tenants/${id}`)).json().catch(() => ({})); setInvoices(j.invoices ?? []); }
+
+  // The console will not open without two-step sign-in. Until it is on, this is the only thing on the page.
+  if (!user.mfaEnabled) {
+    return (
+      <div className="mx-auto max-w-xl p-4 sm:p-7">
+        <h1 className="text-2xl font-extrabold tracking-tight">Turn on two-step sign-in</h1>
+        <p className="mt-1 mb-4 text-sm font-medium text-ink/60">The platform console holds every restaurant&apos;s subscription, so it needs a second step. It takes a minute.</p>
+        <MfaPanel required />
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 sm:p-7">

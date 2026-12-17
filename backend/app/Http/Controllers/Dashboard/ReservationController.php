@@ -27,7 +27,7 @@ class ReservationController extends DashboardController
             ->whereBetween('starts_at', [$day->copy()->startOfDay()->utc(), $day->copy()->endOfDay()->utc()])->orderBy('starts_at');
         $this->branchScoped($q, $r);
 
-        return response()->json(['data' => $q->get(), 'date' => $day->toDateString(), 'settings' => $b->only(['reservations_enabled', 'reservation_lead_minutes', 'reservation_max_days', 'reservation_minutes', 'cancellation_policy'])]);
+        return response()->json(['data' => $q->get(), 'date' => $day->toDateString(), 'timezone' => $b->timezone, 'settings' => $b->only(['reservations_enabled', 'reservation_lead_minutes', 'reservation_max_days', 'reservation_minutes', 'cancellation_policy'])]);
     }
 
     /** A booking taken by staff (phone, walk-in). It is confirmed straight away. */
@@ -36,7 +36,7 @@ class ReservationController extends DashboardController
         $this->allow($r, self::STAFF);
         $b = $this->business($r);
         $d = $r->validate([
-            'name' => 'required|string|max:120', 'phone' => 'required|string|max:30', 'party_size' => 'required|integer|min:1|max:100', 'starts_at' => 'required|date|after:now - 1 day',
+            'name' => 'required|string|max:120', 'phone' => 'required|string|max:30', 'party_size' => 'required|integer|min:1|max:100', 'starts_at' => 'required|date',
             'duration_minutes' => 'nullable|integer|min:15|max:480', 'notes' => 'nullable|string|max:500',
             'floor_table_id' => ['nullable', Rule::exists('floor_tables', 'id')->where('business_id', $b->id)],
         ]);
@@ -58,7 +58,7 @@ class ReservationController extends DashboardController
             'starts_at' => 'sometimes|date', 'duration_minutes' => 'sometimes|integer|min:15|max:480', 'notes' => 'sometimes|nullable|string|max:500',
         ]);
         \Illuminate\Support\Facades\DB::transaction(function () use ($b, $reservation, $d) {
-            $start = isset($d['starts_at']) ? Carbon::parse($d['starts_at']) : $reservation->starts_at;
+            $start = isset($d['starts_at']) ? Carbon::parse($d['starts_at'], $b->timezone) : $reservation->starts_at;
             $end = isset($d['starts_at']) || isset($d['duration_minutes']) ? $start->copy()->addMinutes((int) ($d['duration_minutes'] ?? $reservation->starts_at->diffInMinutes($reservation->ends_at))) : $reservation->ends_at;
             $table = array_key_exists('floor_table_id', $d) ? $d['floor_table_id'] : $reservation->floor_table_id;
             $this->svc->assertFits($b, $table, (int) ($d['party_size'] ?? $reservation->party_size), $start, $end, $reservation->id);

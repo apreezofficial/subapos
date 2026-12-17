@@ -4,6 +4,7 @@ import { AlertCircle, AlertTriangle, Check, ShieldCheck } from "lucide-react";
 import type { Attempt, AuditEvent, Order, PaymentException, Refund } from "@/lib/db";
 import { play } from "@/lib/sounds";
 import { useSession } from "@/components/SessionProvider";
+import DisputesPanel from "@/components/DisputesPanel";
 
 type Pay = Attempt & { ref?: string; orderId?: string };
 type Data = { payments: Pay[]; exceptions: PaymentException[]; refunds: Refund[]; audit: AuditEvent[]; reconciliation: { verifiedMinor: number; verifiedCount: number; pendingCount: number; openExceptions: number; ordersWithoutPayment: number } };
@@ -113,6 +114,7 @@ export default function Payments() {
             {!d.audit.length && <li className="text-ink/40">No activity yet.</li>}
           </ul>
         </section>
+        {session.laravel && <DisputesPanel orders={orders.filter((o) => o.paymentStatus !== "refunded").map((o) => ({ dbId: Number(String(o.id).replace(/^ORD-0*/, "")), code: String(o.id) }))} />}
       </div>
     </div>
   );

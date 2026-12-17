@@ -18,7 +18,7 @@ class ReservationController extends Controller
         $b = Business::where('slug', $slug)->firstOrFail();
         abort_unless($b->reservations_enabled && $b->acceptsOrders(), 403, 'This restaurant is not taking table requests.');
         $d = $r->validate(['name' => 'required|string|max:120', 'phone' => 'required|string|min:7|max:30', 'party_size' => 'required|integer|min:1|max:30', 'starts_at' => 'required|date', 'notes' => 'nullable|string|max:300']);
-        $start = Carbon::parse($d['starts_at']);
+        $start = Carbon::parse($d['starts_at'], $b->timezone);
         abort_if($start->lt(now()->addMinutes($b->reservation_lead_minutes)), 422, "Please book at least {$b->reservation_lead_minutes} minutes ahead.");
         abort_if($start->gt(now()->addDays($b->reservation_max_days)), 422, "We take bookings up to {$b->reservation_max_days} days ahead.");
         abort_unless($b->isOpenNow($start), 422, 'We are closed at that time. Check our opening hours.');
@@ -48,6 +48,6 @@ class ReservationController extends Controller
 
     private function present(Reservation $r): array
     {
-        return ['id' => $r->id, 'name' => $r->name, 'party_size' => $r->party_size, 'starts_at' => $r->starts_at, 'status' => $r->status];
+        return ['id' => $r->id, 'name' => $r->name, 'party_size' => $r->party_size, 'starts_at' => $r->starts_at, 'status' => $r->status, 'timezone' => $r->business?->timezone ?? 'Africa/Accra'];
     }
 }

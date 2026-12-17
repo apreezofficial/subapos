@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Boxes, Users, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
+import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Boxes, Users, CalendarClock, Receipt, Settings as Cog, Warehouse, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
 import Logo from "@/components/Logo";
 import SessionProvider, { useSession } from "@/components/SessionProvider";
 import SoundToggle from "@/components/SoundToggle";
@@ -18,7 +18,11 @@ const nav = [
   ["/dashboard/reports", "Reports", BarChart3],
   ["/dashboard/menu", "Menu", UtensilsCrossed],
   ["/dashboard/stock", "Stock", Boxes],
+  ["/dashboard/inventory", "Inventory", Warehouse],
+  ["/dashboard/expenses", "Expenses", Receipt],
+  ["/dashboard/reservations", "Bookings", CalendarClock],
   ["/dashboard/team", "Team", Users],
+  ["/dashboard/settings", "Settings", Cog],
   ["/dashboard/payments", "Payments", Wallet],
   ["/dashboard/builder", "Storefront", Palette],
   ["/dashboard/qr", "QR menus", QrCode],
@@ -27,12 +31,12 @@ const nav = [
 /** What each role can open. Laravel enforces this on every request; this only hides what would be refused anyway. */
 const ACCESS: Record<string, string[] | "all"> = {
   owner: "all", manager: "all",
-  cashier: ["/dashboard", "/dashboard/kitchen", "/dashboard/tables", "/dashboard/pickup", "/dashboard/reports", "/dashboard/qr"],
-  waiter: ["/dashboard", "/dashboard/kitchen", "/dashboard/tables", "/dashboard/pickup", "/dashboard/qr"],
+  cashier: ["/dashboard", "/dashboard/kitchen", "/dashboard/tables", "/dashboard/pickup", "/dashboard/reports", "/dashboard/qr", "/dashboard/reservations"],
+  waiter: ["/dashboard", "/dashboard/kitchen", "/dashboard/tables", "/dashboard/pickup", "/dashboard/qr", "/dashboard/reservations"],
   kitchen: ["/dashboard/kitchen", "/dashboard/pickup", "/dashboard/tables"],
   pickup: ["/dashboard/pickup"],
-  stock: ["/dashboard/stock"],
-  accountant: ["/dashboard/reports", "/dashboard/payments"],
+  stock: ["/dashboard/stock", "/dashboard/inventory", "/dashboard/expenses"],
+  accountant: ["/dashboard/reports", "/dashboard/payments", "/dashboard/inventory", "/dashboard/expenses"],
 };
 
 /** Orders still in the kitchen (placed, preparing or ready). */

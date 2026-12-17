@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 
-export type Session = { laravel: boolean; user: { name: string; email: string; role: string }; business: { slug: string; name: string; type: string } };
+export type Session = { laravel: boolean; user: { name: string; email: string; role: string; branchId?: number | null; mfaEnabled?: boolean }; business: { slug: string; name: string; type: string } };
 const Ctx = createContext<Session | null>(null);
 
 /** Who is signed in, for every dashboard screen. Sends signed-out visitors to /login. */
