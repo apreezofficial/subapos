@@ -69,6 +69,9 @@ class AuthController extends Controller
         if (! $user->is_active) {
             throw ValidationException::withMessages(['email' => 'This account has been turned off. Ask the owner of the business.']);
         }
+        if ($user->mfa_enabled) {
+            return response()->json(['mfa_required' => true, 'challenge' => MfaController::challengeFor($user)]);
+        }
         return response()->json([
             'token' => $user->createToken('web')->plainTextToken,
             'user' => $user,

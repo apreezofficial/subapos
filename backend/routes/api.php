@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MfaController;
 use App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Platform;
 use App\Http\Controllers\Public;
@@ -13,9 +14,13 @@ Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/mfa/verify', [MfaController::class, 'verify'])->middleware('throttle:login');
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/mfa/setup', [MfaController::class, 'setup'])->middleware('throttle:approvals');
+        Route::post('/mfa/enable', [MfaController::class, 'enable'])->middleware('throttle:approvals');
+        Route::post('/mfa/disable', [MfaController::class, 'disable'])->middleware('throttle:approvals');
     });
 });
 

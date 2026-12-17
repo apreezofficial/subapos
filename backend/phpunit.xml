@@ -27,6 +27,8 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="MFA_PLATFORM_REQUIRED" value="false"/>
+        <env name="RATE_LIMIT_MULTIPLIER" value="10"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <!-- Tests must never depend on, or talk to, the services configured in a developer's .env -->
