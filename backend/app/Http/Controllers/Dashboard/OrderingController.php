@@ -25,6 +25,8 @@ class OrderingController extends DashboardController
         $d = $r->validate([
             'orders_paused' => 'sometimes|boolean', 'prep_minutes' => 'sometimes|integer|min:1|max:240',
             'max_active_orders' => 'sometimes|nullable|integer|min:1|max:500', 'timezone' => ['sometimes', 'timezone:all'],
+            'reservations_enabled' => 'sometimes|boolean', 'reservation_lead_minutes' => 'sometimes|integer|min:0|max:10080', 'reservation_max_days' => 'sometimes|integer|min:1|max:365',
+            'reservation_minutes' => 'sometimes|integer|min:15|max:480', 'cancellation_policy' => 'sometimes|nullable|string|max:500',
             'opening_hours' => ['sometimes', 'nullable', 'array', function (string $a, mixed $v, \Closure $fail) {
                 if ($v !== null && ($e = $this->hoursError($v))) $fail($e);
             }],
@@ -37,7 +39,7 @@ class OrderingController extends DashboardController
 
     private function payload(Business $b): array
     {
-        return ['orders_paused' => $b->orders_paused, 'opening_hours' => $b->opening_hours, 'timezone' => $b->timezone, 'prep_minutes' => (int) $b->prep_minutes, 'max_active_orders' => $b->max_active_orders, 'state' => $b->orderingState(), 'open_now' => $b->isOpenNow()];
+        return ['orders_paused' => $b->orders_paused, 'opening_hours' => $b->opening_hours, 'timezone' => $b->timezone, 'prep_minutes' => (int) $b->prep_minutes, 'max_active_orders' => $b->max_active_orders, 'reservations_enabled' => $b->reservations_enabled, 'reservation_lead_minutes' => $b->reservation_lead_minutes, 'reservation_max_days' => $b->reservation_max_days, 'reservation_minutes' => $b->reservation_minutes, 'cancellation_policy' => $b->cancellation_policy, 'state' => $b->orderingState(), 'open_now' => $b->isOpenNow()];
     }
 
     /** Hours look like {mon: [{open: "08:00", close: "21:00"}], ..., holidays: {"2026-12-25": []}}. Returns a message when they do not. */

@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Business extends Model
 {
-    protected $fillable = ['name', 'slug', 'type', 'phone', 'city', 'plan', 'plan_key', 'status', 'trial_ends_at', 'period_ends_at', 'suspended_at', 'suspended_reason', 'floor_decor', 'orders_paused', 'opening_hours', 'timezone', 'prep_minutes', 'max_active_orders'];
+    protected $fillable = ['name', 'slug', 'type', 'phone', 'city', 'plan', 'plan_key', 'status', 'trial_ends_at', 'period_ends_at', 'suspended_at', 'suspended_reason', 'floor_decor', 'orders_paused', 'opening_hours', 'timezone', 'prep_minutes', 'max_active_orders',
+        'reservations_enabled', 'reservation_lead_minutes', 'reservation_max_days', 'reservation_minutes', 'cancellation_policy'];
 
     protected function casts(): array
     {
-        return ['trial_ends_at' => 'datetime', 'period_ends_at' => 'datetime', 'suspended_at' => 'datetime', 'floor_decor' => 'array', 'opening_hours' => 'array', 'orders_paused' => 'boolean'];
+        return ['trial_ends_at' => 'datetime', 'period_ends_at' => 'datetime', 'suspended_at' => 'datetime', 'floor_decor' => 'array', 'opening_hours' => 'array', 'orders_paused' => 'boolean', 'reservations_enabled' => 'boolean'];
     }
 
     public const STATUSES = ['trial', 'active', 'past_due', 'suspended', 'cancelled'];

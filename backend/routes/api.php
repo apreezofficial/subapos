@@ -45,11 +45,14 @@ Route::prefix('stores/{slug}')->group(function () {
     Route::get('/table-token/verify', [Public\StoreController::class, 'verifyTable']);
     Route::get('/now-serving', [Public\StoreController::class, 'nowServing']);
     Route::post('/spin', [Public\StoreController::class, 'spin'])->middleware('throttle:spin');
+    Route::post('/reservations', [Public\ReservationController::class, 'request'])->middleware('throttle:checkout');
     Route::post('/discount-codes/check', [Public\StoreController::class, 'checkCode'])->middleware('throttle:codes');
     // Payment-first: customers create a checkout intent, never an order.
     Route::post('/checkouts', [Public\CheckoutController::class, 'store'])->middleware('throttle:checkout');
     Route::post('/orders', fn () => response()->json(['message' => 'Orders are created only after verified payment. Use /checkouts.'], 410));
 });
+Route::get('/reservations/{token}', [Public\ReservationController::class, 'show']);
+Route::post('/reservations/{token}/cancel', [Public\ReservationController::class, 'cancel'])->middleware('throttle:checkout');
 Route::post('/checkouts/{publicId}/payments', [Public\CheckoutController::class, 'pay'])->middleware('throttle:pay');
 Route::get('/checkouts/{publicId}', [Public\CheckoutController::class, 'show']);
 // The customer returned from the provider: verify now instead of waiting for the webhook.
@@ -102,6 +105,11 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'active'])->group(functi
     Route::put('/staff/{user}', [Dashboard\StaffController::class, 'update']);
     Route::post('/staff/{user}/password', [Dashboard\StaffController::class, 'resetPassword'])->middleware('throttle:approvals');
     Route::apiResource('branches', Dashboard\BranchController::class)->only(['index', 'store', 'update']);
+
+    Route::get('/reservations', [Dashboard\ReservationController::class, 'index']);
+    Route::post('/reservations', [Dashboard\ReservationController::class, 'store']);
+    Route::put('/reservations/{reservation}', [Dashboard\ReservationController::class, 'update']);
+    Route::post('/reservations/{reservation}/{action}', [Dashboard\ReservationController::class, 'transition'])->where('action', 'confirm|arrive|complete|no_show|cancel');
 
     Route::get('/expense-categories', [Dashboard\ExpenseController::class, 'categories']);
     Route::post('/expense-categories', [Dashboard\ExpenseController::class, 'storeCategory']);
