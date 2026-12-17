@@ -11,7 +11,7 @@ class ApprovalsTest extends ApiTestCase
 {
     private function cashier(): array
     {
-        return $this->login('cashier@subapos.test'); // seeded demo cashier: no manager rights
+        return $this->login('cashier@pastapos.test'); // seeded demo cashier: no manager rights
     }
 
     private function approve(array $h, string $pin = '1234')
@@ -43,7 +43,7 @@ class ApprovalsTest extends ApiTestCase
 
     public function test_a_pin_that_nobody_set_approves_nothing(): void
     {
-        User::where('email', 'demo@subapos.test')->update(['pin_hash' => null]);
+        User::where('email', 'demo@pastapos.test')->update(['pin_hash' => null]);
 
         $this->approve($this->cashier())->assertForbidden();
     }
@@ -195,7 +195,7 @@ class ApprovalsTest extends ApiTestCase
         $this->assertSame('shift.open', $res->json('data.0.action'));
 
         $this->app['auth']->forgetGuards();
-        $this->getJson('/api/dashboard/audit', $this->login('kitchen@subapos.test'))->assertForbidden();
+        $this->getJson('/api/dashboard/audit', $this->login('kitchen@pastapos.test'))->assertForbidden();
     }
 
     public function test_the_shift_endpoint_also_returns_recent_closed_shifts(): void

@@ -18,7 +18,7 @@ export default function Faq() {
           <p className="mt-2 font-medium text-ink/65">Talk to a human. We reply fast.</p>
           <div className="mt-6 flex flex-col flex-wrap justify-center gap-3 sm:flex-row">
             <a href="tel:0545514179" className="btn btn-green"><Phone size={16} /> 0545514179</a>
-            <a href="mailto:info@subapos.com" className="btn btn-white"><Mail size={16} /> info@subapos.com</a>
+            <a href="mailto:info@pastapos.com" className="btn btn-white"><Mail size={16} /> info@pastapos.com</a>
           </div>
         </div>
       </section>

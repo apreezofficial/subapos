@@ -3,7 +3,7 @@ export type SoundName =
   | "click" | "tick" | "pop" | "add" | "remove" | "toggle" | "whoosh"
   | "success" | "error" | "newOrder" | "bell" | "delivery" | "win" | "lose" | "spinTick";
 
-const KEY = "subapos:muted";
+const KEY = "pastapos:muted";
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let muted = typeof window !== "undefined" && localStorage.getItem(KEY) === "1";

@@ -11,9 +11,9 @@ import ProductModal from "@/components/ProductModal";
 import BarcodeScanner from "@/components/BarcodeScanner";
 import { useSession } from "@/components/SessionProvider";
 
-const STORE_KEY = "subapos:pos-lines";
-const HIDE_KEY = "subapos:hide-sales";
-const COLS_KEY = "subapos:pos-cols";
+const STORE_KEY = "pastapos:pos-lines";
+const HIDE_KEY = "pastapos:hide-sales";
+const COLS_KEY = "pastapos:pos-cols";
 const COLS = [2, 3, 4, 5] as const;
 const CAT_ICON: Record<string, typeof Soup> = { All: LayoutGrid, Chicken: Drumstick, Noodles: Soup, Rice: Wheat, Local: UtensilsCrossed };
 const TYPES = [["dine_in", "Dine-in", Utensils], ["takeaway", "Takeaway", ShoppingBag], ["delivery", "Delivery", Bike]] as const;

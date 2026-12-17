@@ -28,7 +28,7 @@ abstract class ApiTestCase extends TestCase
 
     protected function owner(): array
     {
-        return $this->login('demo@subapos.test');
+        return $this->login('demo@pastapos.test');
     }
 
     protected function product(string $name): Product

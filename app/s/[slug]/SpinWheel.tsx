@@ -27,7 +27,7 @@ export default function SpinWheel({ onClose, slug }: { onClose: () => void; slug
       const win = prize.kind !== "none";
       play(win ? "win" : "lose");
       setResult({ text: win ? `You won ${prize.label}!` : "Not this time. Try again!", win });
-      if (rewardToken && (prize.kind === "percent" || prize.kind === "amount")) localStorage.setItem(`subapos:reward:${slug}`, JSON.stringify({ ...prize, token: rewardToken }));
+      if (rewardToken && (prize.kind === "percent" || prize.kind === "amount")) localStorage.setItem(`pastapos:reward:${slug}`, JSON.stringify({ ...prize, token: rewardToken }));
     }, 4300);
   }
 

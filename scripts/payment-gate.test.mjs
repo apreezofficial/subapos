@@ -1,7 +1,7 @@
 // Payment-first regression suite. Two ways to run it:
 //   Demo backend:     npm run dev                      then  node scripts/payment-gate.test.mjs
 //   Laravel backend:  (API on :8010, app started with LARAVEL_API_URL, fresh seeded DB)
-//                     BASE_URL=http://localhost:3020 STAFF_EMAIL=cashier@subapos.test OWNER_EMAIL=demo@subapos.test node scripts/payment-gate.test.mjs
+//                     BASE_URL=http://localhost:3020 STAFF_EMAIL=cashier@pastapos.test OWNER_EMAIL=demo@pastapos.test node scripts/payment-gate.test.mjs
 // With STAFF_EMAIL it signs in as a cashier (so manager-PIN rules are really exercised) and uses the owner for finance screens.
 const B = process.env.BASE_URL ?? "http://localhost:3000";
 const login = async (email) => {

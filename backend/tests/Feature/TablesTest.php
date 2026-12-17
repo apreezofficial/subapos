@@ -50,8 +50,8 @@ class TablesTest extends ApiTestCase
     public function test_waiters_can_change_states_but_only_managers_create_tables(): void
     {
         $biz = Business::where('slug', 'a-plus-restaurant')->first();
-        User::create(['name' => 'W', 'email' => 'w3@subapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'waiter']);
-        $w = $this->login('w3@subapos.test');
+        User::create(['name' => 'W', 'email' => 'w3@pastapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'waiter']);
+        $w = $this->login('w3@pastapos.test');
         $t = $this->table('2');
 
         $this->putJson("/api/dashboard/tables/{$t->id}", ['state' => 'cleaning', 'expected_version' => $t->version], $w)->assertOk();
@@ -134,11 +134,11 @@ class TablesTest extends ApiTestCase
 
     public function test_only_managers_can_redraw_and_nothing_out_of_bounds_is_accepted(): void
     {
-        $this->putJson('/api/dashboard/floor-plan', ['tables' => [], 'decor' => []], $this->login('cashier@subapos.test'))->assertForbidden();
+        $this->putJson('/api/dashboard/floor-plan', ['tables' => [], 'decor' => []], $this->login('cashier@pastapos.test'))->assertForbidden();
         $h = $this->owner();
         $this->putJson('/api/dashboard/floor-plan', ['tables' => [$this->row(['x' => 5000])], 'decor' => []], $h)->assertUnprocessable();
         $this->putJson('/api/dashboard/floor-plan', ['tables' => [$this->row(['shape' => 'triangle'])], 'decor' => []], $h)->assertUnprocessable();
         $this->putJson('/api/dashboard/floor-plan', ['tables' => [], 'decor' => [['id' => 'z', 'kind' => 'bomb', 'x' => 1, 'y' => 1, 'w' => 20, 'h' => 20]]], $h)->assertUnprocessable();
-        $this->getJson('/api/dashboard/floor-plan', $this->login('kitchen@subapos.test'))->assertOk();
+        $this->getJson('/api/dashboard/floor-plan', $this->login('kitchen@pastapos.test'))->assertOk();
     }
 }

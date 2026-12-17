@@ -70,8 +70,8 @@ class DashboardTest extends ApiTestCase
     {
         $this->postJson('/api/dashboard/shift/open', ['float_minor' => 0], $this->owner())->assertCreated();
         $biz = Business::where('slug', 'a-plus-restaurant')->first();
-        User::create(['name' => 'Waiter', 'email' => 'w@subapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'waiter']);
-        $waiter = $this->login('w@subapos.test');
+        User::create(['name' => 'Waiter', 'email' => 'w@pastapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'waiter']);
+        $waiter = $this->login('w@pastapos.test');
         $owner = $this->owner();
         $this->app['auth']->forgetGuards();
 
@@ -92,8 +92,8 @@ class DashboardTest extends ApiTestCase
         $url = "/api/dashboard/orders/{$order['id']}/refund";
 
         $biz = Business::where('slug', 'a-plus-restaurant')->first();
-        User::create(['name' => 'Chef', 'email' => 'chef2@subapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'kitchen']);
-        $chef = $this->login('chef2@subapos.test');
+        User::create(['name' => 'Chef', 'email' => 'chef2@pastapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'kitchen']);
+        $chef = $this->login('chef2@pastapos.test');
         $this->postJson($url, ['reason' => 'x'], $chef)->assertForbidden();
         $this->app['auth']->forgetGuards();
 
@@ -108,8 +108,8 @@ class DashboardTest extends ApiTestCase
     public function test_kitchen_role_cannot_edit_menu_but_can_move_orders(): void
     {
         $biz = Business::where('slug', 'a-plus-restaurant')->first();
-        User::create(['name' => 'Chef', 'email' => 'chef@subapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'kitchen']);
-        $token = $this->postJson('/api/auth/login', ['email' => 'chef@subapos.test', 'password' => 'password'])->json('token');
+        User::create(['name' => 'Chef', 'email' => 'chef@pastapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'kitchen']);
+        $token = $this->postJson('/api/auth/login', ['email' => 'chef@pastapos.test', 'password' => 'password'])->json('token');
         $h = ['Authorization' => "Bearer $token"];
 
         $this->postJson('/api/dashboard/products', ['name' => 'X', 'price' => 1], $h)->assertForbidden();

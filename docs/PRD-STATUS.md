@@ -3,7 +3,7 @@
 Source: *PastaPOS PRD v1.1* (Geeks Global Solutions), 03 Dec 2026. This file records what is built, where, and what is not. "Demo" = the Next.js app in this repo (in-memory data, same rules as the PRD). "Laravel" = `backend/`.
 
 ## Decisions made while building
-- **Brand:** renamed to PastaPOS in the UI, docs and manifest. The `subapos.com` domain, `info@subapos.com`, the repo name and local storage keys were left alone until the domain is confirmed (PRD section 10).
+- **Brand:** the product is written exactly **PastaPOS** everywhere: UI, docs, manifest, package name, storage keys (`pastapos:`), demo logins (`@pastapos.test`) and the contact email (`info@pastapos.com`; confirm that mailbox and domain exist before launch, PRD section 10). Not renamed: the GitHub repo (`subapos`) and the live frontend address `subapos.pxxl.pro`, which are infrastructure names.
 - **Stack:** the PRD recommends ASP.NET Core. The project uses Next.js + Laravel, so the same rules are implemented there.
 - **Status naming:** the PRD's `paid_queued` is `placed` in code. Payment status is a separate field.
 - **Manager approval:** the demo uses a manager PIN (default `1234`, set `MANAGER_PIN`). Laravel uses roles instead.

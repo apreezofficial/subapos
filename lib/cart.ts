@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 export type Cart = Record<string, number>; // itemId -> qty
-const key = (slug: string) => `subapos:cart:${slug}`;
+const key = (slug: string) => `pastapos:cart:${slug}`;
 
 export function useCart(slug: string) {
   const [cart, setCart] = useState<Cart>({});

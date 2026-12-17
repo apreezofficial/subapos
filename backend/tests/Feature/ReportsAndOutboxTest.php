@@ -43,9 +43,9 @@ class ReportsAndOutboxTest extends ApiTestCase
     public function test_x_report_is_restricted_to_finance_roles(): void
     {
         $biz = \App\Models\Business::where('slug', 'a-plus-restaurant')->first();
-        \App\Models\User::create(['name' => 'K', 'email' => 'k@subapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'kitchen']);
+        \App\Models\User::create(['name' => 'K', 'email' => 'k@pastapos.test', 'password' => 'password', 'business_id' => $biz->id, 'role' => 'kitchen']);
 
-        $this->getJson('/api/dashboard/reports/x', $this->login('k@subapos.test'))->assertForbidden();
+        $this->getJson('/api/dashboard/reports/x', $this->login('k@pastapos.test'))->assertForbidden();
     }
 
     public function test_outbox_publishes_each_paid_order_once(): void

@@ -29,6 +29,6 @@ class AuthTest extends ApiTestCase
     {
         $this->getJson('/api/auth/me')->assertUnauthorized();
         $this->getJson('/api/auth/me', $this->owner())->assertOk()->assertJsonPath('business.slug', 'a-plus-restaurant');
-        $this->postJson('/api/auth/login', ['email' => 'demo@subapos.test', 'password' => 'wrong'])->assertUnprocessable();
+        $this->postJson('/api/auth/login', ['email' => 'demo@pastapos.test', 'password' => 'wrong'])->assertUnprocessable();
     }
 }

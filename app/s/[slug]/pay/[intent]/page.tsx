@@ -63,8 +63,8 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
     if (s?.intent.status === "paid" && !done.current) {
       done.current = true;
       play("success");
-      localStorage.removeItem(`subapos:cart:${slug}`);
-      localStorage.removeItem(`subapos:reward:${slug}`);
+      localStorage.removeItem(`pastapos:cart:${slug}`);
+      localStorage.removeItem(`pastapos:reward:${slug}`);
       setTimeout(() => router.push(`/s/${slug}/track/${intentId}`), 1600);
     }
   }, [s, slug, intentId, router]);

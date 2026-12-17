@@ -30,12 +30,12 @@ class DemoSeeder extends Seeder
             'header_image_url' => $img('photo-1555939594-58d7cb561ad1'), 'primary_color' => '#0c513f', 'heading_font' => 'sans',
         ]);
 
-        User::updateOrCreate(['email' => 'demo@subapos.test'], [
+        User::updateOrCreate(['email' => 'demo@pastapos.test'], [
             'name' => 'Demo Owner', 'password' => 'password', 'business_id' => $b->id, 'role' => 'owner', 'pin_hash' => \Illuminate\Support\Facades\Hash::make('1234'), // demo manager PIN, dev only
         ]);
 
         // Demo staff for local testing, password "password". The cashier has no manager rights and must ask for the manager PIN.
-        foreach ([['cashier@subapos.test', 'Demo Cashier', 'cashier'], ['kitchen@subapos.test', 'Demo Kitchen', 'kitchen']] as [$email, $name, $role]) {
+        foreach ([['cashier@pastapos.test', 'Demo Cashier', 'cashier'], ['kitchen@pastapos.test', 'Demo Kitchen', 'kitchen']] as [$email, $name, $role]) {
             User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => 'password', 'business_id' => $b->id, 'role' => $role]);
         }
 

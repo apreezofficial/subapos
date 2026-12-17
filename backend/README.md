@@ -4,7 +4,7 @@ Multi-tenant REST API for PastaPOS. The Next.js app talks to it when `LARAVEL_AP
 
 ```bash
 composer install && cp .env.example .env && php artisan key:generate
-php artisan migrate --seed      # seeds the "A Plus Restaurant" demo (demo@subapos.test / password, dev only)
+php artisan migrate --seed      # seeds the "A Plus Restaurant" demo (demo@pastapos.test / password, dev only)
 php artisan serve               # http://localhost:8000
 php artisan test                # 104 feature tests
 php artisan schedule:work       # runs outbox:publish every minute (or add `schedule:run` to cron)

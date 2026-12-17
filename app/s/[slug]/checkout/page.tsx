@@ -31,7 +31,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
   useEffect(() => {
     fetch(`/api/store/${slug}`).then((r) => r.json()).then((d) => setMenu(d.menu ?? []));
     /* eslint-disable react-hooks/set-state-in-effect -- read saved reward and table after mount */
-    try { setReward(JSON.parse(localStorage.getItem(`subapos:reward:${slug}`) ?? "null")); } catch {}
+    try { setReward(JSON.parse(localStorage.getItem(`pastapos:reward:${slug}`) ?? "null")); } catch {}
     try { setTable(JSON.parse(sessionStorage.getItem(`pasta:table:${slug}`) ?? "null")); } catch {}
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [slug]);

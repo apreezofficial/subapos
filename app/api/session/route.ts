@@ -6,7 +6,7 @@ import { lvLogin, lvLogout, lvMe, laravelOn } from "@/lib/laravel";
 export async function GET() {
   if (laravelOn()) return lvMe();
   const store = db.stores.get("a-plus-restaurant")!;
-  return NextResponse.json({ laravel: false, user: { name: "Demo Owner", email: "demo@subapos.test", role: "owner" }, business: { slug: store.slug, name: store.name, type: store.type } });
+  return NextResponse.json({ laravel: false, user: { name: "Demo Owner", email: "demo@pastapos.test", role: "owner" }, business: { slug: store.slug, name: store.name, type: store.type } });
 }
 
 export async function POST(req: Request) {

@@ -44,7 +44,7 @@ await click("Continue"); await wait(500); await check("setup step 4 (menu)");
 // storefront + product modal + checkout
 await go("/s/a-plus-restaurant"); await check("storefront");
 await ev(`[...document.querySelectorAll('.nb-lift')].find(e=>e.textContent.includes('Banku'))?.click()`); await wait(600); await check("product modal");
-await ev(`localStorage.setItem('subapos:cart:a-plus-restaurant', JSON.stringify({m3:1}))`);
+await ev(`localStorage.setItem('pastapos:cart:a-plus-restaurant', JSON.stringify({m3:1}))`);
 await go("/s/a-plus-restaurant/checkout"); await check("checkout");
 
 // dashboard
