@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Boxes, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
+import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Boxes, Users, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
 import Logo from "@/components/Logo";
 import SessionProvider, { useSession } from "@/components/SessionProvider";
 import SoundToggle from "@/components/SoundToggle";
@@ -18,6 +18,7 @@ const nav = [
   ["/dashboard/reports", "Reports", BarChart3],
   ["/dashboard/menu", "Menu", UtensilsCrossed],
   ["/dashboard/stock", "Stock", Boxes],
+  ["/dashboard/team", "Team", Users],
   ["/dashboard/payments", "Payments", Wallet],
   ["/dashboard/builder", "Storefront", Palette],
   ["/dashboard/qr", "QR menus", QrCode],
@@ -65,6 +66,9 @@ function Shell({ children }: { children: React.ReactNode }) {
   const allowed = ACCESS[user.role] ?? ACCESS.cashier;
   const items = nav.filter(([href]) => allowed === "all" || allowed.includes(href));
   const canOpen = allowed === "all" || allowed.includes(path);
+
+  // The platform administrator has no restaurant here: their console is /platform.
+  useEffect(() => { if (user.role === "platform") router.replace("/platform"); }, [user.role, router]);
 
   // A role that can't see this screen goes to its first allowed one.
   useEffect(() => { if (!canOpen && items[0]) router.replace(items[0][0]); }, [canOpen, items, router]);

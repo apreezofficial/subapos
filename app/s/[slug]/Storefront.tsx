@@ -46,7 +46,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
           </div>
           <div className="min-w-[9rem] flex-1">
             <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: brand }}>
-              <span className="pulse-ring inline-block h-2 w-2 rounded-full bg-leaf" /> Open for orders{tableInfo ? ` · Table ${tableInfo.table}` : ""}
+              <span className={`inline-block h-2 w-2 rounded-full ${store.acceptingOrders === false ? "bg-ink/40" : "pulse-ring bg-leaf"}`} /> {store.acceptingOrders === false ? "Not taking orders" : "Open for orders"}{tableInfo ? ` · Table ${tableInfo.table}` : ""}
             </p>
             <h1 className={`text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink/60">
@@ -63,6 +63,9 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
         </div>
       </div>
 
+      {store.acceptingOrders === false && !preview && (
+        <p role="status" className="mx-auto mt-4 max-w-5xl rounded-2xl border-2 border-ink bg-blush px-4 py-3 text-center text-sm font-bold">We are not taking orders right now. You can still look at the menu.</p>
+      )}
       <main className="mx-auto max-w-5xl px-4 pb-32 pt-8">
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <h2 className={`mr-auto text-2xl font-extrabold tracking-tight ${fonts[store.headingFont]}`}>Our Menu</h2>
@@ -109,7 +112,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
         {!items.length && <p className="py-16 text-center font-semibold text-ink/50">No dishes match your search.</p>}
       </main>
 
-      {!preview && count > 0 && (
+      {!preview && count > 0 && store.acceptingOrders !== false && (
         <Link
           href={`/s/${store.slug}/checkout`}
           className="pop btn btn-ink fixed bottom-5 left-1/2 z-40 !w-[calc(100%-2rem)] max-w-md -translate-x-1/2 !justify-between !py-4 !text-base"

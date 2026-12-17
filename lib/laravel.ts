@@ -92,7 +92,7 @@ export async function lvStoreData(slug: string) {
   const item = (p: any, extra = false) => ({ id: String(p.id), name: p.name, price: Number(p.price), category: extra ? "Extras" : cats.get(p.category_id) ?? "Menu", image: p.image_url ?? "", description: p.description ?? "", barcode: p.barcode ?? undefined, station: p.station ?? undefined });
   const s = r.data.store;
   return {
-    store: { slug: s.slug as string, name: s.name as string, logo: (s.logo_url ?? "") as string, headerImage: (s.header_image_url ?? "") as string, primaryColor: (s.primary_color ?? "#0c513f") as string, headingFont: (s.heading_font ?? "sans") as "sans" | "serif" | "mono", type: s.type as "restaurant" | "retail" | "cafe" },
+    store: { slug: s.slug as string, name: s.name as string, logo: (s.logo_url ?? "") as string, headerImage: (s.header_image_url ?? "") as string, primaryColor: (s.primary_color ?? "#0c513f") as string, headingFont: (s.heading_font ?? "sans") as "sans" | "serif" | "mono", type: s.type as "restaurant" | "retail" | "cafe", acceptingOrders: s.accepting_orders !== false },
     menu: [...(r.data.products ?? []).map((p: any) => item(p)), ...(r.data.extras ?? []).map((p: any) => item(p, true))],
   };
 }
@@ -315,7 +315,7 @@ export async function lvPaymentsPost(b: any) {
 
 /* ---------------- sessions ---------------- */
 const secureCookie = (req: Request) => (req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol.replace(":", "")) === "https";
-const sessionBody = (user: any, business: any) => ({ laravel: true, user: { name: user.name, email: user.email, role: user.role }, business: { slug: business?.slug, name: business?.name, type: business?.type } });
+const sessionBody = (user: any, business: any) => ({ laravel: true, user: { name: user.name, email: user.email, role: user.role, branchId: user.branch_id ?? null }, business: { slug: business?.slug, name: business?.name, type: business?.type } });
 function withSession(res: NextResponse, req: Request, token: string) {
   res.cookies.set(TOKEN_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: secureCookie(req), path: "/", maxAge: 60 * 60 * 24 * 30 });
   return res;
@@ -390,4 +390,30 @@ export async function lvFloorPut(b: any) {
   const decor = (Array.isArray(b.decor) ? b.decor : []).map((d: any) => ({ id: String(d.id), kind: d.kind, label: String(d.label ?? "").slice(0, 40), x: num(d.x), y: num(d.y), w: num(d.w), h: num(d.h) }));
   const r = await auth("/dashboard/floor-plan", { method: "PUT", body: { tables, decor } });
   return r.status === 200 ? json(planBody(r.data)) : fail(r);
+}
+
+
+/* ---------------- team, branches, invitations and the platform console ---------------- */
+
+/** Passes a dashboard-style request straight to Laravel as the signed-in user and hands back its JSON (validation errors become a plain 400). */
+export async function lvForward(req: Request, laravelPath: string) {
+  const method = req.method.toUpperCase();
+  const search = new URL(req.url).search;
+  const hasBody = method !== "GET" && method !== "DELETE";
+  const body = hasBody ? await req.json().catch(() => ({})) : undefined;
+  const r = await auth(`${laravelPath}${search}`, { method, body: hasBody ? body : undefined });
+  if (r.status >= 200 && r.status < 300) return json(r.data, r.status);
+  return fail(r);
+}
+
+/** What an invitation link shows before the person chooses a password. No sign-in needed. */
+export async function lvInvitation(token: string) {
+  const r = await lv(`/invitations/${encodeURIComponent(token)}`);
+  return r.status === 200 ? json(r.data) : fail(r);
+}
+/** Accepting creates the account and signs the person in. */
+export async function lvAcceptInvitation(req: Request, token: string, b: any) {
+  const r = await lv(`/invitations/${encodeURIComponent(token)}`, { body: { name: b.name, password: b.password, phone: b.phone || undefined } });
+  if (r.status !== 201) return fail(r);
+  return withSession(json(sessionBody(r.data.user, r.data.business), 201), req, r.data.token);
 }

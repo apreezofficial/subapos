@@ -55,13 +55,17 @@ cd backend && php artisan test            # 80 feature tests
 ## Roles (section 2)
 | Role | Status |
 |---|---|
-| Restaurant owner, Branch manager | Done (`owner`, `manager`: everything in the business; there are no branch-scoped permissions yet because the app has one location per business) |
+| Restaurant owner, Branch manager | Done (`owner`, `manager`). A manager can invite and manage staff but not other managers or the owner; only the owner can make a manager |
 | Cashier, Waiter, Kitchen staff | Done (`cashier`, `waiter`, `kitchen`) |
 | Pickup and dispatch staff | Done (`pickup`: sees orders and confirms handover with the collection code; nothing else) |
 | Stock officer | Done (`stock`: sees the menu and changes stock counts only, each change audited; the Stock screen) |
-| Accountant | Done (`accountant`: read-only orders, payments and reconciliation, shift view, X-report, today's numbers and the audit log; cannot change anything) |
+| Accountant | Done (`accountant`: read-only orders, payments and reconciliation, shift view, X-report, today's numbers and the audit log) |
 | Customer | Partly: ordering, paying and tracking through a private link; no customer accounts yet |
-| GGS platform administrator | Not built (tenant list, plans, billing) |
-| Invitations that expire; role change revokes access; branch scope | Not built |
+| GGS platform administrator | Done (`platform`, no business). Console at `/platform`: tenants with plan, status and 30 day totals, subscription changes, suspend and reactivate with a reason, invoices (create, mark paid, void), plans, service health, audit. It returns totals only, never orders, customers or menus, and cannot open any restaurant screen |
+| Staff invitations that expire | Done. The owner or a manager invites by email and role (and branch); the link works once, expires after 7 days, a newer invite replaces an older one, and only a hash of the link is stored. The invited person chooses their own password. There is no email sender yet: the owner copies the link to them (WhatsApp, SMS) |
+| Role change revokes access | Done. Changing a role, branch or turning someone off, and resetting a password, deletes their sign-ins at once; a turned-off account is refused on every request |
+| Branch scope | Done for orders, tickets, handover, refunds, shifts, the X-report and today's numbers: staff set to one branch see only that branch, and a branch-limited user cannot open business-wide screens (staff, payments, audit, discount codes, menu and table setup). Menus, prices, the floor plan and stock counts are shared by every branch; per-branch menus and tables are not built |
 
-Every role list lives in `backend/app/Support/Roles.php` and is enforced in the Laravel controllers; the dashboard only hides screens a role cannot use. Demo logins (password `password`): `pickup@`, `stock@` and `accountant@pastapos.test`, next to the existing `cashier@` and `kitchen@`.
+**Subscriptions (section 6):** plans Starter, Growth and Enterprise with entitlements (Starter and Growth: one branch, Enterprise: no limit). Prices are empty until the product owner approves them. A suspended or cancelled account, or a trial more than 7 days past its end, refuses new orders (online and at the terminal) while paid orders, the kitchen, handover, refunds and reports keep working (SAA-01). Billing is manual: invoices are created and marked paid in the console. Not built: automatic charging, renewal reminders, time-limited support access to a tenant.
+
+Every role list lives in `backend/app/Support/Roles.php` and is enforced in the Laravel controllers; the dashboard only hides screens a role cannot use. Demo logins (password `password`): `pickup@`, `stock@`, `accountant@` and `admin@pastapos.test` (the platform administrator), next to `cashier@` and `kitchen@`. In production create the platform administrator with `php artisan platform:admin you@example.com`.

@@ -25,7 +25,7 @@ function LoginForm() {
       if (!r.ok) { play("error"); setErr(d.error ?? "Could not sign in."); setBusy(false); return; }
       play("success");
       // A full page load (not a client-side route change) so the new session cookie is used from the first request.
-      window.location.assign(next && next.startsWith("/dashboard") ? next : "/dashboard");
+      window.location.assign(d.user?.role === "platform" ? "/platform" : next && next.startsWith("/dashboard") ? next : "/dashboard");
     } catch {
       play("error");
       setErr("Could not reach the server. Check your connection and try again.");
