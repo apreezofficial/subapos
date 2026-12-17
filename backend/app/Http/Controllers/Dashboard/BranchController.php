@@ -21,6 +21,8 @@ class BranchController extends DashboardController
     {
         $this->allowWide($r, Roles::MANAGERS);
         $b = $this->business($r);
+        $max = $b->plan()?->max_branches;
+        abort_if($max !== null && $b->branches()->where('is_active', true)->count() >= $max, 403, "Your plan allows {$max} branch(es). Ask to upgrade to add more.");
         $d = $r->validate(['name' => ['required', 'string', 'max:80', Rule::unique('branches', 'name')->where('business_id', $b->id)], 'address' => 'nullable|string|max:190']);
         $branch = $b->branches()->create($d);
         $this->audit($r, 'branch.created', $branch, $d);

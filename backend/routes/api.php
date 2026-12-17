@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dashboard;
+use App\Http\Controllers\Platform;
 use App\Http\Controllers\Public;
 use App\Http\Controllers\Sandbox;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,22 @@ Route::prefix('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
     });
+});
+
+// Platform administration (Geeks Global Solutions): tenants, plans, subscriptions, billing, health
+Route::prefix('platform')->middleware(['auth:sanctum', 'active', 'platform'])->group(function () {
+    Route::get('/tenants', [Platform\PlatformController::class, 'tenants']);
+    Route::get('/tenants/{business}', [Platform\PlatformController::class, 'tenant']);
+    Route::put('/tenants/{business}/subscription', [Platform\PlatformController::class, 'updateSubscription']);
+    Route::post('/tenants/{business}/suspend', [Platform\PlatformController::class, 'suspend']);
+    Route::post('/tenants/{business}/reactivate', [Platform\PlatformController::class, 'reactivate']);
+    Route::post('/tenants/{business}/invoices', [Platform\PlatformController::class, 'createInvoice']);
+    Route::post('/invoices/{invoice}/paid', [Platform\PlatformController::class, 'payInvoice']);
+    Route::post('/invoices/{invoice}/void', [Platform\PlatformController::class, 'voidInvoice']);
+    Route::get('/plans', [Platform\PlatformController::class, 'plans']);
+    Route::put('/plans/{plan}', [Platform\PlatformController::class, 'updatePlan']);
+    Route::get('/health', [Platform\PlatformController::class, 'health']);
+    Route::get('/audit', [Platform\PlatformController::class, 'auditLog']);
 });
 
 // Staff invitations: the link a new person opens

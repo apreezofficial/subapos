@@ -31,6 +31,10 @@ class DemoSeeder extends Seeder
         ]);
 
         $b->defaultBranch();
+        $b->update(['plan_key' => 'enterprise', 'status' => 'active']);
+
+        // Platform administrator for local testing (belongs to no business).
+        User::updateOrCreate(['email' => 'admin@pastapos.test'], ['name' => 'Platform Admin', 'password' => 'password', 'business_id' => null, 'role' => 'platform']);
 
         User::updateOrCreate(['email' => 'demo@pastapos.test'], [
             'name' => 'Demo Owner', 'password' => 'password', 'business_id' => $b->id, 'role' => 'owner', 'pin_hash' => \Illuminate\Support\Facades\Hash::make('1234'), // demo manager PIN, dev only

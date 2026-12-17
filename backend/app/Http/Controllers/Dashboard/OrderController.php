@@ -46,6 +46,7 @@ class OrderController extends DashboardController
     {
         $this->allow($r, Roles::FLOOR);
         $b = $this->business($r);
+        abort_unless($b->acceptsOrders(), 403, 'New orders are paused for this account. Contact support.');
         $d = $r->validate([
             'kind' => 'sometimes|in:dine_in,takeaway,delivery',
             'table_label' => 'nullable|string|max:30',

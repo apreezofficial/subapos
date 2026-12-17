@@ -17,6 +17,9 @@ final class Roles
     public const STOCK = 'stock';           // stock officer
     public const ACCOUNTANT = 'accountant';
 
+    /** The Geeks Global Solutions platform administrator. Belongs to no business and cannot open any dashboard. */
+    public const PLATFORM = 'platform';
+
     /** Every tenant role a user can hold. */
     public const ALL = [self::OWNER, self::MANAGER, self::CASHIER, self::WAITER, self::KITCHEN, self::PICKUP, self::STOCK, self::ACCOUNTANT];
 
@@ -43,6 +46,6 @@ final class Roles
 
     public const LABELS = [
         self::OWNER => 'Owner', self::MANAGER => 'Manager', self::CASHIER => 'Cashier', self::WAITER => 'Waiter', self::KITCHEN => 'Kitchen staff',
-        self::PICKUP => 'Pickup and dispatch', self::STOCK => 'Stock officer', self::ACCOUNTANT => 'Accountant',
+        self::PICKUP => 'Pickup and dispatch', self::STOCK => 'Stock officer', self::ACCOUNTANT => 'Accountant', self::PLATFORM => 'Platform administrator',
     ];
 }
