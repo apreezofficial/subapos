@@ -13,12 +13,12 @@ class Order extends Model
     protected $fillable = [
         'business_id', 'branch_id', 'customer_id', 'created_by', 'code', 'channel', 'table_label', 'customer_name', 'customer_phone',
         'fulfilment', 'payment_method', 'payment_status', 'status', 'note', 'subtotal', 'points_used', 'discount_total', 'total',
-        'checkout_intent_id', 'total_minor', 'refunded_minor', 'collection_code', 'paid_at', 'tag', 'handed_over_at', 'handed_over_by',
+        'checkout_intent_id', 'total_minor', 'tax_minor', 'tax_lines', 'refunded_minor', 'collection_code', 'paid_at', 'tag', 'handed_over_at', 'handed_over_by',
     ];
 
     protected function casts(): array
     {
-        return ['subtotal' => 'decimal:2', 'discount_total' => 'decimal:2', 'total' => 'decimal:2', 'paid_at' => 'datetime', 'handed_over_at' => 'datetime'];
+        return ['tax_lines' => 'array', 'subtotal' => 'decimal:2', 'discount_total' => 'decimal:2', 'total' => 'decimal:2', 'paid_at' => 'datetime', 'handed_over_at' => 'datetime'];
     }
 
     public function items(): HasMany { return $this->hasMany(OrderItem::class); }

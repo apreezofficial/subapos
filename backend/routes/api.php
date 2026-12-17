@@ -96,6 +96,10 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'active'])->group(functi
     Route::post('/staff/{user}/password', [Dashboard\StaffController::class, 'resetPassword'])->middleware('throttle:approvals');
     Route::apiResource('branches', Dashboard\BranchController::class)->only(['index', 'store', 'update']);
 
+    Route::get('/tax-rules', [Dashboard\TaxController::class, 'index']);
+    Route::post('/tax-rules', [Dashboard\TaxController::class, 'store']);
+    Route::put('/tax-rules/{taxRule}', [Dashboard\TaxController::class, 'end']);
+
     // Inventory, recipes and purchasing
     Route::get('/inventory/ingredients', [Dashboard\InventoryController::class, 'index']);
     Route::post('/inventory/ingredients', [Dashboard\InventoryController::class, 'store']);

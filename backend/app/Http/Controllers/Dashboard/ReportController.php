@@ -29,7 +29,7 @@ class ReportController extends DashboardController
         return response()->json([
             'generated_at' => now()->toIso8601String(), 'since' => $since->toIso8601String(), 'shift_id' => $shift?->id,
             'gross_minor' => $gross, 'discounts_minor' => $discounts, 'refunds_minor' => $refunds,
-            'tax_minor' => 0, 'tax_note' => 'No tax rule configured yet',
+            'tax_minor' => (int) $orders->sum('tax_minor'), 'tax_note' => \App\Models\TaxRule::where('business_id', $b->id)->inForce()->exists() ? null : 'No tax rule configured yet',
             'net_minor' => $gross - $discounts - $refunds, 'by_method_minor' => $byMethod, 'transactions' => $orders->count(),
             'drawer' => $shift ? [
                 'float_minor' => (int) $shift->float_minor, 'cash_sales_minor' => (int) $shift->cash_sales_minor,

@@ -12,7 +12,7 @@ class CheckoutIntent extends Model
 
     protected function casts(): array
     {
-        return ['lines' => 'array', 'expires_at' => 'datetime'];
+        return ['lines' => 'array', 'tax_lines' => 'array', 'expires_at' => 'datetime'];
     }
 
     public function business(): BelongsTo { return $this->belongsTo(Business::class); }

@@ -15,7 +15,7 @@ class CheckoutService
 {
     public const POINT_MINOR = 10; // 1 loyalty point = 10 pesewas
 
-    public function __construct(private SpinService $spins, private InventoryService $inventory) {}
+    public function __construct(private SpinService $spins, private InventoryService $inventory, private TaxService $tax) {}
 
     /**
      * Creates a checkout intent. The browser only says what and how many; every price comes from the database, in integer pesewas.
@@ -94,6 +94,10 @@ class CheckoutService
             throw ValidationException::withMessages(['items' => 'Total must be above GH₵0.00 to pay online.']);
         }
 
+        // Tax on what is left after discounts; an added (exclusive) tax raises the amount the customer pays.
+        $taxes = $this->tax->compute($b, $total);
+        $total += $taxes['added_minor'];
+
         // A table only counts when its signed token checks out. Staff terminals are trusted.
         $table = null;
         if ($channel === 'pos') {
@@ -110,7 +114,7 @@ class CheckoutService
             'customer_name' => $d['customer_name'], 'customer_phone' => $d['customer_phone'] ?? null, 'customer_email' => $d['customer_email'] ?? null,
             'fulfilment' => $d['fulfilment'] ?? 'pickup', 'note' => $d['note'] ?? null, 'tag' => $d['tag'] ?? null,
             'lines' => $lines, 'subtotal_minor' => $subtotal, 'points_used' => $points, 'discount_minor' => $discount,
-            'total_minor' => $total, 'currency' => 'GHS', 'discount_code_id' => $codeId,
+            'total_minor' => $total, 'tax_minor' => $taxes['tax_minor'], 'tax_lines' => $taxes['lines'] ?: null, 'currency' => 'GHS', 'discount_code_id' => $codeId,
             'status' => 'awaiting_payment', 'expires_at' => now()->addMinutes((int) config('payments.intent_ttl_minutes', 15)),
         ]);
     }

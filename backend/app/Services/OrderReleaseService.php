@@ -45,7 +45,7 @@ class OrderReleaseService
             'customer_name' => $i->customer_name, 'customer_phone' => $i->customer_phone,
             'fulfilment' => $i->fulfilment, 'payment_method' => $method, 'payment_status' => 'verified', 'status' => 'placed',
             'note' => $i->note, 'subtotal' => $i->subtotal_minor / 100, 'points_used' => $i->points_used,
-            'discount_total' => $i->discount_minor / 100, 'total' => $i->total_minor / 100, 'total_minor' => $i->total_minor, 'paid_at' => now(),
+            'discount_total' => $i->discount_minor / 100, 'total' => $i->total_minor / 100, 'total_minor' => $i->total_minor, 'tax_minor' => (int) $i->tax_minor, 'tax_lines' => $i->tax_lines, 'paid_at' => now(),
         ]);
         $order->update([
             'code' => 'ORD-'.str_pad((string) $order->id, 6, '0', STR_PAD_LEFT),
