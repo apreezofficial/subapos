@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Search, ShoppingBag, Star, Clock, Gift } from "lucide-react";
+import { Plus, Search, ShoppingBag, Clock, Gift } from "lucide-react";
 import type { MenuItem, StoreSettings } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
 import SpinWheel from "./SpinWheel";
@@ -50,8 +50,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
             </p>
             <h1 className={`text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink/60">
-              <span className="flex items-center gap-1"><Star size={13} className="fill-sun text-sun" /> 4.8 (320)</span>
-              <span className="flex items-center gap-1"><Clock size={13} /> 20–30 min</span>
+              {store.prepMinutes ? <span className="flex items-center gap-1"><Clock size={13} /> About {store.prepMinutes} min</span> : null}
             </p>
           </div>
           {!preview && (

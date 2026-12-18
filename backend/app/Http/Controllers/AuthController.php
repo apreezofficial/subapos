@@ -25,6 +25,7 @@ class AuthController extends Controller
             'phone' => 'nullable|string|max:30',
             'city' => 'nullable|string|max:80',
             'pin' => 'nullable|string|digits_between:4,8',
+            'sample_menu' => 'sometimes|boolean',
         ]);
 
         [$user, $business] = DB::transaction(function () use ($d) {
@@ -38,6 +39,7 @@ class AuthController extends Controller
             ]);
             $business->storefront()->create([]);
             $business->defaultBranch();
+            if ($d['sample_menu'] ?? false) \App\Support\SampleMenu::install($business);
             $business->spinPrizes()->createMany([
                 ['label' => 'TRY AGAIN', 'kind' => 'none', 'weight' => 4],
                 ['label' => '10% OFF', 'kind' => 'percent', 'value' => 10, 'weight' => 2],

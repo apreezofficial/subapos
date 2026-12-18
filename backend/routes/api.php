@@ -82,6 +82,7 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'active'])->group(functi
     Route::put('/ordering', [Dashboard\OrderingController::class, 'update']);
     Route::get('/products/barcode/{code}', [Dashboard\ProductController::class, 'byBarcode']);
     Route::apiResource('categories', Dashboard\CategoryController::class)->except('show');
+    Route::post('/products/sample', [Dashboard\ProductController::class, 'sample']);
     Route::apiResource('products', Dashboard\ProductController::class);
     Route::apiResource('discount-codes', Dashboard\DiscountCodeController::class)->except('show')->parameters(['discount-codes' => 'discountCode']);
     Route::apiResource('orders', Dashboard\OrderController::class)->only(['index', 'show', 'store']);

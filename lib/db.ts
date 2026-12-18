@@ -14,6 +14,8 @@ export type StoreSettings = {
   acceptingOrders?: boolean;
   /** Why not, in words the customer can read (paused, closed, busy, suspended). */
   orderingMessage?: string;
+  /** Real preparation time set by the restaurant; nothing is shown until it is known. */
+  prepMinutes?: number;
   /** The restaurant takes table requests on its page. */
   reservationsEnabled?: boolean;
 };

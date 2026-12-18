@@ -56,7 +56,7 @@ export default function Setup() {
     setErr("");
     let target = STORE;
     if (laravel) {
-      const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: owner, email, password, businessName: name, businessType: type, phone, city, pin }) });
+      const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: owner, email, password, businessName: name, businessType: type, phone, city, pin, sampleMenu: sample }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { play("error"); setErr(d.error ?? "Could not create your account."); setBusy(false); setStep(1); return; }
       target = d.business.slug;

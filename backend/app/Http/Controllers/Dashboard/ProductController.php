@@ -17,6 +17,18 @@ class ProductController extends DashboardController
         return response()->json(['data' => $this->business($r)->products()->with('category:id,name')->orderBy('sort_order')->orderBy('id')->get()]);
     }
 
+    /** Fills an empty menu with the starter dishes. Refused when the business already has dishes, so it can never overwrite real ones. */
+    public function sample(Request $r): JsonResponse
+    {
+        $this->allowWide($r, self::MANAGERS);
+        $b = $this->business($r);
+        abort_if($b->products()->exists(), 409, 'Your menu already has dishes.');
+        \App\Support\SampleMenu::install($b);
+        $this->audit($r, 'menu.sample_added');
+
+        return response()->json(['ok' => true], 201);
+    }
+
     public function store(Request $r): JsonResponse
     {
         $this->allowWide($r, self::MANAGERS);

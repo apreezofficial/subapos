@@ -174,6 +174,7 @@ export default function Menu() {
           <p className="text-lg font-extrabold">No dishes yet</p>
           <p className="mt-1 max-w-sm text-sm font-medium text-ink/60">Add your first dish with a name, price and photo. Then it is ready to sell on the terminal and your storefront.</p>
           <button onClick={() => open({ ...blank })} className="mt-5 flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]"><Plus size={16} /> Add your first dish</button>
+          <button onClick={async () => { const r = await fetch("/api/x/menu/sample", { method: "POST" }); if (r.ok) { play("success"); load(); } else { play("error"); setErr((await r.json().catch(() => ({}))).error ?? "Could not add the sample menu."); } }} className="mt-3 text-sm font-extrabold underline">Or start with 9 sample dishes</button>
         </div>
       )}
 

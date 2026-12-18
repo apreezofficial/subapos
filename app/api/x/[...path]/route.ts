@@ -5,6 +5,8 @@ import { fail, getToken, laravelOn, laravelUrl, lvForward } from "@/lib/laravel"
 // can be reached. Laravel decides who is allowed; this list only keeps the proxy from forwarding to anything else.
 const AREAS: Record<string, string> = {
   inventory: "/dashboard/inventory",
+  menu: "/dashboard/products", // only /api/x/menu/sample
+
   suppliers: "/dashboard/suppliers",
   "purchase-orders": "/dashboard/purchase-orders",
   expenses: "/dashboard/expenses",
@@ -35,6 +37,7 @@ async function go(req: Request, { params }: Ctx) {
     return new NextResponse(res.body, { status: 200, headers: { "Content-Type": "text/csv; charset=UTF-8", "Content-Disposition": 'attachment; filename="expenses.csv"' } });
   }
 
+  if (area === "menu" && !(rest.length === 1 && rest[0] === "sample" && req.method === "POST")) return NextResponse.json({ error: "Not found" }, { status: 404 });
   let tail = rest.length ? `/${rest.map(encodeURIComponent).join("/")}` : "";
   if (area === "theme") {
     // The theme tools live under the storefront. Only these four shapes are reachable.
