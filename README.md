@@ -1,6 +1,4 @@
 # PastaPOS
-
-
 Restaurant POS and management platform by Geeks Global Solutions: in-store sales, prepaid online ordering, kitchen coordination, table QR menus, loyalty and reporting. It follows the *PastaPOS PRD v1.1*; what is built and what is not is tracked in [docs/PRD-STATUS.md](docs/PRD-STATUS.md).
 
 **The release rule:** no order reaches the kitchen, the order queue or a staff notification until the server has verified full payment. There is no pay-later option.
