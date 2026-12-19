@@ -6,6 +6,7 @@ import { ArrowLeft, Bike, Store, Smartphone, CreditCard, Gift, Ticket, Lock } fr
 import type { MenuItem } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
 import { play } from "@/lib/sounds";
+import { Button } from "@/components/ui/button";
 
 const POINTS = 240;
 const POINT_VALUE = 0.1;
@@ -121,7 +122,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               <h2 className="mb-4 flex items-center gap-2 font-extrabold"><Gift size={18} /> Points &amp; discounts</h2>
               <div className="mb-3 flex items-center justify-between rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-semibold">
                 <span>{POINTS} points available</span>
-                <button data-sound="toggle" onClick={() => setUsePoints((u) => !u)} className="btn btn-ink btn-sm !px-3.5">{usePoints ? "Remove" : "Use points"}</button>
+                <Button size="sm" data-sound="toggle" onClick={() => setUsePoints((u) => !u)} className="!px-3.5 bg-ink text-white hover:bg-ink/90">{usePoints ? "Remove" : "Use points"}</Button>
               </div>
               <div className="relative">
                 <Ticket size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
@@ -144,7 +145,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               <div className="mt-3 flex justify-between text-xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
               <p className="mt-1 text-[11px] font-medium text-ink/45">The final amount is confirmed by the server before you pay.</p>
               {err && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
-              <button data-sound="off" onClick={pay} disabled={busy} className="btn btn-green mt-5 w-full !py-4">{busy ? "Preparing payment…" : `Pay ${ghs(total)}`}</button>
+              <Button data-sound="off" onClick={pay} disabled={busy} className="mt-5 w-full !py-4">{busy ? "Preparing payment…" : `Pay ${ghs(total)}`}</Button>
             </section>
           </aside>
         </div>

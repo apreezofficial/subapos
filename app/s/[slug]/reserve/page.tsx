@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { AlertCircle, CalendarClock, Check } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
 
 type Booking = { id: number; name: string; party_size: number; starts_at: string; status: string; timezone?: string };
 
@@ -57,8 +58,8 @@ export default function Reserve() {
             <p className="text-xs font-medium text-ink/60">Booking a table does not order food. Order and pay as usual when you arrive.</p>
             {mine.policy && <p className="text-xs font-medium text-ink/60">{mine.policy}</p>}
             {err && <p role="alert" className="flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
-            {["requested", "confirmed"].includes(mine.booking.status) && <button onClick={cancel} className="btn btn-white btn-sm">Cancel this booking</button>}
-            {["cancelled", "completed", "no_show"].includes(mine.booking.status) && <button onClick={() => { try { localStorage.removeItem(MINE(slug)); } catch { /* ignore */ } setMine(null); }} className="btn btn-green btn-sm">Make another booking</button>}
+            {["requested", "confirmed"].includes(mine.booking.status) && <Button variant="outline" size="sm" onClick={cancel}>Cancel this booking</Button>}
+            {["cancelled", "completed", "no_show"].includes(mine.booking.status) && <Button size="sm" onClick={() => { try { localStorage.removeItem(MINE(slug)); } catch { /* ignore */ } setMine(null); }}>Make another booking</Button>}
           </div>
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
@@ -71,7 +72,7 @@ export default function Reserve() {
             </div>
             <textarea className="field" rows={2} maxLength={300} placeholder="Anything we should know? (optional)" aria-label="Notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
             {err && <p role="alert" className="flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
-            <button disabled={busy || !f.name || !f.phone || !f.at || !Number(f.party)} className="btn btn-green w-full !py-3.5">{busy ? "Sending…" : "Ask for this table"}</button>
+            <Button disabled={busy || !f.name || !f.phone || !f.at || !Number(f.party)} className="w-full !py-3.5">{busy ? "Sending…" : "Ask for this table"}</Button>
           </form>
         )}
       </div>

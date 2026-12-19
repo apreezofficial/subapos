@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import Logo from "@/components/Logo";
 import { play } from "@/lib/sounds";
+import { Button } from "@/components/ui/button";
 
 type Info = { name: string | null; email: string; role_label: string; business: string; branch: string | null; expires_at: string };
 
@@ -55,7 +56,7 @@ export default function Invite() {
               <input className="field" required placeholder="Your name" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} />
               <input className="field" type="password" required minLength={8} autoComplete="new-password" placeholder="Password (at least 8 characters)" aria-label="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
               {err && <p role="alert" className="flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
-              <button disabled={busy} className="btn btn-green w-full">{busy ? "Creating…" : "Create my account"}</button>
+              <Button disabled={busy} className="w-full">{busy ? "Creating…" : "Create my account"}</Button>
             </form>
           </>
         )}

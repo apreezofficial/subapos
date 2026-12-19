@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Coffee, ShoppingBag, UtensilsCrossed, Upload } from "lucide-react";
 import Logo from "@/components/Logo";
 import { play } from "@/lib/sounds";
+import { Button } from "@/components/ui/button";
 
 const STORE = "a-plus-restaurant"; // demo tenant until auth + multi-tenancy land
 const TYPES = [
@@ -211,7 +212,7 @@ export default function Setup() {
         {step < 4 && (
           <div className="mx-auto flex w-full max-w-lg items-center justify-between pb-4">
             <button onClick={() => setStep((s) => Math.max(0, s - 1))} className={`btn btn-white ${step === 0 ? "invisible" : ""}`}><ArrowLeft size={16} /> Back</button>
-            <button onClick={next} disabled={!canNext || busy} className="btn btn-green">{busy ? "Setting up…" : step === 3 ? "Finish setup" : "Continue"} <ArrowRight size={16} /></button>
+            <Button onClick={next} disabled={!canNext || busy}>{busy ? "Setting up…" : step === 3 ? "Finish setup" : "Continue"} <ArrowRight size={16} /></Button>
           </div>
         )}
       </main>

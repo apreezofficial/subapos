@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Check, ClipboardList, Package, Plus, Truck } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { api, ghs, toMinor } from "@/lib/api";
+import { Button } from "@/components/ui/button";
 
 type Ing = { id: number; name: string; unit: string; stock_qty: string; low_at: string | null; cost_minor: number | null; low: boolean; reserved: number; value_minor: number };
 type Prod = { id: string; name: string };
@@ -89,7 +90,7 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
         <input className={field} inputMode="decimal" placeholder="Opening stock" aria-label="Opening stock" value={f.opening} onChange={(e) => setF({ ...f, opening: e.target.value.replace(/[^\d.]/g, "") })} />
         <input className={field} inputMode="decimal" placeholder="Warn me at" aria-label="Low stock level" value={f.low} onChange={(e) => setF({ ...f, low: e.target.value.replace(/[^\d.]/g, "") })} />
         <input className={field} inputMode="decimal" placeholder="Cost per unit GH₵" aria-label="Cost per unit" value={f.cost} onChange={(e) => setF({ ...f, cost: e.target.value.replace(/[^\d.]/g, "") })} />
-        <button className="btn btn-green btn-sm sm:col-span-3 xl:col-span-6 xl:w-fit"><Plus size={14} /> Add ingredient</button>
+        <Button size="sm" className="sm:col-span-3 xl:col-span-6 xl:w-fit"><Plus size={14} /> Add ingredient</Button>
       </form>
 
       <ul className="mt-4 space-y-3">
@@ -110,7 +111,7 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
                   <input className={`${field} w-28`} required inputMode="decimal" placeholder={m.type === "count" ? "Counted" : "Amount"} aria-label="Amount" value={m.qty} onChange={(e) => setM({ ...m, qty: e.target.value.replace(m.type === "adjustment" ? /[^\d.-]/g : /[^\d.]/g, "") })} />
                   {m.type === "receipt" && <input className={`${field} w-32`} inputMode="decimal" placeholder="Cost per unit" aria-label="Cost per unit" value={m.cost} onChange={(e) => setM({ ...m, cost: e.target.value.replace(/[^\d.]/g, "") })} />}
                   {m.type !== "receipt" && m.type !== "count" && <input className={`${field} min-w-0 flex-1`} required placeholder="Reason (required)" aria-label="Reason" value={m.reason} onChange={(e) => setM({ ...m, reason: e.target.value })} />}
-                  <button className="btn btn-green btn-sm">Record</button>
+                  <Button size="sm">Record</Button>
                 </form>
                 <div>
                   <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/45">Ledger</p>
@@ -159,14 +160,14 @@ function Recipes({ ings, done, bad }: { ings: Ing[] } & Cb) {
                 <span className="min-w-0 flex-1 truncate font-bold">{ing?.name ?? "Ingredient"}</span>
                 <input className={`${field} w-24`} inputMode="decimal" aria-label={`Amount of ${ing?.name}`} value={l.quantity} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, quantity: e.target.value.replace(/[^\d.]/g, "") } : x)))} />
                 <span className="w-8 text-xs font-bold text-ink/55">{ing?.unit}</span>
-                <button type="button" aria-label={`Remove ${ing?.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))} className="btn btn-white btn-sm !px-3">Remove</button>
+                <Button variant="outline" size="sm" type="button" aria-label={`Remove ${ing?.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))} className="!px-3">Remove</Button>
               </div>
             );
           })}
           <select className={field} aria-label="Add an ingredient" value="" onChange={(e) => { const id = Number(e.target.value); if (id) setLines([...lines, { ingredient_id: id, quantity: "1" }]); }}>
             <option value="">Add an ingredient…</option>{ings.filter((i) => !used.has(i.id)).map((i) => <option key={i.id} value={i.id}>{i.name} ({i.unit})</option>)}
           </select>
-          <div><button onClick={save} className="btn btn-green btn-sm" disabled={lines.some((l) => !Number(l.quantity))}>Save recipe</button></div>
+          <div><Button size="sm" onClick={save}  disabled={lines.some((l) => !Number(l.quantity))}>Save recipe</Button></div>
         </div>
       )}
     </section>
@@ -199,7 +200,7 @@ function Buying({ ings, done, bad }: { ings: Ing[] } & Cb) {
     <>
       <form onSubmit={addSupplier} className={`${card} mt-5 flex max-w-md gap-2`}>
         <input className={`${field} min-w-0 flex-1`} required placeholder="New supplier" aria-label="Supplier name" value={sName} onChange={(e) => setSName(e.target.value)} />
-        <button className="btn btn-green btn-sm shrink-0">Add</button>
+        <Button size="sm" className="shrink-0">Add</Button>
       </form>
 
       <section className={`${card} mt-4`}>
@@ -217,7 +218,7 @@ function Buying({ ings, done, bad }: { ings: Ing[] } & Cb) {
             <input className={`${field} w-28`} inputMode="decimal" placeholder="Cost GH₵" aria-label="Unit cost" value={l.cost} onChange={(e) => setDraft({ ...draft, lines: draft.lines.map((x, j) => (j === i ? { ...x, cost: e.target.value.replace(/[^\d.]/g, "") } : x)) })} />
           </div>
         ))}
-        <button onClick={createPO} disabled={!draft.supplier || !draft.lines.length || draft.lines.some((l) => !Number(l.quantity) || l.cost === "")} className="btn btn-green btn-sm mt-3">Save draft</button>
+        <Button size="sm" onClick={createPO} disabled={!draft.supplier || !draft.lines.length || draft.lines.some((l) => !Number(l.quantity) || l.cost === "")} className="mt-3">Save draft</Button>
       </section>
 
       <ul className="mt-4 space-y-3">
@@ -234,12 +235,12 @@ function Buying({ ings, done, bad }: { ings: Ing[] } & Cb) {
               ))}
             </ul>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              {p.status === "draft" && <button onClick={() => act(p.id, "order", {}, "Sent to the supplier.")} className="btn btn-green btn-sm">Mark as ordered</button>}
+              {p.status === "draft" && <Button size="sm" onClick={() => act(p.id, "order", {}, "Sent to the supplier.")}>Mark as ordered</Button>}
               {p.status === "ordered" && <>
                 <input className={`${field} w-40 !py-1.5`} placeholder="Supplier invoice no." aria-label="Supplier invoice number" value={inv} onChange={(e) => setInv(e.target.value)} />
-                <button onClick={() => { const lines = p.lines.filter((l) => Number(recv[l.id])).map((l) => ({ id: l.id, quantity: Number(recv[l.id]) })); act(p.id, "receive", { invoice_number: inv || undefined, lines }, "Goods received into stock."); setRecv({}); }} disabled={!p.lines.some((l) => Number(recv[l.id]))} className="btn btn-green btn-sm">Receive</button>
+                <Button size="sm" onClick={() => { const lines = p.lines.filter((l) => Number(recv[l.id])).map((l) => ({ id: l.id, quantity: Number(recv[l.id]) })); act(p.id, "receive", { invoice_number: inv || undefined, lines }, "Goods received into stock."); setRecv({}); }} disabled={!p.lines.some((l) => Number(recv[l.id]))}>Receive</Button>
               </>}
-              {(p.status === "draft" || p.status === "ordered") && <button onClick={() => act(p.id, "cancel", {}, "Order cancelled.")} className="btn btn-white btn-sm">Cancel</button>}
+              {(p.status === "draft" || p.status === "ordered") && <Button variant="outline" size="sm" onClick={() => act(p.id, "cancel", {}, "Order cancelled.")}>Cancel</Button>}
               {p.invoice_number && <span className="text-xs font-semibold text-ink/55">Invoice {p.invoice_number}</span>}
             </div>
           </li>

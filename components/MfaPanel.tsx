@@ -4,6 +4,7 @@ import { AlertCircle, Check, Copy, ShieldCheck } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
 
 const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
 
@@ -43,26 +44,26 @@ export default function MfaPanel({ required = false }: { required?: boolean }) {
         <div className="mt-3 rounded-xl border-2 border-dashed border-ink/40 bg-cream p-3">
           <p className="text-xs font-bold text-ink/70">Save these recovery codes somewhere safe. Each works once if you lose your phone. They are shown only now.</p>
           <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-sm font-bold">{codes.map((c) => <li key={c}>{c}</li>)}</ul>
-          <div className="mt-2 flex gap-2"><button onClick={copyCodes} className="btn btn-white btn-sm"><Copy size={13} /> {copied ? "Copied" : "Copy"}</button><button onClick={() => { setCodes([]); if (required) window.location.reload(); }} className="btn btn-green btn-sm"><Check size={13} /> I saved them</button></div>
+          <div className="mt-2 flex gap-2"><Button variant="outline" size="sm" onClick={copyCodes}><Copy size={13} /> {copied ? "Copied" : "Copy"}</Button><Button size="sm" onClick={() => { setCodes([]); if (required) window.location.reload(); }}><Check size={13} /> I saved them</Button></div>
         </div>
       )}
 
-      {!on && !secret && <button onClick={start} className="btn btn-green btn-sm mt-3">Set up two-step sign-in</button>}
+      {!on && !secret && <Button size="sm" onClick={start} className="mt-3">Set up two-step sign-in</Button>}
       {secret && (
         <form onSubmit={enable} className="mt-3 space-y-2">
           <p className="text-sm font-semibold">1. In your authenticator app choose &ldquo;Add account&rdquo; and enter this key (or open the link on your phone):</p>
           <p className="break-all rounded-lg bg-cream px-3 py-2 font-mono text-sm font-extrabold">{secret.secret}</p>
           <a href={secret.uri} className="text-xs font-bold text-forest underline">Open in an authenticator app</a>
           <p className="text-sm font-semibold">2. Type the 6-digit code it shows:</p>
-          <div className="flex gap-2"><input className={`${field} w-36 text-center tracking-widest`} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" aria-label="Authenticator code" value={code} onChange={(e) => setCode(e.target.value)} required /><button className="btn btn-green btn-sm">Turn on</button></div>
+          <div className="flex gap-2"><input className={`${field} w-36 text-center tracking-widest`} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" aria-label="Authenticator code" value={code} onChange={(e) => setCode(e.target.value)} required /><Button size="sm">Turn on</Button></div>
         </form>
       )}
-      {on && !required && !off.open && <button onClick={() => setOff({ ...off, open: true })} className="btn btn-white btn-sm mt-3">Turn off</button>}
+      {on && !required && !off.open && <Button variant="outline" size="sm" onClick={() => setOff({ ...off, open: true })} className="mt-3">Turn off</Button>}
       {off.open && (
         <form onSubmit={disable} className="mt-3 flex flex-wrap gap-2">
           <input className={field} type="password" required placeholder="Your password" aria-label="Your password" value={off.password} onChange={(e) => setOff({ ...off, password: e.target.value })} />
           <input className={`${field} w-36`} required placeholder="Code" aria-label="Code or recovery code" value={off.code} onChange={(e) => setOff({ ...off, code: e.target.value })} />
-          <button className="btn btn-white btn-sm">Turn off</button>
+          <Button variant="outline" size="sm">Turn off</Button>
         </form>
       )}
     </section>

@@ -5,6 +5,7 @@ import type { Attempt, AuditEvent, Order, PaymentException, Refund } from "@/lib
 import { play } from "@/lib/sounds";
 import { useSession } from "@/components/SessionProvider";
 import DisputesPanel from "@/components/DisputesPanel";
+import { Button } from "@/components/ui/button";
 
 type Pay = Attempt & { ref?: string; orderId?: string };
 type Data = { payments: Pay[]; exceptions: PaymentException[]; refunds: Refund[]; audit: AuditEvent[]; reconciliation: { verifiedMinor: number; verifiedCount: number; pendingCount: number; openExceptions: number; ordersWithoutPayment: number } };
@@ -70,8 +71,8 @@ export default function Payments() {
                 {!e.resolved && !readOnly && (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <input type="password" value={pin} onChange={(ev) => setPin(ev.target.value)} placeholder="Manager PIN" aria-label="Manager PIN" className="field !w-32 !rounded-lg !py-1.5 text-xs" />
-                    <button onClick={() => resolve(e.id, "refunded")} className="btn btn-green btn-sm !px-3 !text-[11px]">Mark refunded</button>
-                    <button onClick={() => resolve(e.id, "dismissed")} className="btn btn-white btn-sm !px-3 !text-[11px]">Dismiss</button>
+                    <Button size="sm" onClick={() => resolve(e.id, "refunded")} className="!px-3 !text-[11px]">Mark refunded</Button>
+                    <Button variant="outline" size="sm" onClick={() => resolve(e.id, "dismissed")} className="!px-3 !text-[11px]">Dismiss</Button>
                   </div>
                 )}
               </div>
@@ -88,7 +89,7 @@ export default function Payments() {
             <input type="password" value={rf.pin} onChange={(e) => setRf({ ...rf, pin: e.target.value })} placeholder="Manager PIN" aria-label="Refund manager PIN" className="field !rounded-xl !py-2 text-sm" />
             <input value={rf.reason} onChange={(e) => setRf({ ...rf, reason: e.target.value })} placeholder="Reason (required)" aria-label="Refund reason" className="field !rounded-xl !py-2 text-sm sm:col-span-2" />
           </div>
-          <button disabled={!rf.orderId} onClick={refund} className="btn btn-green btn-sm mt-3">Refund</button>
+          <Button size="sm" disabled={!rf.orderId} onClick={refund} className="mt-3">Refund</Button>
           {d.refunds.length > 0 && <ul className="mt-4 space-y-1 border-t-2 border-dashed border-ink/20 pt-3 text-xs font-semibold text-ink/65">{d.refunds.slice(0, 6).map((r) => <li key={r.id}>{r.creditNote} · {r.orderId} · {g(r.amountMinor)} · {r.reason}</li>)}</ul>}
         </section>
 

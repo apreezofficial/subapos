@@ -4,6 +4,7 @@ import { AlertCircle, Scale } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { api, ghs } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
 
 type Dispute = { id: number; status: string; reason: string | null; amount_minor: number; source: string; evidence: string | null; due_at: string | null; resolution_note: string | null; order?: { id: number; code: string } | null };
 type OrderOpt = { dbId: number; code: string };
@@ -33,7 +34,7 @@ export default function DisputesPanel({ orders }: { orders: OrderOpt[] }) {
       <form className="mt-3 flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call("/api/x/disputes", { order_id: Number(f.order), reason: f.reason })) setF({ order: "", reason: "" }); }}>
         <select className={field} required aria-label="Order" value={f.order} onChange={(e) => setF({ ...f, order: e.target.value })}><option value="">Order</option>{orders.map((o) => <option key={o.dbId} value={o.dbId}>{o.code}</option>)}</select>
         <input className={`${field} min-w-0 flex-1`} required placeholder="What the customer says" aria-label="Reason" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} />
-        <button className="btn btn-white btn-sm">Record dispute</button>
+        <Button variant="outline" size="sm">Record dispute</Button>
       </form>
       <ul className="mt-3 space-y-3">
         {rows.map((d) => (
@@ -44,8 +45,8 @@ export default function DisputesPanel({ orders }: { orders: OrderOpt[] }) {
             {["open", "evidence_submitted"].includes(d.status) && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <input className={`${field} min-w-0 flex-1 !py-1.5`} placeholder="Add evidence (collected with code, receipt, messages…)" aria-label="Evidence" value={ev[d.id] ?? ""} onChange={(e) => setEv({ ...ev, [d.id]: e.target.value })} />
-                <button disabled={!ev[d.id]} onClick={async () => { if (await call(`/api/x/disputes/${d.id}/evidence`, { evidence: ev[d.id] })) setEv({ ...ev, [d.id]: "" }); }} className="btn btn-white btn-sm">Add</button>
-                {canResolve && <><button onClick={() => call(`/api/x/disputes/${d.id}/resolve`, { outcome: "won" })} className="btn btn-green btn-sm">We won</button><button onClick={() => call(`/api/x/disputes/${d.id}/resolve`, { outcome: "lost" })} className="btn btn-white btn-sm">We lost</button></>}
+                <Button variant="outline" size="sm" disabled={!ev[d.id]} onClick={async () => { if (await call(`/api/x/disputes/${d.id}/evidence`, { evidence: ev[d.id] })) setEv({ ...ev, [d.id]: "" }); }}>Add</Button>
+                {canResolve && <><Button size="sm" onClick={() => call(`/api/x/disputes/${d.id}/resolve`, { outcome: "won" })}>We won</Button><Button variant="outline" size="sm" onClick={() => call(`/api/x/disputes/${d.id}/resolve`, { outcome: "lost" })}>We lost</Button></>}
               </div>
             )}
           </li>

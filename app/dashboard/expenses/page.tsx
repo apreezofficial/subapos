@@ -4,6 +4,7 @@ import { AlertCircle, Check, Download } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { api, ghs, toMinor } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
 
 type Cat = { id: number; name: string };
 type Exp = { id: number; description: string; amount_minor: number; incurred_on: string; status: string; paid_at: string | null; paid_method: string | null; decision_note: string | null; attachment_url: string | null; category?: { name: string }; supplier?: { name: string } | null; created_by: number | null };
@@ -52,7 +53,7 @@ export default function Expenses() {
     <div className="p-4 sm:p-7">
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Expenses</h1><p className="mt-1 text-sm font-medium text-ink/60">Record a bill, get it approved, mark it paid. Only the owner or a manager approves.</p></div>
-        {role !== "stock" && <button onClick={() => window.location.assign("/api/x/expenses/export")} className="btn btn-white btn-sm"><Download size={14} /> Export CSV</button>}
+        {role !== "stock" && <Button variant="outline" size="sm" onClick={() => window.location.assign("/api/x/expenses/export")}><Download size={14} /> Export CSV</Button>}
       </div>
 
       {err && <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p>}
@@ -70,9 +71,9 @@ export default function Expenses() {
         <input className={field} required inputMode="decimal" placeholder="Amount GH₵" aria-label="Amount" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.]/g, "") })} />
         <input className={field} required type="date" aria-label="Date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
         <input className={`${field} sm:col-span-2 xl:col-span-4`} type="url" placeholder="Link to the receipt (optional)" aria-label="Receipt link" value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} />
-        <button className="btn btn-green btn-sm" disabled={!f.category || !Number(f.amount)}>Record expense</button>
+        <Button size="sm"  disabled={!f.category || !Number(f.amount)}>Record expense</Button>
       </form>
-      {role !== "stock" && <form onSubmit={addCat} className="mt-3 flex max-w-sm gap-2"><input className={`${field} min-w-0 flex-1`} placeholder="New category" aria-label="New category" value={newCat} onChange={(e) => setNewCat(e.target.value)} required /><button className="btn btn-white btn-sm shrink-0">Add category</button></form>}
+      {role !== "stock" && <form onSubmit={addCat} className="mt-3 flex max-w-sm gap-2"><input className={`${field} min-w-0 flex-1`} placeholder="New category" aria-label="New category" value={newCat} onChange={(e) => setNewCat(e.target.value)} required /><Button variant="outline" size="sm" className="shrink-0">Add category</Button></form>}
 
       <div className="mt-5"><select className={field} aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option><option value="pending">Waiting approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
 
@@ -90,10 +91,10 @@ export default function Expenses() {
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {x.status === "pending" && canDecide && (reject?.id === x.id ? (
                 <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); decide(x.id, "rejected", reject.note); }}>
-                  <input className={`${field} !py-1.5`} required placeholder="Why?" aria-label="Reason for rejecting" value={reject.note} onChange={(e) => setReject({ id: x.id, note: e.target.value })} /><button className="btn btn-white btn-sm">Reject</button>
+                  <input className={`${field} !py-1.5`} required placeholder="Why?" aria-label="Reason for rejecting" value={reject.note} onChange={(e) => setReject({ id: x.id, note: e.target.value })} /><Button variant="outline" size="sm">Reject</Button>
                 </form>
-              ) : <><button onClick={() => decide(x.id, "approved")} className="btn btn-green btn-sm">Approve</button><button onClick={() => setReject({ id: x.id, note: "" })} className="btn btn-white btn-sm">Reject</button></>)}
-              {x.status === "approved" && !x.paid_at && canPay && ["cash", "momo", "bank", "card"].map((m) => <button key={m} onClick={() => pay(x.id, m)} className="btn btn-white btn-sm !px-3 !text-xs">Paid by {m}</button>)}
+              ) : <><Button size="sm" onClick={() => decide(x.id, "approved")}>Approve</Button><Button variant="outline" size="sm" onClick={() => setReject({ id: x.id, note: "" })}>Reject</Button></>)}
+              {x.status === "approved" && !x.paid_at && canPay && ["cash", "momo", "bank", "card"].map((m) => <Button variant="outline" size="sm" key={m} onClick={() => pay(x.id, m)} className="!px-3 !text-xs">Paid by {m}</Button>)}
             </div>
           </li>
         ))}

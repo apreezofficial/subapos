@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Download, Minus, Plus, Printer } from "lucide-react";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
 
 
 function Card({ url, table, size, token, slug }: { url: string; table: number; size: number; token?: string; slug: string }) {
@@ -63,8 +64,8 @@ export default function QrPage() {
             ))}
           </div>
           {sheet ? <label className="flex items-center gap-2 text-sm font-bold">Tables {stepper(count, setCount, 1, 60, "Tables")}</label> : <label className="flex items-center gap-2 text-sm font-bold">Table {stepper(table, setTable, 1, 99, "Table")}</label>}
-          <button onClick={() => window.print()} className="btn btn-green btn-sm"><Printer size={15} /> Print</button>
-          {!sheet && <button onClick={download} className="btn btn-white btn-sm"><Download size={15} /> Download SVG</button>}
+          <Button size="sm" onClick={() => window.print()}><Printer size={15} /> Print</Button>
+          {!sheet && <Button variant="outline" size="sm" onClick={download}><Download size={15} /> Download SVG</Button>}
         </div>
         <p className="mt-3 break-all text-xs font-medium text-ink/45">Each code links to {url || "…"} with a signed table token. It cannot be edited to another table.</p>
       </div>

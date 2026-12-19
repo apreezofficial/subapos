@@ -4,6 +4,7 @@ import { AlertCircle, Check } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { api } from "@/lib/api";
 import MfaPanel from "@/components/MfaPanel";
+import { Button } from "@/components/ui/button";
 
 type Win = { open: string; close: string };
 type Hours = Record<string, Win[] | Record<string, Win[]>>;
@@ -80,7 +81,7 @@ export default function Settings() {
                   {w.map((x, i) => (
                     <span key={i} className="flex items-center gap-1"><input type="time" className={`${field} !py-1.5`} aria-label={`${label} opens`} value={x.open} onChange={(e) => setDay(k, w.map((y, j) => (j === i ? { ...y, open: e.target.value } : y)))} />–<input type="time" className={`${field} !py-1.5`} aria-label={`${label} closes`} value={x.close} onChange={(e) => setDay(k, w.map((y, j) => (j === i ? { ...y, close: e.target.value } : y)))} /><button type="button" aria-label="Remove" onClick={() => setDay(k, w.filter((_, j) => j !== i))} className="px-1 text-lg font-bold text-ink/50">×</button></span>
                   ))}
-                  {w.length < 3 && <button type="button" onClick={() => setDay(k, [...w, { open: "09:00", close: "21:00" }])} className="btn btn-white btn-sm !px-3 !text-[11px]">+ Add hours</button>}
+                  {w.length < 3 && <Button variant="outline" size="sm" type="button" onClick={() => setDay(k, [...w, { open: "09:00", close: "21:00" }])} className="!px-3 !text-[11px]">+ Add hours</Button>}
                 </div>
               );
             })}
@@ -93,10 +94,10 @@ export default function Settings() {
                 <input type="date" className={`${field} !py-1.5`} aria-label="Date" value={hol.date} onChange={(e) => setHol({ ...hol, date: e.target.value })} />
                 <input type="time" className={`${field} !py-1.5`} aria-label="Opens (leave empty to close all day)" value={hol.from} onChange={(e) => setHol({ ...hol, from: e.target.value })} />
                 <input type="time" className={`${field} !py-1.5`} aria-label="Closes" value={hol.to} onChange={(e) => setHol({ ...hol, to: e.target.value })} />
-                <button type="button" disabled={!hol.date} onClick={() => { setHolidays({ ...holidays, [hol.date]: hol.from && hol.to ? [{ open: hol.from, close: hol.to }] : [] }); setHol({ date: "", from: "", to: "" }); }} className="btn btn-white btn-sm">Add day</button>
+                <Button variant="outline" size="sm" type="button" disabled={!hol.date} onClick={() => { setHolidays({ ...holidays, [hol.date]: hol.from && hol.to ? [{ open: hol.from, close: hol.to }] : [] }); setHol({ date: "", from: "", to: "" }); }}>Add day</Button>
               </div>
             </div>
-            <button type="button" onClick={() => save({ opening_hours: { ...weekly, holidays } }, "Opening hours saved.")} className="btn btn-green btn-sm">Save opening hours</button>
+            <Button size="sm" type="button" onClick={() => save({ opening_hours: { ...weekly, holidays } }, "Opening hours saved.")}>Save opening hours</Button>
           </div>
         )}
       </section>
@@ -119,7 +120,7 @@ export default function Settings() {
         <p className="mt-1 text-xs font-medium text-ink/55">Ask your accountant for the rates. &ldquo;Included&rdquo; means your menu prices already contain the tax; &ldquo;added&rdquo; puts it on top at checkout. Each order keeps the tax that applied on the day. To change a rate, end the old rule and add a new one.</p>
         <ul className="mt-3 divide-y-2 divide-dashed divide-ink/15 text-sm">
           {taxes.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-center gap-x-3 py-2"><b>{t.name}</b><span>{(t.rate_bps / 100).toFixed(2)}% {t.inclusive ? "included" : "added"}</span><span className="text-xs font-semibold text-ink/55">from {t.effective_from.slice(0, 10)}{t.effective_to ? ` to ${t.effective_to.slice(0, 10)}` : ""}</span>{!t.effective_to && <button onClick={() => endTax(t.id)} className="btn btn-white btn-sm ml-auto !px-3 !text-[11px]">End today</button>}</li>
+            <li key={t.id} className="flex flex-wrap items-center gap-x-3 py-2"><b>{t.name}</b><span>{(t.rate_bps / 100).toFixed(2)}% {t.inclusive ? "included" : "added"}</span><span className="text-xs font-semibold text-ink/55">from {t.effective_from.slice(0, 10)}{t.effective_to ? ` to ${t.effective_to.slice(0, 10)}` : ""}</span>{!t.effective_to && <Button variant="outline" size="sm" onClick={() => endTax(t.id)} className="ml-auto !px-3 !text-[11px]">End today</Button>}</li>
           ))}
           {!taxes.length && <li className="py-2 text-xs font-semibold text-ink/50">No tax rules. Orders carry no tax.</li>}
         </ul>
@@ -128,7 +129,7 @@ export default function Settings() {
           <input className={`${field} w-24`} required inputMode="decimal" placeholder="Rate %" aria-label="Rate in percent" value={tx.rate} onChange={(e) => setTx({ ...tx, rate: e.target.value.replace(/[^\d.]/g, "") })} />
           <select className={field} aria-label="Included or added" value={tx.inclusive} onChange={(e) => setTx({ ...tx, inclusive: e.target.value })}><option value="true">Included in prices</option><option value="false">Added at checkout</option></select>
           <input className={field} type="date" required aria-label="Starts on" value={tx.from} onChange={(e) => setTx({ ...tx, from: e.target.value })} />
-          <button className="btn btn-green btn-sm">Add rule</button>
+          <Button size="sm">Add rule</Button>
         </form>
       </section>
 

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
 import Logo from "@/components/Logo";
 import { play } from "@/lib/sounds";
+import { Button } from "@/components/ui/button";
 
 function LoginForm() {
   const next = useSearchParams().get("next");
@@ -60,7 +61,7 @@ function LoginForm() {
               </>
             )}
             {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
-            <button disabled={busy || (challenge ? !code : !email || !password)} className="btn btn-green w-full !py-3.5" data-sound="off"><LogIn size={16} /> {busy ? "Signing in…" : challenge ? "Verify and sign in" : "Sign in"}</button>
+            <Button disabled={busy || (challenge ? !code : !email || !password)} className="w-full !py-3.5" data-sound="off"><LogIn size={16} /> {busy ? "Signing in…" : challenge ? "Verify and sign in" : "Sign in"}</Button>
             {challenge && <button type="button" onClick={() => { setChallenge(""); setCode(""); setErr(""); }} className="w-full text-center text-sm font-bold text-ink/60 underline">Back</button>}
           </form>
         )}

@@ -509,7 +509,7 @@ export default function Terminal() {
                   <div className="mt-4 rounded-2xl border-2 border-dashed border-ink/40 bg-cream p-3 text-left">
                     <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/60"><FlaskConical size={12} /> Sandbox gateway · no real money</p>
                     <div className="mt-2 grid grid-cols-3 gap-1.5">
-                      {[["approve", "Approve"], ["decline", "Decline"], ["approve_wrong_amount", "Wrong amt"]].map(([a, l]) => <button key={a} data-sound="off" onClick={() => sandbox(a)} className="btn btn-white btn-sm !px-1 !text-[11px]">{l}</button>)}
+                      {[["approve", "Approve"], ["decline", "Decline"], ["approve_wrong_amount", "Wrong amt"]].map(([a, l]) => <Button variant="outline" size="sm" key={a} data-sound="off" onClick={() => sandbox(a)} className="!px-1 !text-[11px]">{l}</Button>)}
                     </div>
                   </div>
                 )}

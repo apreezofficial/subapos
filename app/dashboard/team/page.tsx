@@ -4,6 +4,7 @@ import { AlertCircle, Check, Copy, KeyRound, MailPlus, X } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { useSession } from "@/components/SessionProvider";
 import { roleLabel } from "@/lib/roles";
+import { Button } from "@/components/ui/button";
 
 type Member = { id: number; name: string; email: string; phone: string | null; role: string; branch_id: number | null; is_active: boolean };
 type Invite = { id: number; name: string | null; email: string; role: string; branch_id: number | null; expires_at: string };
@@ -71,14 +72,14 @@ export default function Team() {
             <option value="">All branches</option>
             {d?.branches.filter((b) => b.is_active).map((b) => <option key={b.id} value={b.id}>{b.name} only</option>)}
           </select>
-          <button className="btn btn-green btn-sm sm:col-span-2 xl:col-span-4 xl:w-fit">Create invitation</button>
+          <Button size="sm" className="sm:col-span-2 xl:col-span-4 xl:w-fit">Create invitation</Button>
         </form>
         {link && (
           <div className="mt-4 rounded-xl border-2 border-dashed border-ink/40 bg-cream p-3">
             <p className="text-xs font-bold text-ink/60">Send this link to them. It works once and expires in 7 days. It is shown only now.</p>
             <div className="mt-2 flex items-center gap-2">
               <input readOnly value={link} aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} className="w-full min-w-0 rounded-lg border-2 border-ink bg-white px-2 py-1.5 font-mono text-xs" />
-              <button type="button" onClick={copy} className="btn btn-white btn-sm shrink-0"><Copy size={14} /> {copied ? "Copied" : "Copy"}</button>
+              <Button variant="outline" size="sm" type="button" onClick={copy} className="shrink-0"><Copy size={14} /> {copied ? "Copied" : "Copy"}</Button>
             </div>
           </div>
         )}
@@ -92,7 +93,7 @@ export default function Team() {
               <li key={i.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                 <span className="min-w-0 flex-1"><b>{i.name || i.email}</b> <span className="text-ink/55">{i.name ? i.email : ""} · {roleLabel(i.role)} · {branchName_(i.branch_id)}</span></span>
                 <span className="text-xs font-semibold text-ink/50">Expires {new Date(i.expires_at).toLocaleDateString()}</span>
-                <button onClick={() => call(`/api/team/invitations/${i.id}`, "DELETE", undefined, "Invitation cancelled.")} className="btn btn-white btn-sm !px-3 !text-[11px]"><X size={12} /> Cancel</button>
+                <Button variant="outline" size="sm" onClick={() => call(`/api/team/invitations/${i.id}`, "DELETE", undefined, "Invitation cancelled.")} className="!px-3 !text-[11px]"><X size={12} /> Cancel</Button>
               </li>
             ))}
           </ul>
@@ -119,13 +120,13 @@ export default function Team() {
                   {d.branches.filter((b) => b.is_active || b.id === m.branch_id).map((b) => <option key={b.id} value={b.id}>{b.name} only</option>)}
                 </select>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => call(`/api/team/${m.id}`, "PUT", { is_active: !m.is_active }, m.is_active ? "Access turned off." : "Access turned on.")} className="btn btn-white btn-sm !px-3 !text-xs">{m.is_active ? "Turn off" : "Turn on"}</button>
-                  <button onClick={() => setPw(pw?.id === m.id ? null : { id: m.id, value: "" })} className="btn btn-white btn-sm !px-3 !text-xs"><KeyRound size={13} /> New password</button>
+                  <Button variant="outline" size="sm" onClick={() => call(`/api/team/${m.id}`, "PUT", { is_active: !m.is_active }, m.is_active ? "Access turned off." : "Access turned on.")} className="!px-3 !text-xs">{m.is_active ? "Turn off" : "Turn on"}</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPw(pw?.id === m.id ? null : { id: m.id, value: "" })} className="!px-3 !text-xs"><KeyRound size={13} /> New password</Button>
                 </div>
                 {pw?.id === m.id && (
                   <form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call(`/api/team/${m.id}/password`, "POST", { password: pw.value }, "Password changed. They were signed out.")) setPw(null); }}>
                     <input className={field} type="text" autoComplete="off" minLength={8} required placeholder="At least 8 characters" aria-label={`New password for ${m.name}`} value={pw.value} onChange={(e) => setPw({ id: m.id, value: e.target.value })} />
-                    <button className="btn btn-green btn-sm shrink-0">Save</button>
+                    <Button size="sm" className="shrink-0">Save</Button>
                   </form>
                 )}
               </div>
@@ -144,7 +145,7 @@ export default function Team() {
         </ul>
         <form className="mt-3 flex max-w-md gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call("/api/branches", "POST", { name: branchName }, "Branch added.")) setBranchName(""); }}>
           <input className={field} required placeholder="New branch name" aria-label="New branch name" value={branchName} onChange={(e) => setBranchName(e.target.value)} />
-          <button className="btn btn-green btn-sm shrink-0">Add</button>
+          <Button size="sm" className="shrink-0">Add</Button>
         </form>
       </section>
     </div>

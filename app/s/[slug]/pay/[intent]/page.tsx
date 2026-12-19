@@ -4,6 +4,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, Clock, CreditCard, FlaskConical, Loader2, ShieldCheck, Smartphone, XCircle } from "lucide-react";
 import { play } from "@/lib/sounds";
+import { Button } from "@/components/ui/button";
 
 type State = {
   intent: { id: string; status: "awaiting_payment" | "pending" | "paid" | "failed" | "expired" | "quarantined"; totalMinor: number; expiresAt: number; orderId?: string };
@@ -128,8 +129,8 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
             {failed && <p className="mb-3 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold"><XCircle size={16} /> That payment didn&apos;t go through. You were not charged for this order. Try again.</p>}
             <p className="mb-3 text-sm font-bold">{failed ? "Choose how to retry" : "Choose how to pay"}</p>
             <div className="grid gap-2">
-              <button disabled={busy} onClick={() => start("momo")} className="btn btn-green"><Smartphone size={16} /> Mobile money</button>
-              <button disabled={busy} onClick={() => start("card")} className="btn btn-white"><CreditCard size={16} /> Card</button>
+              <Button disabled={busy} onClick={() => start("momo")}><Smartphone size={16} /> Mobile money</Button>
+              <Button variant="outline" disabled={busy} onClick={() => start("card")}><CreditCard size={16} /> Card</Button>
             </div>
             <p className="mt-3 text-center text-xs font-bold text-ink/50">Expires in {mm}:{ss}</p>
           </div>
@@ -161,7 +162,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
             <p className="mt-1 text-xs font-medium text-ink/55">Play the payment provider to see how the server verifies each case.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {[["approve", "Approve"], ["decline", "Decline"], ["approve_wrong_amount", "Wrong amount"], ["replay", "Duplicate webhooks"], ["forged", "Forged webhook"], ["approve_late", "Approve after expiry"]].map(([a, l]) => (
-                <button key={a} disabled={busy} onClick={() => sandbox(a)} className="btn btn-white btn-sm !px-2 !text-[11px]">{l}</button>
+                <Button variant="outline" size="sm" key={a} disabled={busy} onClick={() => sandbox(a)} className="!px-2 !text-[11px]">{l}</Button>
               ))}
             </div>
           </div>

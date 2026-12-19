@@ -4,6 +4,7 @@ import { AlertCircle, Check, Receipt } from "lucide-react";
 import { play } from "@/lib/sounds";
 import MfaPanel from "@/components/MfaPanel";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
 
 type Tenant = { id: number; name: string; slug: string; type: string; city: string | null; plan_key: string; billing_cycle: string; status: string; accepting_orders: boolean; trial_ends_at: string | null; period_ends_at: string | null; suspended_reason: string | null; users: number; branches: number; orders_30d: number; sales_30d_minor: number };
 type Plan = { id: number; key: string; name: string; description: string | null; price_monthly_minor: number | null; price_yearly_minor: number | null; max_branches: number | null; is_active: boolean };
@@ -119,11 +120,11 @@ export default function Platform() {
                   </div>
                   <p className="text-xs font-semibold text-ink/55">{t.trial_ends_at ? `Trial ends ${new Date(t.trial_ends_at).toLocaleDateString()}. ` : ""}{t.period_ends_at ? `Paid until ${new Date(t.period_ends_at).toLocaleDateString()}. ` : ""}Taking orders: {t.accepting_orders ? "yes" : "no"}.</p>
                   {t.status === "suspended" ? (
-                    <button onClick={() => call(`/api/platform/tenants/${t.id}/reactivate`, "POST", undefined, "Reactivated.")} className="btn btn-green btn-sm">Reactivate</button>
+                    <Button size="sm" onClick={() => call(`/api/platform/tenants/${t.id}/reactivate`, "POST", undefined, "Reactivated.")}>Reactivate</Button>
                   ) : (
                     <form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call(`/api/platform/tenants/${t.id}/suspend`, "POST", { reason }, "Suspended. New orders are stopped.")) setReason(""); }}>
                       <input className={`${field} min-w-0 flex-1`} required placeholder="Reason for suspending" aria-label="Reason for suspending" value={reason} onChange={(e) => setReason(e.target.value)} />
-                      <button className="btn btn-white btn-sm shrink-0 !text-red-700">Suspend</button>
+                      <Button variant="outline" size="sm" className="shrink-0 !text-red-700">Suspend</Button>
                     </form>
                   )}
                 </div>
@@ -134,7 +135,7 @@ export default function Platform() {
                     <input className={`${field} w-28`} required inputMode="decimal" placeholder="Amount GH₵" aria-label="Invoice amount" value={inv.amount} onChange={(e) => setInv({ ...inv, amount: e.target.value.replace(/[^\d.]/g, "") })} />
                     <input className={field} type="date" aria-label="Due date" value={inv.due} onChange={(e) => setInv({ ...inv, due: e.target.value })} />
                     <input className={field} type="date" aria-label="Period end" value={inv.end} onChange={(e) => setInv({ ...inv, end: e.target.value })} />
-                    <button className="btn btn-green btn-sm">Create</button>
+                    <Button size="sm">Create</Button>
                   </form>
                   <ul className="divide-y-2 divide-dashed divide-ink/15 text-sm">
                     {invoices.map((i) => (
@@ -142,8 +143,8 @@ export default function Platform() {
                         <span className="min-w-0 flex-1 font-bold">{i.reference} <span className="font-semibold text-ink/55">{ghs(i.amount_minor)}{i.due_at ? ` · due ${i.due_at.slice(0, 10)}` : ""}</span></span>
                         <span className="text-xs font-extrabold capitalize">{i.status}</span>
                         {i.status === "open" && <>
-                          <button onClick={async () => { if (await call(`/api/platform/invoices/${i.id}/paid`, "POST", undefined, "Marked paid.")) refreshInvoices(t.id); }} className="btn btn-green btn-sm !px-3 !text-[11px]">Mark paid</button>
-                          <button onClick={async () => { if (await call(`/api/platform/invoices/${i.id}/void`, "POST", undefined, "Invoice voided.")) refreshInvoices(t.id); }} className="btn btn-white btn-sm !px-3 !text-[11px]">Void</button>
+                          <Button size="sm" onClick={async () => { if (await call(`/api/platform/invoices/${i.id}/paid`, "POST", undefined, "Marked paid.")) refreshInvoices(t.id); }} className="!px-3 !text-[11px]">Mark paid</Button>
+                          <Button variant="outline" size="sm" onClick={async () => { if (await call(`/api/platform/invoices/${i.id}/void`, "POST", undefined, "Invoice voided.")) refreshInvoices(t.id); }} className="!px-3 !text-[11px]">Void</Button>
                         </>}
                       </li>
                     ))}
@@ -171,7 +172,7 @@ export default function Platform() {
               <label className="block text-xs font-bold">Monthly price GH₵<input name="monthly" inputMode="decimal" defaultValue={p.price_monthly_minor === null ? "" : p.price_monthly_minor / 100} className={`${field} mt-1 w-full`} /></label>
               <label className="block text-xs font-bold">Yearly price GH₵<input name="yearly" inputMode="decimal" defaultValue={p.price_yearly_minor === null ? "" : p.price_yearly_minor / 100} className={`${field} mt-1 w-full`} /></label>
               <label className="block text-xs font-bold">Branches allowed<input name="branches" inputMode="numeric" defaultValue={p.max_branches ?? ""} className={`${field} mt-1 w-full`} /></label>
-              <button className="btn btn-green btn-sm">Save</button>
+              <Button size="sm">Save</Button>
             </form>
           ))}
         </div>

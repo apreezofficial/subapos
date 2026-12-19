@@ -4,6 +4,7 @@ import { ExternalLink, Upload } from "lucide-react";
 import type { MenuItem, StoreSettings } from "@/lib/db";
 import Storefront from "@/app/s/[slug]/Storefront";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
 
 const COLORS = ["#0c513f", "#ff884d", "#8c77ec", "#e11d8f", "#0ea5e9", "#0b130f"];
 const HEADERS = [
@@ -103,7 +104,7 @@ export default function Builder() {
         </select>
         {draft && <p className="mt-6 rounded-xl bg-butter px-3 py-2 text-xs font-bold">You have an unpublished draft. The live page still shows the last published version.</p>}
         <div className="mt-6 grid grid-cols-2 gap-2">
-          <button onClick={saveDraft} className="btn btn-white">Save draft</button>
+          <Button variant="outline" onClick={saveDraft}>Save draft</Button>
           <button onClick={publish} className={`btn ${saved ? "btn-white" : "btn-sun"}`}>{saved ? "Published" : "Publish"}</button>
         </div>
         {draft && <button onClick={discard} className="mt-2 w-full text-center text-xs font-bold text-ink/55 underline">Discard the draft</button>}
