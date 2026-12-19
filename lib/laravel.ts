@@ -92,7 +92,7 @@ export async function lvStoreData(slug: string) {
   const item = (p: any, extra = false) => ({ id: String(p.id), name: p.name, soldOut: !!p.sold_out, price: Number(p.price), category: extra ? "Extras" : cats.get(p.category_id) ?? "Menu", image: p.image_url ?? "", description: p.description ?? "", barcode: p.barcode ?? undefined, station: p.station ?? undefined });
   const s = r.data.store;
   return {
-    store: { slug: s.slug as string, name: s.name as string, logo: (s.logo_url ?? "") as string, headerImage: (s.header_image_url ?? "") as string, primaryColor: (s.primary_color ?? "#0c513f") as string, headingFont: (s.heading_font ?? "sans") as "sans" | "serif" | "mono", type: s.type as "restaurant" | "retail" | "cafe", acceptingOrders: s.accepting_orders !== false, orderingMessage: (s.ordering_message ?? "") as string, prepMinutes: Number(s.prep_minutes) || undefined, reservationsEnabled: !!s.reservations_enabled },
+    store: { slug: s.slug as string, name: s.name as string, logo: (s.logo_url ?? "") as string, headerImage: (s.header_image_url ?? "") as string, primaryColor: (s.primary_color ?? "#0c513f") as string, headingFont: (s.heading_font ?? "sans") as "sans" | "serif" | "mono", type: s.type as "restaurant" | "retail" | "cafe", acceptingOrders: s.accepting_orders !== false, orderingMessage: (s.ordering_message ?? "") as string, prepMinutes: Number(s.prep_minutes) || undefined, reservationsEnabled: !!s.reservations_enabled, spinEnabled: !!s.spin_enabled },
     menu: [...(r.data.products ?? []).map((p: any) => item(p)), ...(r.data.extras ?? []).map((p: any) => item(p, true))],
   };
 }

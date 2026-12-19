@@ -10,10 +10,10 @@ const cards = [
   ["kitchen", ChefHat, "Kitchen & ready screen", "Orders hit the kitchen the second they're sent.", "from-leaf to-forest"],
   ["qr-ordering", QrCode, "QR & tablet ordering", "Guests scan, browse and order from their phone.", "from-grape to-sky"],
   ["online-orders", Store, "Online orders", "Your own storefront with checkout and tracking.", "from-sun to-tangerine"],
-  ["loyalty", Gift, "Loyalty & games", "Points, codes and Spin-It rewards.", "from-[#e11d8f] to-blush"],
+  ["loyalty", Gift, "Loyalty & games", "Points, codes and Spin-It rewards.", "from-forest to-leaf"],
   ["inventory", Package, "Inventory", "Stock, barcodes and products, live.", "from-forest to-leaf"],
   ["receipts", ReceiptText, "Receipts & invoices", "Branded, with the full tax breakdown.", "from-sky to-grape"],
-  ["reports", BarChart3, "Reports & audit logs", "Real-time sales and a record of every action.", "from-tangerine to-[#e11d8f]"],
+  ["reports", BarChart3, "Reports & audit logs", "Real-time sales and a record of every action.", "from-sun to-tangerine"],
   ["offline", CloudOff, "Works offline", "No internet? No wahala. It syncs later.", "from-night-2 to-forest"],
   ["whatsapp-ai", Bot, "WhatsApp AI agent", "Takes orders and answers questions, 24/7.", "from-leaf to-sun"],
 ] as const;

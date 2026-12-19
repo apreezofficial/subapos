@@ -4,7 +4,7 @@ import { Star, X } from "lucide-react";
 import { SPIN_PRIZES } from "@/lib/prizes";
 import { play } from "@/lib/sounds";
 
-const COLORS = ["#16b3a0", "#ff884d", "#8c77ec", "#ffc501"];
+const COLORS = ["#0c513f", "#ffc501", "#f1f3ef", "#08382b"]; // the brand palette: forest, gold, paper, deep green
 
 export default function SpinWheel({ onClose, slug }: { onClose: () => void; slug: string }) {
   const [rot, setRot] = useState(0);

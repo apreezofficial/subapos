@@ -18,6 +18,8 @@ export type StoreSettings = {
   prepMinutes?: number;
   /** The restaurant takes table requests on its page. */
   reservationsEnabled?: boolean;
+  /** The owner has turned the Spin-It game on. Off by default. */
+  spinEnabled?: boolean;
 };
 
 /** Order lifecycle. "placed" means paid and queued (the PRD's paid_queued). Unpaid orders never exist. */

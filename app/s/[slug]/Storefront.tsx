@@ -59,7 +59,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
           {!preview && (
             <div className="flex w-full gap-2 sm:w-auto">
               <SoundToggle className="!h-[38px] !w-[38px] shrink-0" />
-              <Button size="sm" onClick={() => setSpin(true)} className="flex-1 sm:flex-none bg-sun text-ink hover:bg-sun/90"><Gift size={15} /> Play &amp; win</Button>
+              {store.spinEnabled && <Button size="sm" onClick={() => setSpin(true)} className="flex-1 sm:flex-none bg-sun text-ink hover:bg-sun/90"><Gift size={15} /> Play &amp; win</Button>}
             </div>
           )}
         </Card>
@@ -134,7 +134,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
         </Link>
       )}
       {open && <ProductModal item={open} extras={extras} brand={brand} onClose={() => setOpen(null)} onAdd={(ids) => !preview && addMany(ids)} />}
-      {spin && <SpinWheel onClose={() => setSpin(false)} slug={store.slug} />}
+      {spin && store.spinEnabled && <SpinWheel onClose={() => setSpin(false)} slug={store.slug} />}
     </div>
   );
 }

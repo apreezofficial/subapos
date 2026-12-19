@@ -81,7 +81,7 @@ export default function Setup() {
       {/* Left: story panel */}
       <aside className="relative hidden overflow-hidden bg-forest p-10 text-white lg:flex lg:flex-col">
         <div className="drift absolute -left-16 top-1/3 h-64 w-64 rounded-full bg-tangerine" />
-        <div className="drift absolute -right-10 bottom-20 h-52 w-52 rounded-full bg-[#c4f23a]" style={{ animationDelay: "-3s" }} />
+        <div className="drift absolute -right-10 bottom-20 h-52 w-52 rounded-full bg-forest/10" style={{ animationDelay: "-3s" }} />
         <div className="drift absolute right-16 top-16 h-16 w-16 rounded-3xl bg-sky" style={{ animationDelay: "-5s" }} />
         <Link href="/" className="relative"><Logo dark /></Link>
         <div className="relative mt-auto">

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 
 type Win = { open: string; close: string };
 type Hours = Record<string, Win[] | Record<string, Win[]>>;
-type Ordering = { orders_paused: boolean; opening_hours: Hours | null; timezone: string; prep_minutes: number; max_active_orders: number | null; reservations_enabled: boolean; reservation_lead_minutes: number; reservation_max_days: number; reservation_minutes: number; cancellation_policy: string | null; state: { open: boolean; reason: string | null }; open_now: boolean };
+type Ordering = { spin_enabled?: boolean; orders_paused: boolean; opening_hours: Hours | null; timezone: string; prep_minutes: number; max_active_orders: number | null; reservations_enabled: boolean; reservation_lead_minutes: number; reservation_max_days: number; reservation_minutes: number; cancellation_policy: string | null; state: { open: boolean; reason: string | null }; open_now: boolean };
 type Tax = { id: number; name: string; rate_bps: number; inclusive: boolean; effective_from: string; effective_to: string | null };
 
 const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
@@ -101,6 +101,12 @@ export default function Settings() {
             <Button size="sm" type="button" onClick={() => save({ opening_hours: { ...weekly, holidays } }, "Opening hours saved.")}>Save opening hours</Button>
           </div>
         )}
+      </section>
+
+      <section className={`${card} mt-4`}>
+        <h2 className="font-extrabold">Spin-It game</h2>
+        <p className="mt-1 text-xs font-medium text-ink/55">A reward wheel customers can spin after ordering. It is off until you turn it on. Prizes are set by the server and each one is used once.</p>
+        <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={!!o.spin_enabled} onChange={(e) => save({ spin_enabled: e.target.checked }, e.target.checked ? "Spin-It is on your storefront now." : "Spin-It is off.")} /> Show the Spin-It game on my storefront</label>
       </section>
 
       <section className={`${card} mt-4`}>

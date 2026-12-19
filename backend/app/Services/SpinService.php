@@ -16,6 +16,7 @@ class SpinService
     /** @return array{prize: SpinPrize, token: ?string} */
     public function spin(Business $business): array
     {
+        abort_unless($business->spin_enabled, 404, 'The spin game is not on.');
         $prizes = $business->spinPrizes()->get();
         abort_if($prizes->isEmpty(), 404, 'No prizes configured.');
 
@@ -42,7 +43,7 @@ class SpinService
     /** Validates and consumes a reward token. Returns ['kind' => ..., 'value' => ...] or null. */
     public function redeem(Business $business, ?string $token): ?array
     {
-        if (! $token) return null;
+        if (! $token || ! $business->spin_enabled) return null;
         try {
             $p = json_decode(Crypt::decryptString($token), true, 512, JSON_THROW_ON_ERROR);
         } catch (\Throwable) {

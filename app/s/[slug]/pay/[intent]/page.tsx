@@ -101,7 +101,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-night p-4">
       <div className="drift absolute -left-20 top-10 h-72 w-72 rounded-full bg-tangerine" />
-      <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-[#c4f23a]" style={{ animationDelay: "-4s" }} />
+      <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-forest/10" style={{ animationDelay: "-4s" }} />
 
       <Card className="pop relative w-full max-w-md p-7 shadow-[8px_8px_0_#ffc501] p-4">
         <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-forest"><ShieldCheck size={13} /> Secure payment</p>

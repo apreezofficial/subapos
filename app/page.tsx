@@ -1,5 +1,5 @@
 import { DotPattern } from "@/components/ui/dot-pattern";
-import { AnimatedGradientText } from "@/components/ui/animated-gradient-text";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,7 +20,7 @@ export default function Home() {
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-cream to-transparent" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div className="min-w-0">
-            <div className="rise mb-6 inline-flex"><AnimatedGradientText className="!rounded-full border border-ink/10 bg-white px-4 py-1.5 text-sm font-semibold shadow-sm">🇬🇭 Built for restaurants in Ghana</AnimatedGradientText></div>
+            <div className="rise mb-6 inline-flex"><Badge variant="secondary" className="rounded-full px-3 py-1 text-sm font-semibold">Built for restaurants in Ghana</Badge></div>
             <h1 className="rise text-[2.5rem] font-extrabold leading-[1.04] tracking-tight sm:text-6xl lg:text-[4.4rem]">
               Run your whole <span className="relative inline-block">restaurant
                 <svg className="absolute -inset-x-3 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+1.5rem)]" viewBox="0 0 320 90" fill="none" preserveAspectRatio="none">

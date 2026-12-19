@@ -49,7 +49,7 @@ export function PageHero({ tag, title, sub, children }: { tag: string; title: Re
   return (
     <section className="relative overflow-hidden bg-butter pb-16 pt-32 sm:pb-20 sm:pt-40">
       <div className="drift absolute -left-20 top-28 h-52 w-52 rounded-full bg-tangerine/90 sm:h-72 sm:w-72" />
-      <div className="drift absolute -right-14 top-32 h-40 w-40 rounded-full bg-[#c4f23a] sm:h-56 sm:w-56" style={{ animationDelay: "-3s" }} />
+      <div className="drift absolute -right-14 top-32 h-40 w-40 rounded-full bg-forest/10 sm:h-56 sm:w-56" style={{ animationDelay: "-3s" }} />
       <div className="relative mx-auto max-w-4xl px-5 text-center">
         <span className="rise inline-block rounded-full border-2 border-ink bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest">{tag}</span>
         <h1 className="rise mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl" style={{ animationDelay: ".08s" }}>{title}</h1>
@@ -175,7 +175,7 @@ export function CtaSection({ title = "Your storefront is ready when you are.", s
   return (
     <section className="relative overflow-hidden bg-forest px-5 py-20 text-center text-white sm:py-24">
       <div className="drift absolute -left-10 top-10 h-32 w-32 rounded-full bg-tangerine sm:h-40 sm:w-40" />
-      <div className="drift absolute -right-8 bottom-6 h-36 w-36 rounded-full bg-[#c4f23a] sm:h-48 sm:w-48" style={{ animationDelay: "-4s" }} />
+      <div className="drift absolute -right-8 bottom-6 h-36 w-36 rounded-full bg-forest/10 sm:h-48 sm:w-48" style={{ animationDelay: "-4s" }} />
       <Reveal className="relative">
         <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight sm:text-6xl">{title}</h2>
         <p className="mt-4 font-medium text-white/70">Design it. Take the order. Put the menu on the table.</p>

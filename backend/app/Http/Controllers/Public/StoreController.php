@@ -23,7 +23,7 @@ class StoreController extends Controller
                 'logo_url' => $b->storefront?->logo_url, 'header_image_url' => $b->storefront?->header_image_url,
                 'primary_color' => $b->storefront?->primary_color, 'heading_font' => $b->storefront?->heading_font,
                 'accepting_orders' => ($state = $b->orderingState())['open'], 'ordering_reason' => $state['reason'], 'ordering_message' => $state['message'],
-                'reservations_enabled' => (bool) $b->reservations_enabled, 'hours' => $b->opening_hours, 'timezone' => $b->timezone, 'prep_minutes' => (int) $b->prep_minutes,
+                'reservations_enabled' => (bool) $b->reservations_enabled, 'spin_enabled' => (bool) $b->spin_enabled, 'hours' => $b->opening_hours, 'timezone' => $b->timezone, 'prep_minutes' => (int) $b->prep_minutes,
             ],
             'categories' => $b->categories()->orderBy('sort_order')->get(['id', 'name']),
             'products' => $products->where('is_extra', false)->values(),
