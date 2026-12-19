@@ -191,7 +191,6 @@ export default function Tables() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Tables</h1>
-      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Free, taken, being cleaned or reserved. Tap a table to change its status.</p>
           <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">{editing ? "Drag tables and areas to match your restaurant. Drag the corner dot to resize. Nothing changes for staff until you save." : "Your table layout with live table states. A table turns occupied when a dine-in order is paid, and moves to cleaning when it is collected."}</p>
         </div>
         {canEdit && !editing && <button onClick={startEdit} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Pencil size={15} /> {hasDraft ? "Continue editing" : "Edit table layout"}</button>}

@@ -47,7 +47,6 @@ export default function Reservations() {
   return (
     <div className="p-4 sm:p-7">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Table bookings</h1>
-      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Guests who asked to book a table. Confirm them, choose their table, and mark them when they arrive.</p>
       <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Tables booked for the day. A booking holds a table but does not order any food; the guest orders and pays as usual when they arrive.</p>
       <input type="date" className={`${field} mt-4`} aria-label="Day" value={date} onChange={(e) => setDate(e.target.value)} />
 

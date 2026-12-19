@@ -51,7 +51,6 @@ export default function Payments() {
   return (
     <div className="p-4 sm:p-7">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Payments</h1>
-      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Money received online and by card, refunds, and customer payment disputes.</p>
       <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Every order here was paid and verified by the server first. Exceptions are payments that did not match and were held back from the kitchen.</p>
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">

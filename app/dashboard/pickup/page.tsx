@@ -39,7 +39,6 @@ export default function Pickup() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Collect orders</h1>
-      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Orders that are ready. Ask the customer for their pickup code, type it in and confirm.</p>
           <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Ready orders waiting for collection. Ask for the customer&apos;s pickup code, then confirm the handover.</p>
         </div>
         <Button asChild variant="outline" size="sm"><a href={`/s/${SLUG}/screen`} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open public screen</a></Button>

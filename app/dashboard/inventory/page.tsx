@@ -39,7 +39,6 @@ export default function Inventory() {
   return (
     <div className="p-4 sm:p-7">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Ingredients</h1>
-      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">What you buy and use in the kitchen: rice, oil, meat and so on. Dishes can use these automatically.</p>
       <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Ingredients, what each dish uses, and what you buy. Every change is written to a ledger that cannot be edited, so the numbers can always be explained.</p>
 
       <div role="tablist" aria-label="Inventory sections" className="mt-4 flex gap-2 overflow-x-auto">

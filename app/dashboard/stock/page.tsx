@@ -36,7 +36,6 @@ export default function Stock() {
   return (
     <div className="p-4 sm:p-7">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Stock</h1>
-      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Count what is on the shelf. The number goes down when dishes are sold.</p>
       <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Count what is on the shelf and update it here. Every change is recorded with your name. Leave a count empty on the menu page if you do not track an item.</p>
 
       <label className="mt-5 flex max-w-sm items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2.5">
