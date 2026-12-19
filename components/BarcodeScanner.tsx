@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Check, Keyboard, ScanBarcode, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 type Result = { ok: boolean; label: string };
 type Props = { onScan: (code: string) => Result; onClose: () => void };
@@ -133,7 +134,7 @@ export default function BarcodeScanner({ onScan, onClose }: Props) {
         <form className="flex gap-2 px-5 pb-5 pt-3" onSubmit={(e) => { e.preventDefault(); handle(manual, true); setManual(""); }}>
           <div className="relative flex-1">
             <Keyboard size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
-            <input value={manual} onChange={(e) => setManual(e.target.value)} inputMode="numeric" placeholder="Or type the code" aria-label="Type the barcode" className="field !rounded-xl !py-2.5 !pl-10" />
+            <Input value={manual} onChange={(e) => setManual(e.target.value)} inputMode="numeric" placeholder="Or type the code" aria-label="Type the barcode" className="!rounded-xl !py-2.5 !pl-10" />
           </div>
           <button data-sound="off" type="submit" disabled={!manual.trim()} className="btn btn-white btn-sm">Add</button>
           <button data-sound="off" type="button" onClick={onClose} className="btn btn-green btn-sm">Done</button>

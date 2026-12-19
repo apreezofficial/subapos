@@ -4,6 +4,8 @@ import { AlertCircle, Check, ClipboardList, Package, Plus, Truck } from "lucide-
 import { play } from "@/lib/sounds";
 import { api, ghs, toMinor } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 type Ing = { id: number; name: string; unit: string; stock_qty: string; low_at: string | null; cost_minor: number | null; low: boolean; reserved: number; value_minor: number };
 type Prod = { id: string; name: string };
@@ -80,16 +82,16 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
   return (
     <>
       <section className="mt-5 grid grid-cols-2 gap-3 sm:max-w-md">
-        <div className={card}><p className="text-xs font-bold text-ink/55">Running low</p><p className={`mt-1 text-2xl font-extrabold ${summary.low ? "text-red-700" : ""}`}>{summary.low}</p></div>
-        <div className={card}><p className="text-xs font-bold text-ink/55">Stock value</p><p className="mt-1 text-2xl font-extrabold">{ghs(summary.value)}</p></div>
+        <Card className={card}><p className="text-xs font-bold text-ink/55">Running low</p><p className={`mt-1 text-2xl font-extrabold ${summary.low ? "text-red-700" : ""}`}>{summary.low}</p></Card>
+        <Card className={card}><p className="text-xs font-bold text-ink/55">Stock value</p><p className="mt-1 text-2xl font-extrabold">{ghs(summary.value)}</p></Card>
       </section>
 
       <form onSubmit={add} className={`${card} mt-5 grid gap-2 sm:grid-cols-3 xl:grid-cols-6`}>
         <input className={`${field} xl:col-span-2`} required placeholder="New ingredient" aria-label="Ingredient name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         <select className={field} aria-label="Unit" value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })}>{["kg", "g", "l", "ml", "pcs"].map((u) => <option key={u}>{u}</option>)}</select>
-        <input className={field} inputMode="decimal" placeholder="Opening stock" aria-label="Opening stock" value={f.opening} onChange={(e) => setF({ ...f, opening: e.target.value.replace(/[^\d.]/g, "") })} />
-        <input className={field} inputMode="decimal" placeholder="Warn me at" aria-label="Low stock level" value={f.low} onChange={(e) => setF({ ...f, low: e.target.value.replace(/[^\d.]/g, "") })} />
-        <input className={field} inputMode="decimal" placeholder="Cost per unit GH₵" aria-label="Cost per unit" value={f.cost} onChange={(e) => setF({ ...f, cost: e.target.value.replace(/[^\d.]/g, "") })} />
+        <Input className={field} inputMode="decimal" placeholder="Opening stock" aria-label="Opening stock" value={f.opening} onChange={(e) => setF({ ...f, opening: e.target.value.replace(/[^\d.]/g, "") })} />
+        <Input className={field} inputMode="decimal" placeholder="Warn me at" aria-label="Low stock level" value={f.low} onChange={(e) => setF({ ...f, low: e.target.value.replace(/[^\d.]/g, "") })} />
+        <Input className={field} inputMode="decimal" placeholder="Cost per unit GH₵" aria-label="Cost per unit" value={f.cost} onChange={(e) => setF({ ...f, cost: e.target.value.replace(/[^\d.]/g, "") })} />
         <Button size="sm" className="sm:col-span-3 xl:col-span-6 xl:w-fit"><Plus size={14} /> Add ingredient</Button>
       </form>
 

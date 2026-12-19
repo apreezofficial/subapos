@@ -57,7 +57,7 @@ export default function Pickup() {
             <div className="mt-3 flex items-center gap-2">
               <div className="relative flex-1">
                 <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" />
-                <input value={codes[o.id] ?? ""} onChange={(e) => setCodes((c) => ({ ...c, [o.id]: e.target.value.replace(/\D/g, "").slice(0, 4) }))} onKeyDown={(e) => e.key === "Enter" && confirm(o)} inputMode="numeric" placeholder="Code" aria-label={`Collection code for #${o.tag}`} className="field !rounded-xl !py-2 !pl-9 text-sm font-extrabold tracking-[0.3em]" />
+                <Input value={codes[o.id] ?? ""} onChange={(e) => setCodes((c) => ({ ...c, [o.id]: e.target.value.replace(/\D/g, "").slice(0, 4) }))} onKeyDown={(e) => e.key === "Enter" && confirm(o)} inputMode="numeric" placeholder="Code" aria-label={`Collection code for #${o.tag}`} className="!rounded-xl !py-2 !pl-9 text-sm font-extrabold tracking-[0.3em]" />
               </div>
               <Button size="sm" data-sound="off" onClick={() => confirm(o)}>Confirm</Button>
             </div>

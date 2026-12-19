@@ -4,6 +4,8 @@ import { AlertCircle, Copy, Pencil, Plus, Trash2, Users } from "lucide-react";
 import type { Decor, TableRow, TableShape, TableState } from "@/lib/db";
 import { useSession } from "@/components/SessionProvider";
 import { play } from "@/lib/sounds";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 const W = 1000, H = 640, SNAP = 10;
 const DRAFT = "pasta.floor.draft";
@@ -218,11 +220,11 @@ export default function Tables() {
       )}
 
       {loaded && !editing && live.tables.length === 0 && live.decor.length === 0 && (
-        <div className="nb mt-6 bg-white px-6 py-10 text-center">
+        <Card className="mt-6 px-6 py-10 text-center p-4">
           <p className="text-lg font-extrabold">No tables yet</p>
           <p className="mx-auto mt-1 max-w-sm text-sm font-medium text-ink/60">{canEdit ? "Draw your restaurant: add tables, a bar, the kitchen and the entrance, and place them where they really are." : "Ask a manager to draw the floor plan."}</p>
           {canEdit && <button onClick={startEdit} className="mt-4 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]">Draw the floor plan</button>}
-        </div>
+        </Card>
       )}
 
       {(editing || live.tables.length > 0 || live.decor.length > 0) && (
@@ -272,14 +274,14 @@ export default function Tables() {
       )}
 
       {editing && (
-        <div className="nb mt-4 bg-white p-4 !rounded-2xl">
+        <Card className="mt-4 p-4">
           {!selTable && !selDecor && <p className="text-sm font-bold text-ink/55">Tap a table or area on the plan to rename it, change its size or delete it.</p>}
           {selTable && (
             <div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                <label className="block"><span className="text-xs font-extrabold">Table name</span><input value={selTable.label} onChange={(e) => patchTable(selTable.key, { label: e.target.value.slice(0, 20) })} className="field mt-1 !rounded-xl !py-2 text-sm" />{dupLabel(selTable) && <span className="text-[11px] font-bold text-red-600">Another table has this name</span>}</label>
-                <label className="block"><span className="text-xs font-extrabold">Zone</span><input list="zones" value={selTable.zone} onChange={(e) => patchTable(selTable.key, { zone: e.target.value.slice(0, 40) })} className="field mt-1 !rounded-xl !py-2 text-sm" /><datalist id="zones">{zones.map((z) => <option key={z} value={z} />)}</datalist></label>
-                <label className="block"><span className="text-xs font-extrabold">Seats</span><input value={selTable.capacity} inputMode="numeric" onChange={(e) => patchTable(selTable.key, { capacity: clamp(Number(e.target.value.replace(/\D/g, "")) || 1, 1, 60) })} className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
+                <label className="block"><span className="text-xs font-extrabold">Table name</span><Input value={selTable.label} onChange={(e) => patchTable(selTable.key, { label: e.target.value.slice(0, 20) })} className="mt-1 !rounded-xl !py-2 text-sm" />{dupLabel(selTable) && <span className="text-[11px] font-bold text-red-600">Another table has this name</span>}</label>
+                <label className="block"><span className="text-xs font-extrabold">Zone</span><Input list="zones" value={selTable.zone} onChange={(e) => patchTable(selTable.key, { zone: e.target.value.slice(0, 40) })} className="mt-1 !rounded-xl !py-2 text-sm" /><datalist id="zones">{zones.map((z) => <option key={z} value={z} />)}</datalist></label>
+                <label className="block"><span className="text-xs font-extrabold">Seats</span><Input value={selTable.capacity} inputMode="numeric" onChange={(e) => patchTable(selTable.key, { capacity: clamp(Number(e.target.value.replace(/\D/g, "")) || 1, 1, 60) })} className="mt-1 !rounded-xl !py-2 text-sm" /></label>
                 <label className="block"><span className="text-xs font-extrabold">Shape</span><select value={selTable.shape} onChange={(e) => { const shape = e.target.value as TableShape; patchTable(selTable.key, { shape, ...shapeOf(shape, Math.min(selTable.w, selTable.h)) }); }} className="field mt-1 !rounded-xl !py-2 text-sm"><option value="square">Square</option><option value="round">Round</option><option value="wide">Long</option></select></label>
                 <div className="flex items-end gap-2">
                   <button onClick={duplicate} className="flex items-center gap-1 rounded-xl border-2 border-ink px-3 py-2 text-xs font-extrabold hover:bg-cream"><Copy size={13} /> Copy</button>
@@ -292,14 +294,14 @@ export default function Tables() {
           {selDecor && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <label className="block"><span className="text-xs font-extrabold">Type</span><select value={selDecor.kind} onChange={(e) => patchDecor(selDecor.id, { kind: e.target.value as Decor["kind"] })} className="field mt-1 !rounded-xl !py-2 text-sm">{DECOR_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>
-              <label className="block"><span className="text-xs font-extrabold">Text on it</span><input value={selDecor.label} onChange={(e) => patchDecor(selDecor.id, { label: e.target.value.slice(0, 40) })} className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
+              <label className="block"><span className="text-xs font-extrabold">Text on it</span><Input value={selDecor.label} onChange={(e) => patchDecor(selDecor.id, { label: e.target.value.slice(0, 40) })} className="mt-1 !rounded-xl !py-2 text-sm" /></label>
               <div className="flex items-end gap-2 sm:col-span-2">
                 <button onClick={duplicate} className="flex items-center gap-1 rounded-xl border-2 border-ink px-3 py-2 text-xs font-extrabold hover:bg-cream"><Copy size={13} /> Copy</button>
                 <button onClick={remove} className="flex items-center gap-1 rounded-xl border-2 border-ink px-3 py-2 text-xs font-extrabold hover:bg-blush"><Trash2 size={13} /> Delete</button>
               </div>
             </div>
           )}
-        </div>
+        </Card>
       )}
 
       {!editing && zones.length > 1 && <p className="mt-3 text-xs font-bold text-ink/45">Zones: {zones.join(" · ")}</p>}

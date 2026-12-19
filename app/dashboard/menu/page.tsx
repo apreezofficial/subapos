@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ImagePlus, Pencil, Plus, ScanBarcode, Search, Trash2, X } from "lucide-react";
 import BarcodeScanner from "@/components/BarcodeScanner";
 import { play } from "@/lib/sounds";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 type Product = { id: string; name: string; price: number; description: string; image: string; categoryId: string; category: string; isExtra: boolean; isAvailable: boolean; stock: number | null; barcode: string; station: string };
 type Category = { id: string; name: string };
@@ -162,7 +164,7 @@ export default function Menu() {
 
       {loaded && !err && products.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <label className="relative min-w-48 flex-1 sm:max-w-xs"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" aria-label="Search dishes" className="field !rounded-xl !py-2 !pl-9 text-sm" /></label>
+          <label className="relative min-w-48 flex-1 sm:max-w-xs"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" aria-label="Search dishes" className="!rounded-xl !py-2 !pl-9 text-sm" /></label>
           {[["all", "All"], ...cats.map((c) => [c.id, c.name]), ["extras", "Extras"]].map(([id, label]) => (
             <button key={id} onClick={() => setCat(id)} className={`rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold ${cat === id ? "bg-ink text-white" : "bg-white"}`}>{label}</button>
           ))}
@@ -170,12 +172,12 @@ export default function Menu() {
       )}
 
       {loaded && !err && products.length === 0 && (
-        <div className="nb mt-8 flex flex-col items-center bg-white px-6 py-12 text-center">
+        <Card className="mt-8 flex flex-col items-center px-6 py-12 text-center p-4">
           <p className="text-lg font-extrabold">No dishes yet</p>
           <p className="mt-1 max-w-sm text-sm font-medium text-ink/60">Add your first dish with a name, price and photo. Then it is ready to sell on the terminal and your storefront.</p>
           <button onClick={() => open({ ...blank })} className="mt-5 flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]"><Plus size={16} /> Add your first dish</button>
           <button onClick={async () => { const r = await fetch("/api/x/menu/sample", { method: "POST" }); if (r.ok) { play("success"); load(); } else { play("error"); setErr((await r.json().catch(() => ({}))).error ?? "Could not add the sample menu."); } }} className="mt-3 text-sm font-extrabold underline">Or start with 9 sample dishes</button>
-        </div>
+        </Card>
       )}
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -217,26 +219,26 @@ export default function Menu() {
               <div className="min-w-0 flex-1 space-y-2">
                 <button type="button" onClick={() => file.current?.click()} className="rounded-xl border-2 border-ink px-3 py-1.5 text-xs font-extrabold hover:bg-cream">{form.image ? "Change photo" : "Upload photo"}</button>
                 {form.image && <button type="button" onClick={() => set("image", "")} className="ml-2 text-xs font-bold text-ink/50 underline">Remove</button>}
-                <input value={form.image.startsWith("data:") ? "" : form.image} onChange={(e) => set("image", e.target.value)} placeholder="or paste an image link" aria-label="Image link" className="field !rounded-xl !py-2 text-sm" />
+                <Input value={form.image.startsWith("data:") ? "" : form.image} onChange={(e) => set("image", e.target.value)} placeholder="or paste an image link" aria-label="Image link" className="!rounded-xl !py-2 text-sm" />
               </div>
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <label className="block sm:col-span-2"><span className="text-xs font-extrabold">Name</span><input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Jollof rice with chicken" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
-              <label className="block"><span className="text-xs font-extrabold">Price (GH₵)</span><input value={form.price} onChange={(e) => set("price", e.target.value)} inputMode="decimal" placeholder="45.00" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
+              <label className="block sm:col-span-2"><span className="text-xs font-extrabold">Name</span><Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Jollof rice with chicken" className="mt-1 !rounded-xl !py-2 text-sm" /></label>
+              <label className="block"><span className="text-xs font-extrabold">Price (GH₵)</span><Input value={form.price} onChange={(e) => set("price", e.target.value)} inputMode="decimal" placeholder="45.00" className="mt-1 !rounded-xl !py-2 text-sm" /></label>
               <label className="block"><span className="text-xs font-extrabold">Kitchen station</span>
                 <select value={form.station} onChange={(e) => set("station", e.target.value)} className="field mt-1 !rounded-xl !py-2 text-sm">{STATIONS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select>
               </label>
               <label className="block"><span className="text-xs font-extrabold">Category</span>
                 <select value={form.categoryId} onChange={(e) => { set("categoryId", e.target.value); setNewCat(""); }} className="field mt-1 !rounded-xl !py-2 text-sm"><option value="">None</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
               </label>
-              <label className="block"><span className="text-xs font-extrabold">or a new category</span><input value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Drinks" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
+              <label className="block"><span className="text-xs font-extrabold">or a new category</span><Input value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Drinks" className="mt-1 !rounded-xl !py-2 text-sm" /></label>
               <label className="block sm:col-span-2"><span className="text-xs font-extrabold">Description</span><textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={2} placeholder="What is in it, how it is served" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
               <div className="block"><span className="text-xs font-extrabold">Barcode (optional)</span>
-                <div className="mt-1 flex gap-1.5"><input value={form.barcode} onChange={(e) => set("barcode", e.target.value)} inputMode="numeric" className="field min-w-0 flex-1 !rounded-xl !py-2 text-sm" />
+                <div className="mt-1 flex gap-1.5"><Input value={form.barcode} onChange={(e) => set("barcode", e.target.value)} inputMode="numeric" className="min-w-0 flex-1 !rounded-xl !py-2 text-sm" />
                   <button type="button" onClick={() => setScanning(true)} aria-label="Scan a barcode with the camera" className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-ink bg-butter px-3 text-xs font-extrabold"><ScanBarcode size={15} /> Scan</button></div>
               </div>
-              <label className="block"><span className="text-xs font-extrabold">Stock (blank = not tracked)</span><input value={form.stock} onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
+              <label className="block"><span className="text-xs font-extrabold">Stock (blank = not tracked)</span><Input value={form.stock} onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="mt-1 !rounded-xl !py-2 text-sm" /></label>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold">

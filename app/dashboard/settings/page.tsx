@@ -5,6 +5,7 @@ import { play } from "@/lib/sounds";
 import { api } from "@/lib/api";
 import MfaPanel from "@/components/MfaPanel";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Win = { open: string; close: string };
 type Hours = Record<string, Win[] | Record<string, Win[]>>;
@@ -128,7 +129,7 @@ export default function Settings() {
           <input className={`${field} w-32`} required placeholder="Name (VAT)" aria-label="Tax name" value={tx.name} onChange={(e) => setTx({ ...tx, name: e.target.value })} />
           <input className={`${field} w-24`} required inputMode="decimal" placeholder="Rate %" aria-label="Rate in percent" value={tx.rate} onChange={(e) => setTx({ ...tx, rate: e.target.value.replace(/[^\d.]/g, "") })} />
           <select className={field} aria-label="Included or added" value={tx.inclusive} onChange={(e) => setTx({ ...tx, inclusive: e.target.value })}><option value="true">Included in prices</option><option value="false">Added at checkout</option></select>
-          <input className={field} type="date" required aria-label="Starts on" value={tx.from} onChange={(e) => setTx({ ...tx, from: e.target.value })} />
+          <Input className={field} type="date" required aria-label="Starts on" value={tx.from} onChange={(e) => setTx({ ...tx, from: e.target.value })} />
           <Button size="sm">Add rule</Button>
         </form>
       </section>

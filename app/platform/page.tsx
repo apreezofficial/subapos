@@ -5,6 +5,8 @@ import { play } from "@/lib/sounds";
 import MfaPanel from "@/components/MfaPanel";
 import { useSession } from "@/components/SessionProvider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 type Tenant = { id: number; name: string; slug: string; type: string; city: string | null; plan_key: string; billing_cycle: string; status: string; accepting_orders: boolean; trial_ends_at: string | null; period_ends_at: string | null; suspended_reason: string | null; users: number; branches: number; orders_30d: number; sales_30d_minor: number };
 type Plan = { id: number; key: string; name: string; description: string | null; price_monthly_minor: number | null; price_yearly_minor: number | null; max_branches: number | null; is_active: boolean };
@@ -77,7 +79,7 @@ export default function Platform() {
       {health && (
         <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
           {([["Database", health.database ? "OK" : "Down"], ["Outbox backlog", health.outbox_backlog], ["Open payment exceptions", health.open_payment_exceptions], ["Overdue invoices", health.overdue_invoices], ["Restaurants", Object.values(health.tenants).reduce((a, b) => a + b, 0)]] as const).map(([k, v]) => (
-            <div key={k} className={card}><p className="text-xs font-bold text-ink/55">{k}</p><p className={`mt-1 text-2xl font-extrabold ${k === "Database" && v === "Down" ? "text-red-700" : ""}`}>{v}</p></div>
+            <Card key={k} className={card}><p className="text-xs font-bold text-ink/55">{k}</p><p className={`mt-1 text-2xl font-extrabold ${k === "Database" && v === "Down" ? "text-red-700" : ""}`}>{v}</p></Card>
           ))}
         </section>
       )}
@@ -133,8 +135,8 @@ export default function Platform() {
                   <h3 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-ink/45"><Receipt size={13} /> Invoices</h3>
                   <form className="flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); const amount = Math.round(Number(inv.amount) * 100); if (await call(`/api/platform/tenants/${t.id}/invoices`, "POST", { amount_minor: amount, due_at: inv.due || null, period_end: inv.end || null }, "Invoice created.")) { setInv({ amount: "", due: "", end: "" }); refreshInvoices(t.id); } }}>
                     <input className={`${field} w-28`} required inputMode="decimal" placeholder="Amount GH₵" aria-label="Invoice amount" value={inv.amount} onChange={(e) => setInv({ ...inv, amount: e.target.value.replace(/[^\d.]/g, "") })} />
-                    <input className={field} type="date" aria-label="Due date" value={inv.due} onChange={(e) => setInv({ ...inv, due: e.target.value })} />
-                    <input className={field} type="date" aria-label="Period end" value={inv.end} onChange={(e) => setInv({ ...inv, end: e.target.value })} />
+                    <Input className={field} type="date" aria-label="Due date" value={inv.due} onChange={(e) => setInv({ ...inv, due: e.target.value })} />
+                    <Input className={field} type="date" aria-label="Period end" value={inv.end} onChange={(e) => setInv({ ...inv, end: e.target.value })} />
                     <Button size="sm">Create</Button>
                   </form>
                   <ul className="divide-y-2 divide-dashed divide-ink/15 text-sm">

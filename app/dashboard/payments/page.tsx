@@ -6,6 +6,7 @@ import { play } from "@/lib/sounds";
 import { useSession } from "@/components/SessionProvider";
 import DisputesPanel from "@/components/DisputesPanel";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Pay = Attempt & { ref?: string; orderId?: string };
 type Data = { payments: Pay[]; exceptions: PaymentException[]; refunds: Refund[]; audit: AuditEvent[]; reconciliation: { verifiedMinor: number; verifiedCount: number; pendingCount: number; openExceptions: number; ordersWithoutPayment: number } };
@@ -70,7 +71,7 @@ export default function Payments() {
                 <p className="mt-0.5 text-sm font-medium">{e.detail}</p>
                 {!e.resolved && !readOnly && (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <input type="password" value={pin} onChange={(ev) => setPin(ev.target.value)} placeholder="Manager PIN" aria-label="Manager PIN" className="field !w-32 !rounded-lg !py-1.5 text-xs" />
+                    <Input type="password" value={pin} onChange={(ev) => setPin(ev.target.value)} placeholder="Manager PIN" aria-label="Manager PIN" className="!w-32 !rounded-lg !py-1.5 text-xs" />
                     <Button size="sm" onClick={() => resolve(e.id, "refunded")} className="!px-3 !text-[11px]">Mark refunded</Button>
                     <Button variant="outline" size="sm" onClick={() => resolve(e.id, "dismissed")} className="!px-3 !text-[11px]">Dismiss</Button>
                   </div>
@@ -85,9 +86,9 @@ export default function Payments() {
           <p className="mt-1 text-xs font-medium text-ink/55">Needs a reason and manager approval. You can never refund more than was paid. The original payment stays on record.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <select value={rf.orderId} onChange={(e) => setRf({ ...rf, orderId: e.target.value })} aria-label="Order to refund" className="field !rounded-xl !py-2 text-sm sm:col-span-2"><option value="">Choose an order</option>{refundable.map((o) => <option key={o.id} value={o.id}>{o.id} · #{o.tag} · paid GH₵{o.total.toFixed(2)}{o.refundedMinor ? ` (refunded ${g(o.refundedMinor)})` : ""}</option>)}</select>
-            <input value={rf.amount} onChange={(e) => setRf({ ...rf, amount: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Amount (empty = full)" aria-label="Refund amount" className="field !rounded-xl !py-2 text-sm" />
-            <input type="password" value={rf.pin} onChange={(e) => setRf({ ...rf, pin: e.target.value })} placeholder="Manager PIN" aria-label="Refund manager PIN" className="field !rounded-xl !py-2 text-sm" />
-            <input value={rf.reason} onChange={(e) => setRf({ ...rf, reason: e.target.value })} placeholder="Reason (required)" aria-label="Refund reason" className="field !rounded-xl !py-2 text-sm sm:col-span-2" />
+            <Input value={rf.amount} onChange={(e) => setRf({ ...rf, amount: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Amount (empty = full)" aria-label="Refund amount" className="!rounded-xl !py-2 text-sm" />
+            <Input type="password" value={rf.pin} onChange={(e) => setRf({ ...rf, pin: e.target.value })} placeholder="Manager PIN" aria-label="Refund manager PIN" className="!rounded-xl !py-2 text-sm" />
+            <Input value={rf.reason} onChange={(e) => setRf({ ...rf, reason: e.target.value })} placeholder="Reason (required)" aria-label="Refund reason" className="!rounded-xl !py-2 text-sm sm:col-span-2" />
           </div>
           <Button size="sm" disabled={!rf.orderId} onClick={refund} className="mt-3">Refund</Button>
           {d.refunds.length > 0 && <ul className="mt-4 space-y-1 border-t-2 border-dashed border-ink/20 pt-3 text-xs font-semibold text-ink/65">{d.refunds.slice(0, 6).map((r) => <li key={r.id}>{r.creditNote} · {r.orderId} · {g(r.amountMinor)} · {r.reason}</li>)}</ul>}

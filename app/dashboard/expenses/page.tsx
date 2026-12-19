@@ -5,6 +5,8 @@ import { play } from "@/lib/sounds";
 import { api, ghs, toMinor } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 type Cat = { id: number; name: string };
 type Exp = { id: number; description: string; amount_minor: number; incurred_on: string; status: string; paid_at: string | null; paid_method: string | null; decision_note: string | null; attachment_url: string | null; category?: { name: string }; supplier?: { name: string } | null; created_by: number | null };
@@ -61,15 +63,15 @@ export default function Expenses() {
 
       {sum && (
         <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {([["Approved this month", ghs(sum.approved_minor)], ["Still to pay", ghs(sum.unpaid_minor)], ["Paid this month", ghs(sum.paid_minor)], ["Cash flow", ghs(sum.cash_flow.net_minor)], ["Waiting approval", String(sum.pending_count)]] as const).map(([k, v]) => <div key={k} className={card}><p className="text-xs font-bold text-ink/55">{k}</p><p className="mt-1 text-xl font-extrabold">{v}</p></div>)}
+          {([["Approved this month", ghs(sum.approved_minor)], ["Still to pay", ghs(sum.unpaid_minor)], ["Paid this month", ghs(sum.paid_minor)], ["Cash flow", ghs(sum.cash_flow.net_minor)], ["Waiting approval", String(sum.pending_count)]] as const).map(([k, v]) => <Card key={k} className={card}><p className="text-xs font-bold text-ink/55">{k}</p><p className="mt-1 text-xl font-extrabold">{v}</p></Card>)}
         </section>
       )}
 
       <form onSubmit={add} className={`${card} mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-5`}>
         <select className={field} required aria-label="Category" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">Category</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <input className={`${field} xl:col-span-2`} required placeholder="What was it for?" aria-label="Description" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
-        <input className={field} required inputMode="decimal" placeholder="Amount GH₵" aria-label="Amount" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.]/g, "") })} />
-        <input className={field} required type="date" aria-label="Date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
+        <Input className={field} required inputMode="decimal" placeholder="Amount GH₵" aria-label="Amount" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.]/g, "") })} />
+        <Input className={field} required type="date" aria-label="Date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
         <input className={`${field} sm:col-span-2 xl:col-span-4`} type="url" placeholder="Link to the receipt (optional)" aria-label="Receipt link" value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} />
         <Button size="sm"  disabled={!f.category || !Number(f.amount)}>Record expense</Button>
       </form>

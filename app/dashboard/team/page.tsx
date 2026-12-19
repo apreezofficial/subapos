@@ -5,6 +5,7 @@ import { play } from "@/lib/sounds";
 import { useSession } from "@/components/SessionProvider";
 import { roleLabel } from "@/lib/roles";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Member = { id: number; name: string; email: string; phone: string | null; role: string; branch_id: number | null; is_active: boolean };
 type Invite = { id: number; name: string | null; email: string; role: string; branch_id: number | null; expires_at: string };
@@ -63,8 +64,8 @@ export default function Team() {
       <section className={`${card} mt-5`}>
         <h2 className="flex items-center gap-2 font-extrabold"><MailPlus size={17} /> Invite someone</h2>
         <form onSubmit={invite} className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          <input className={field} placeholder="Name (optional)" aria-label="Name" value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} />
-          <input className={field} type="email" required placeholder="Email" aria-label="Email" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} />
+          <Input className={field} placeholder="Name (optional)" aria-label="Name" value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} />
+          <Input className={field} type="email" required placeholder="Email" aria-label="Email" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} />
           <select className={field} aria-label="Role" value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })}>
             {d?.roles.filter((r) => r.key !== "manager" || me.role === "owner").map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
           </select>
@@ -125,7 +126,7 @@ export default function Team() {
                 </div>
                 {pw?.id === m.id && (
                   <form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call(`/api/team/${m.id}/password`, "POST", { password: pw.value }, "Password changed. They were signed out.")) setPw(null); }}>
-                    <input className={field} type="text" autoComplete="off" minLength={8} required placeholder="At least 8 characters" aria-label={`New password for ${m.name}`} value={pw.value} onChange={(e) => setPw({ id: m.id, value: e.target.value })} />
+                    <Input className={field} type="text" autoComplete="off" minLength={8} required placeholder="At least 8 characters" aria-label={`New password for ${m.name}`} value={pw.value} onChange={(e) => setPw({ id: m.id, value: e.target.value })} />
                     <Button size="sm" className="shrink-0">Save</Button>
                   </form>
                 )}
@@ -144,7 +145,7 @@ export default function Team() {
           {d?.branches.map((b) => <li key={b.id} className="rounded-full border-2 border-ink bg-cream px-3 py-1 text-sm font-bold">{b.name}{b.is_default ? " · main" : ""}{b.is_active ? "" : " · off"}</li>)}
         </ul>
         <form className="mt-3 flex max-w-md gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call("/api/branches", "POST", { name: branchName }, "Branch added.")) setBranchName(""); }}>
-          <input className={field} required placeholder="New branch name" aria-label="New branch name" value={branchName} onChange={(e) => setBranchName(e.target.value)} />
+          <Input className={field} required placeholder="New branch name" aria-label="New branch name" value={branchName} onChange={(e) => setBranchName(e.target.value)} />
           <Button size="sm" className="shrink-0">Add</Button>
         </form>
       </section>

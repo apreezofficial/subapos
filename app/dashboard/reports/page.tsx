@@ -4,6 +4,7 @@ import { AlertCircle, ArrowDownToLine, ArrowUpFromLine, Printer, RefreshCw, Shie
 import { play } from "@/lib/sounds";
 import { useSession } from "@/components/SessionProvider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Shift = { id: string; openedAt: number; floatMinor: number; cashSalesMinor: number; expectedMinor: number; moves: { type: "in" | "out"; amountMinor: number; reason: string; at: number }[] };
 type Closed = { id: string; openedAt: number; closedAt: number; floatMinor: number; countedMinor: number; varianceMinor: number };
@@ -55,7 +56,7 @@ export default function Reports() {
             <div className="mt-3">
               <p className="text-sm font-medium text-ink/60">No shift is open, so cash sales are switched off. Count the drawer and enter the opening float.</p>
               <div className="mt-3 flex gap-2">
-                <input value={f.float} onChange={(e) => setF({ ...f, float: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Opening float (GH₵)" aria-label="Opening float" className="field !rounded-xl !py-2.5 text-sm" />
+                <Input value={f.float} onChange={(e) => setF({ ...f, float: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Opening float (GH₵)" aria-label="Opening float" className="!rounded-xl !py-2.5 text-sm" />
                 <Button size="sm" onClick={() => act({ action: "open", floatMinor: toMinor(f.float || "0") }, "open")}>Open shift</Button>
               </div>
             </div>
@@ -69,16 +70,16 @@ export default function Reports() {
                 <div className="grid grid-cols-2 gap-0.5 rounded-xl bg-cream p-0.5 ring-1 ring-ink/30">
                   {(["in", "out"] as const).map((k) => <button key={k} onClick={() => setF({ ...f, moveType: k })} aria-label={`Cash ${k}`} className={`flex items-center justify-center rounded-lg px-2 ${f.moveType === k ? "bg-ink text-white" : ""}`}>{k === "in" ? <ArrowDownToLine size={14} /> : <ArrowUpFromLine size={14} />}</button>)}
                 </div>
-                <input value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Amount" aria-label="Cash movement amount" className="field !rounded-xl !py-2 text-sm" />
-                <input value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} placeholder="Reason" aria-label="Cash movement reason" className="field !rounded-xl !py-2 text-sm" />
+                <Input value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Amount" aria-label="Cash movement amount" className="!rounded-xl !py-2 text-sm" />
+                <Input value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} placeholder="Reason" aria-label="Cash movement reason" className="!rounded-xl !py-2 text-sm" />
                 <Button size="sm" variant="outline" onClick={() => act({ action: "movement", type: f.moveType, amountMinor: toMinor(f.amount || "0"), reason: f.reason }, "move")}>Add</Button>
               </div>
               {shift.moves.length > 0 && <ul className="mt-2 space-y-0.5 text-xs font-semibold text-ink/60">{shift.moves.map((m, i) => <li key={i}>{m.type === "in" ? "+" : "−"} {g(m.amountMinor)} · {m.reason}</li>)}</ul>}
 
               <h3 className="mt-5 text-[11px] font-extrabold uppercase tracking-widest text-ink/45">Close shift (manager)</h3>
               <div className="mt-2 grid grid-cols-[1fr_1fr_auto] gap-2">
-                <input value={f.counted} onChange={(e) => setF({ ...f, counted: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Counted cash" aria-label="Counted cash" className="field !rounded-xl !py-2 text-sm" />
-                <input type="password" value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value })} placeholder="Manager PIN" aria-label="Manager PIN" className="field !rounded-xl !py-2 text-sm" />
+                <Input value={f.counted} onChange={(e) => setF({ ...f, counted: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Counted cash" aria-label="Counted cash" className="!rounded-xl !py-2 text-sm" />
+                <Input type="password" value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value })} placeholder="Manager PIN" aria-label="Manager PIN" className="!rounded-xl !py-2 text-sm" />
                 <Button size="sm" variant="secondary" onClick={() => act({ action: "close", countedMinor: toMinor(f.counted || "0"), pin: f.pin }, "close")} ><ShieldCheck size={13} /> Close</Button>
               </div>
             </div>

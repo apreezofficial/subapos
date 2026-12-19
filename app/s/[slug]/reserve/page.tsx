@@ -6,6 +6,8 @@ import { AlertCircle, CalendarClock, Check } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 type Booking = { id: number; name: string; party_size: number; starts_at: string; status: string; timezone?: string };
 
@@ -48,7 +50,7 @@ export default function Reserve() {
 
   return (
     <main className="flex min-h-dvh items-start justify-center bg-cream px-4 py-10">
-      <div className="nb nb-shadow w-full max-w-md bg-white p-6">
+      <Card className="w-full max-w-md p-6 p-4">
         <Link href={`/s/${slug}`} className="text-sm font-bold underline">Back to the menu</Link>
         <h1 className="mt-4 flex items-center gap-2 text-2xl font-extrabold tracking-tight"><CalendarClock size={22} /> Book a table</h1>
         {mine ? (
@@ -64,18 +66,18 @@ export default function Reserve() {
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
             <p className="text-sm font-medium text-ink/60">Tell us when you would like to come. We will confirm and choose your table. Nothing is charged.</p>
-            <input className="field" required placeholder="Your name" aria-label="Your name" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-            <input className="field" required type="tel" inputMode="tel" placeholder="Phone (we may call to confirm)" aria-label="Phone" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+            <Input  required placeholder="Your name" aria-label="Your name" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+            <Input  required type="tel" inputMode="tel" placeholder="Phone (we may call to confirm)" aria-label="Phone" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
             <div className="grid grid-cols-2 gap-3">
-              <input className="field" required inputMode="numeric" placeholder="Guests" aria-label="Number of guests" value={f.party} onChange={(e) => setF({ ...f, party: e.target.value.replace(/\D/g, "") })} />
-              <input className="field" required type="datetime-local" aria-label="Date and time" value={f.at} onChange={(e) => setF({ ...f, at: e.target.value })} />
+              <Input  required inputMode="numeric" placeholder="Guests" aria-label="Number of guests" value={f.party} onChange={(e) => setF({ ...f, party: e.target.value.replace(/\D/g, "") })} />
+              <Input  required type="datetime-local" aria-label="Date and time" value={f.at} onChange={(e) => setF({ ...f, at: e.target.value })} />
             </div>
             <textarea className="field" rows={2} maxLength={300} placeholder="Anything we should know? (optional)" aria-label="Notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
             {err && <p role="alert" className="flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
             <Button disabled={busy || !f.name || !f.phone || !f.at || !Number(f.party)} className="w-full !py-3.5">{busy ? "Sending…" : "Ask for this table"}</Button>
           </form>
         )}
-      </div>
+      </Card>
     </main>
   );
 }

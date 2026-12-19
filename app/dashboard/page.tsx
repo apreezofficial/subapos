@@ -12,6 +12,7 @@ import BarcodeScanner from "@/components/BarcodeScanner";
 import { useSession } from "@/components/SessionProvider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 const STORE_KEY = "pastapos:pos-lines";
 const HIDE_KEY = "pastapos:hide-sales";
@@ -298,12 +299,12 @@ export default function Terminal() {
           <button onClick={() => setScanning(true)} aria-label="Scan a barcode with the camera" className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-sun px-4 py-2 text-[13px] font-extrabold transition hover:-translate-y-0.5 sm:w-auto"><ScanBarcode size={15} /> Scan barcode</button>
           <div className="relative w-full sm:w-52">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" className="field !rounded-full !py-2 !pl-9 !text-[13px]" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" className="!rounded-full !py-2 !pl-9 !text-[13px]" />
           </div>
         </div>
 
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <div className="nb bg-mint px-3 py-2 !rounded-xl">
+          <Card className="bg-mint px-3 py-2 p-4">
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-bold text-ink/60">Today&apos;s sales</p>
               <button data-sound="toggle" onClick={toggleHide} aria-label={hideSales ? "Show sales" : "Hide sales"} title={hideSales ? "Show sales" : "Hide sales"} className="-mr-1 flex h-5 w-5 items-center justify-center rounded-full text-ink/55 transition hover:bg-white/70 hover:text-ink">
@@ -311,7 +312,7 @@ export default function Terminal() {
               </button>
             </div>
             <p key={String(hideSales)} className="pop whitespace-nowrap text-[13px] font-extrabold tracking-tight min-[430px]:text-base sm:text-lg">{hideSales ? "GH₵ ••••" : ghs(sales)}</p>
-          </div>
+          </Card>
           {[["Paid orders", String(orders.length), "bg-lilac"], ["In kitchen", String(active), "bg-butter"]].map(([l, v, bg]) => (
             <div key={l} className={`nb ${bg} px-3 py-2 !rounded-xl`}>
               <p className="text-[10px] font-bold text-ink/60">{l}</p>
@@ -421,8 +422,8 @@ export default function Terminal() {
         </div>
 
         <div className="mt-3 flex gap-2">
-          <input value={tag} onChange={(e) => setTag(e.target.value.replace(/[^\w-]/g, "").slice(0, 6))} placeholder="Call #" aria-label="Call number for the kitchen" title="Number the kitchen will call out (leave empty for an automatic one)" className="field !w-[88px] shrink-0 !rounded-xl !py-2 text-center text-[13px] font-extrabold" />
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the kitchen" className="field !rounded-xl !py-2 text-[13px]" />
+          <Input value={tag} onChange={(e) => setTag(e.target.value.replace(/[^\w-]/g, "").slice(0, 6))} placeholder="Call #" aria-label="Call number for the kitchen" title="Number the kitchen will call out (leave empty for an automatic one)" className="!w-[88px] shrink-0 !rounded-xl !py-2 text-center text-[13px] font-extrabold" />
+          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the kitchen" className="!rounded-xl !py-2 text-[13px]" />
         </div>
 
         {/* discount: above 10% needs a manager */}
@@ -434,9 +435,9 @@ export default function Terminal() {
                 <div className="grid grid-cols-2 gap-0.5 rounded-lg bg-white p-0.5 ring-1 ring-ink/30">
                   {(["percent", "amount"] as const).map((k) => <button key={k} onClick={() => setDisc((d) => ({ ...d, type: k }))} className={`rounded-md px-2 py-1 text-[11px] font-extrabold ${disc.type === k ? "bg-ink text-white" : ""}`}>{k === "percent" ? "%" : "GH₵"}</button>)}
                 </div>
-                <input value={disc.value} onChange={(e) => setDisc((d) => ({ ...d, value: e.target.value.replace(/[^\d.]/g, "") }))} inputMode="decimal" placeholder="Amount" aria-label="Discount value" className="field !rounded-lg !py-1.5 text-[12px]" />
+                <Input value={disc.value} onChange={(e) => setDisc((d) => ({ ...d, value: e.target.value.replace(/[^\d.]/g, "") }))} inputMode="decimal" placeholder="Amount" aria-label="Discount value" className="!rounded-lg !py-1.5 text-[12px]" />
               </div>
-              <input value={disc.reason} onChange={(e) => setDisc((d) => ({ ...d, reason: e.target.value }))} placeholder="Reason (required)" className="field !rounded-lg !py-1.5 text-[12px]" />
+              <Input value={disc.reason} onChange={(e) => setDisc((d) => ({ ...d, reason: e.target.value }))} placeholder="Reason (required)" className="!rounded-lg !py-1.5 text-[12px]" />
               <p className="text-[10px] font-semibold text-ink/50">Over 10% needs manager approval.</p>
             </div>
           )}
@@ -471,7 +472,7 @@ export default function Terminal() {
           <div className="pop w-full max-w-xs rounded-3xl border-2 border-ink bg-white p-6">
             <p className="flex items-center gap-2 font-extrabold"><ShieldCheck size={18} /> Manager approval</p>
             <p className="mt-1 text-sm font-medium text-ink/60">This discount is above the 10% limit. Ask a manager to enter their PIN.</p>
-            <input autoFocus type="password" inputMode="numeric" value={approval.pin} onChange={(e) => setApproval({ pin: e.target.value, error: "" })} onKeyDown={(e) => { if (e.key === "Enter" && approval.pin) send(approval.pin); }} placeholder="Manager PIN" aria-label="Manager PIN" className="field mt-4 text-center tracking-[0.4em]" />
+            <Input autoFocus type="password" inputMode="numeric" value={approval.pin} onChange={(e) => setApproval({ pin: e.target.value, error: "" })} onKeyDown={(e) => { if (e.key === "Enter" && approval.pin) send(approval.pin); }} placeholder="Manager PIN" aria-label="Manager PIN" className="mt-4 text-center tracking-[0.4em]" />
             {approval.error && <p className="mt-2 text-xs font-bold text-red-600">{approval.error}</p>}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Button size="sm" variant="outline" data-sound="off" onClick={() => setApproval(null)}>Cancel</Button>

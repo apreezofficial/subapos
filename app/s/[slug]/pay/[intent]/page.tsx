@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, Clock, CreditCard, FlaskConical, Loader2, ShieldCheck, Smartphone, XCircle } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 type State = {
   intent: { id: string; status: "awaiting_payment" | "pending" | "paid" | "failed" | "expired" | "quarantined"; totalMinor: number; expiresAt: number; orderId?: string };
@@ -102,7 +103,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
       <div className="drift absolute -left-20 top-10 h-72 w-72 rounded-full bg-tangerine" />
       <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-[#c4f23a]" style={{ animationDelay: "-4s" }} />
 
-      <div className="nb nb-shadow pop relative w-full max-w-md bg-white p-7 shadow-[8px_8px_0_#ffc501]">
+      <Card className="pop relative w-full max-w-md p-7 shadow-[8px_8px_0_#ffc501] p-4">
         <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-forest"><ShieldCheck size={13} /> Secure payment</p>
         <p className="mt-1 text-4xl font-extrabold tracking-tight">{ghs(s.intent.totalMinor)}</p>
 
@@ -167,7 +168,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
             </div>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { AlertCircle, Check, UserCheck } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Tbl = { id: number; label: string; capacity: number };
 type Res = { id: number; name: string; phone: string; party_size: number; starts_at: string; ends_at: string; status: string; notes: string | null; source: string; floor_table_id: number | null; table?: Tbl | null };
@@ -53,10 +54,10 @@ export default function Reservations() {
       {note && !err && <p role="status" className="mt-4 flex items-center gap-2 text-sm font-bold text-forest"><Check size={16} /> {note}</p>}
 
       <form onSubmit={add} className={`${card} mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-6`}>
-        <input className={field} required placeholder="Guest name" aria-label="Guest name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-        <input className={field} required inputMode="tel" placeholder="Phone" aria-label="Phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
-        <input className={field} required inputMode="numeric" placeholder="Guests" aria-label="Number of guests" value={f.party} onChange={(e) => setF({ ...f, party: e.target.value.replace(/\D/g, "") })} />
-        <input className={field} required type="datetime-local" aria-label="Date and time" value={f.at} onChange={(e) => setF({ ...f, at: e.target.value })} />
+        <Input className={field} required placeholder="Guest name" aria-label="Guest name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        <Input className={field} required inputMode="tel" placeholder="Phone" aria-label="Phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+        <Input className={field} required inputMode="numeric" placeholder="Guests" aria-label="Number of guests" value={f.party} onChange={(e) => setF({ ...f, party: e.target.value.replace(/\D/g, "") })} />
+        <Input className={field} required type="datetime-local" aria-label="Date and time" value={f.at} onChange={(e) => setF({ ...f, at: e.target.value })} />
         <select className={field} aria-label="Table" value={f.table} onChange={(e) => setF({ ...f, table: e.target.value })}><option value="">Choose a table later</option>{tables.map((t) => <option key={t.id} value={t.id}>{t.label} (seats {t.capacity})</option>)}</select>
         <Button size="sm"  disabled={!f.name || !f.phone || !f.at || !Number(f.party)}>Book</Button>
       </form>

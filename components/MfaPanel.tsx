@@ -5,6 +5,7 @@ import { play } from "@/lib/sounds";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
 
@@ -61,7 +62,7 @@ export default function MfaPanel({ required = false }: { required?: boolean }) {
       {on && !required && !off.open && <Button variant="outline" size="sm" onClick={() => setOff({ ...off, open: true })} className="mt-3">Turn off</Button>}
       {off.open && (
         <form onSubmit={disable} className="mt-3 flex flex-wrap gap-2">
-          <input className={field} type="password" required placeholder="Your password" aria-label="Your password" value={off.password} onChange={(e) => setOff({ ...off, password: e.target.value })} />
+          <Input className={field} type="password" required placeholder="Your password" aria-label="Your password" value={off.password} onChange={(e) => setOff({ ...off, password: e.target.value })} />
           <input className={`${field} w-36`} required placeholder="Code" aria-label="Code or recovery code" value={off.code} onChange={(e) => setOff({ ...off, code: e.target.value })} />
           <Button variant="outline" size="sm">Turn off</Button>
         </form>

@@ -6,6 +6,8 @@ import { LogIn } from "lucide-react";
 import Logo from "@/components/Logo";
 import { play } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 function LoginForm() {
   const next = useSearchParams().get("next");
@@ -39,7 +41,7 @@ function LoginForm() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-cream px-4 py-10">
-      <div className="nb nb-shadow pop w-full max-w-sm bg-white p-7">
+      <Card className="pop w-full max-w-sm p-7 p-4">
         <Link href="/"><Logo /></Link>
         <h1 className="mt-6 text-2xl font-extrabold tracking-tight">Sign in</h1>
         <p className="mt-1 text-sm font-medium text-ink/60">Open your terminal, kitchen and storefront.</p>
@@ -52,12 +54,12 @@ function LoginForm() {
             {challenge ? (
               <>
                 <p className="text-sm font-semibold text-ink/70">Open your authenticator app and type the 6-digit code. Lost your phone? Use one of your recovery codes instead.</p>
-                <input className="field text-center text-lg tracking-widest" inputMode="text" autoComplete="one-time-code" autoFocus placeholder="123456" aria-label="Authenticator code" value={code} onChange={(e) => setCode(e.target.value)} required />
+                <Input className="text-center text-lg tracking-widest" inputMode="text" autoComplete="one-time-code" autoFocus placeholder="123456" aria-label="Authenticator code" value={code} onChange={(e) => setCode(e.target.value)} required />
               </>
             ) : (
               <>
-                <input className="field" type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                <input className="field" type="password" autoComplete="current-password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <Input  type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <Input  type="password" autoComplete="current-password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
               </>
             )}
             {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
@@ -66,7 +68,7 @@ function LoginForm() {
           </form>
         )}
         <p className="mt-5 text-center text-sm font-medium text-ink/60">New here? <Link href="/setup" className="font-extrabold text-forest underline">Set up your business</Link></p>
-      </div>
+      </Card>
     </div>
   );
 }

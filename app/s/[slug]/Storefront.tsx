@@ -9,6 +9,8 @@ import SpinWheel from "./SpinWheel";
 import ProductModal from "@/components/ProductModal";
 import SoundToggle from "@/components/SoundToggle";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 const fonts = { sans: "font-sans", serif: "font-serif", mono: "font-mono" } as const;
 
@@ -41,7 +43,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
       </header>
 
       <div className="relative mx-auto -mt-16 max-w-5xl px-4">
-        <div className="nb nb-shadow flex flex-wrap items-center gap-4 bg-white p-4 sm:p-5">
+        <Card className="flex flex-wrap items-center gap-4 sm:p-5 p-4">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink text-3xl font-extrabold text-white" style={{ background: brand }}>
             {store.logo ? <img src={store.logo} alt="" className="h-full w-full object-cover" /> : store.name[0]}
           </div>
@@ -60,7 +62,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
               <Button size="sm" onClick={() => setSpin(true)} className="flex-1 sm:flex-none bg-sun text-ink hover:bg-sun/90"><Gift size={15} /> Play &amp; win</Button>
             </div>
           )}
-        </div>
+        </Card>
       </div>
 
       {store.acceptingOrders === false && !preview && (
@@ -74,7 +76,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
           <h2 className={`mr-auto text-2xl font-extrabold tracking-tight ${fonts[store.headingFont]}`}>Our Menu</h2>
           <div className="relative w-full sm:w-64">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search menu" className="field !rounded-full !py-2.5 !pl-10" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search menu" className="!rounded-full !py-2.5 !pl-10" />
           </div>
         </div>
         <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-1">

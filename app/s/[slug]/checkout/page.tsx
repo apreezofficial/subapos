@@ -7,6 +7,7 @@ import type { MenuItem } from "@/lib/db";
 import { ghs, useCart } from "@/lib/cart";
 import { play } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const POINTS = 240;
 const POINT_VALUE = 0.1;
@@ -91,9 +92,9 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
             <section className="nb bg-white p-6">
               <h2 className="mb-4 font-extrabold">1. Contact information</h2>
               <div className="grid gap-3 sm:grid-cols-2">
-                <input className="field" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
-                <input className="field" placeholder="Phone / WhatsApp" value={phone} inputMode="tel" onChange={(e) => setPhone(e.target.value)} />
-                <input className="field sm:col-span-2" type="email" placeholder="Email for your receipt (optional)" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input  placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
+                <Input  placeholder="Phone / WhatsApp" value={phone} inputMode="tel" onChange={(e) => setPhone(e.target.value)} />
+                <Input className="sm:col-span-2" type="email" placeholder="Email for your receipt (optional)" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </section>
             <section className="nb bg-white p-6">
@@ -126,7 +127,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               </div>
               <div className="relative">
                 <Ticket size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
-                <input className="field !pl-10" placeholder="Discount code (try WELCOME)" value={code} onChange={(e) => setCode(e.target.value)} />
+                <Input className="!pl-10" placeholder="Discount code (try WELCOME)" value={code} onChange={(e) => setCode(e.target.value)} />
               </div>
               {rewardDisc > 0 && <p className="pop mt-3 rounded-xl bg-sun px-3 py-2 text-xs font-extrabold">Spin reward applied: {reward?.kind === "percent" ? `${reward.value}% off` : `GH₵${reward?.value} off`}</p>}
             </section>

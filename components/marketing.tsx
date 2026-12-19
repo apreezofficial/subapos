@@ -3,6 +3,7 @@ import { ArrowRight, Bot, ChefHat, QrCode, Check, Store } from "lucide-react";
 import Logo from "./Logo";
 import Reveal from "./Reveal";
 import FeatureCards from "./FeatureCards";
+import { Card } from "@/components/ui/card";
 
 export const marquee = ["Kitchen app", "Waiter app", "QR menus", "Online checkout", "Spin-It games", "WhatsApp AI agent", "Loyalty points", "Works offline", "Receipts & invoices", "Audit logs"];
 
@@ -127,21 +128,21 @@ export function PricingSection({ id, heading = true }: { id?: string; heading?: 
         {heading && <Reveal><h2 className="text-center text-3xl font-extrabold tracking-tight sm:text-5xl">Simple pricing.</h2></Reveal>}
         <div className="mt-10 grid gap-8 md:grid-cols-2 md:gap-6">
           <Reveal>
-            <div className="nb nb-shadow nb-lift h-full bg-white p-7 sm:p-8">
+            <Card className="h-full p-7 sm:p-8 p-4">
               <p className="font-bold text-ink/60">Monthly</p>
               <p className="mt-2 text-4xl font-extrabold sm:text-5xl">GH₵300<span className="text-base font-semibold text-ink/50"> /mo</span></p>
               <ul className="mt-6 space-y-2.5 font-semibold">{["All features included", "Unlimited orders", "Cancel anytime"].map((x) => <li key={x} className="flex gap-2"><Check className="text-leaf" size={20} strokeWidth={3} />{x}</li>)}</ul>
               <Link href="/setup" className="btn btn-white mt-8 w-full">Choose monthly</Link>
-            </div>
+            </Card>
           </Reveal>
           <Reveal delay={100}>
-            <div className="nb nb-shadow nb-lift relative h-full bg-forest p-7 text-white sm:p-8">
+            <Card className="relative h-full bg-forest p-7 text-white sm:p-8 p-4">
               <span className="absolute -top-4 right-6 rotate-3 rounded-full border-2 border-ink bg-sun px-3 py-1 text-xs font-extrabold text-ink">SAVE 17%</span>
               <p className="font-bold text-white/70">Yearly</p>
               <p className="mt-2 text-4xl font-extrabold sm:text-5xl">GH₵3,000<span className="text-base font-semibold text-white/60"> /yr</span></p>
               <ul className="mt-6 space-y-2.5 font-semibold">{["Everything in monthly", "2 months free", "Priority support"].map((x) => <li key={x} className="flex gap-2"><Check className="text-sun" size={20} strokeWidth={3} />{x}</li>)}</ul>
               <Link href="/setup" className="btn btn-sun mt-8 w-full">Choose yearly</Link>
-            </div>
+            </Card>
           </Reveal>
         </div>
       </div>

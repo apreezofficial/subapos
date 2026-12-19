@@ -3,6 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useRef, useState } from "react";
 import { Check, ClipboardList, CookingPot, BellRing, PackageCheck, KeyRound } from "lucide-react";
 import { play } from "@/lib/sounds";
+import { Card } from "@/components/ui/card";
 
 type Tracked = {
   id: string; tag: string; status: "placed" | "preparing" | "ready" | "picked_up"; fulfilment: string; payment: string;
@@ -47,7 +48,7 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-night p-4">
       <div className="drift absolute -left-20 top-10 h-72 w-72 rounded-full bg-tangerine" />
       <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-[#c4f23a]" style={{ animationDelay: "-4s" }} />
-      <div className="nb nb-shadow pop relative w-full max-w-md bg-white p-7 shadow-[8px_8px_0_#ffc501]">
+      <Card className="pop relative w-full max-w-md p-7 shadow-[8px_8px_0_#ffc501] p-4">
         <div className="flex items-center justify-between">
           <p className="text-[11px] font-extrabold uppercase tracking-widest text-forest">Order {order.id}</p>
           <span className="rounded-full border-2 border-ink bg-ink px-3 py-1 text-sm font-extrabold text-sun">#{order.tag}</span>
@@ -87,7 +88,7 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
           <b className="text-lg">GH₵{order.total.toFixed(2)}</b>
         </div>
         <Link href={`/s/${slug}`} className="btn btn-white mt-4 w-full">Back to menu</Link>
-      </div>
+      </Card>
     </div>
   );
 }

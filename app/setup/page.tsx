@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, Check, Coffee, ShoppingBag, UtensilsCrossed, Upl
 import Logo from "@/components/Logo";
 import { play } from "@/lib/sounds";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 
 const STORE = "a-plus-restaurant"; // demo tenant until auth + multi-tenancy land
 const TYPES = [
@@ -123,17 +125,17 @@ export default function Setup() {
             {step === 1 && (
               <div className="space-y-4">
                 <h1 className="text-3xl font-extrabold tracking-tight">Business details</h1>
-                <label className="block text-sm font-bold">Business name<input className="field mt-1.5" value={name} onChange={(e) => setName(e.target.value)} placeholder="A Plus Restaurant" /></label>
-                <label className="block text-sm font-bold">Phone / WhatsApp<input className="field mt-1.5" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="054 551 4179" /></label>
-                <label className="block text-sm font-bold">City<input className="field mt-1.5" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Accra" /></label>
+                <label className="block text-sm font-bold">Business name<Input className="mt-1.5" value={name} onChange={(e) => setName(e.target.value)} placeholder="A Plus Restaurant" /></label>
+                <label className="block text-sm font-bold">Phone / WhatsApp<Input className="mt-1.5" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="054 551 4179" /></label>
+                <label className="block text-sm font-bold">City<Input className="mt-1.5" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Accra" /></label>
                 {laravel && (
                   <div className="space-y-4 border-t-2 border-dashed border-ink/20 pt-4">
                     <h2 className="text-lg font-extrabold">Your account</h2>
                     {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
-                    <label className="block text-sm font-bold">Your name<input className="field mt-1.5" value={owner} onChange={(e) => setOwner(e.target.value)} autoComplete="name" /></label>
-                    <label className="block text-sm font-bold">Email<input className="field mt-1.5" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-                    <label className="block text-sm font-bold">Password <span className="font-medium text-ink/45">(8 or more characters)</span><input className="field mt-1.5" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
-                    <label className="block text-sm font-bold">Manager PIN <span className="font-medium text-ink/45">(4 to 8 digits)</span><input className="field mt-1.5" inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))} autoComplete="off" />
+                    <label className="block text-sm font-bold">Your name<Input className="mt-1.5" value={owner} onChange={(e) => setOwner(e.target.value)} autoComplete="name" /></label>
+                    <label className="block text-sm font-bold">Email<Input className="mt-1.5" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+                    <label className="block text-sm font-bold">Password <span className="font-medium text-ink/45">(8 or more characters)</span><Input className="mt-1.5" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
+                    <label className="block text-sm font-bold">Manager PIN <span className="font-medium text-ink/45">(4 to 8 digits)</span><Input className="mt-1.5" inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))} autoComplete="off" />
                       <span className="mt-1 block text-xs font-medium text-ink/50">Approves big discounts, refunds and closing a shift on a cashier&apos;s device.</span></label>
                   </div>
                 )}
@@ -162,7 +164,7 @@ export default function Setup() {
                     ))}
                   </div>
                 </div>
-                <div className="nb bg-white p-4">
+                <Card className="p-4">
                   <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-ink/40">Preview</p>
                   <div className="flex items-center gap-3">
                     <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border-2 border-ink font-extrabold text-white" style={{ background: color }}>
@@ -172,7 +174,7 @@ export default function Setup() {
                     <div className="flex-1"><b>{name || "Your business"}</b><p className="text-xs font-medium text-ink/50">{city || "Your city"}</p></div>
                     <span className="rounded-full px-4 py-2 text-xs font-bold text-white" style={{ background: color }}>+ Add</span>
                   </div>
-                </div>
+                </Card>
               </div>
             )}
 
