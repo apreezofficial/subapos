@@ -10,6 +10,8 @@ import { play } from "@/lib/sounds";
 import ProductModal from "@/components/ProductModal";
 import BarcodeScanner from "@/components/BarcodeScanner";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 const STORE_KEY = "pastapos:pos-lines";
 const HIDE_KEY = "pastapos:hide-sales";
@@ -333,7 +335,7 @@ export default function Terminal() {
 
         <div className={`mt-3 grid gap-2.5 ${cols ? "" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"}`} style={cols ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}>
           {shown.map((m, i) => (
-            <div key={m.id} className="nb nb-lift group relative cursor-pointer overflow-hidden bg-white text-left !rounded-2xl" style={{ animation: `rise .5s ${Math.min(i, 8) * 0.04}s both` }} onClick={() => setOpen(m)}>
+            <Card key={m.id} className="nb-lift group relative cursor-pointer gap-0 overflow-hidden rounded-2xl p-0 text-left" style={{ animation: `rise .5s ${Math.min(i, 8) * 0.04}s both` }} onClick={() => setOpen(m)}>
               <div className="relative overflow-hidden">
                 <img src={m.image} alt={m.name} className="h-24 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-[104px]" />
                 <span className="absolute left-2 top-2 rounded-full border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-extrabold">{ghs(m.price)}</span>
@@ -343,7 +345,7 @@ export default function Terminal() {
                 <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-extrabold leading-tight">{m.name}</p><p className="truncate text-[10px] font-medium text-ink/50">{m.category}</p></div>
                 <button data-sound="off" aria-label={`Quick add ${m.name}`} onClick={(e) => { e.stopPropagation(); addLine(m.id); play("add"); }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun transition hover:rotate-90 active:scale-90"><Plus size={14} strokeWidth={3} /></button>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
         {!shown.length && menu.length > 0 && <p className="py-12 text-center text-sm font-semibold text-ink/50">No dishes match your search.</p>}
@@ -454,7 +456,7 @@ export default function Terminal() {
           {discAmt > 0 && <div className="flex justify-between text-xs font-semibold text-forest"><span>Discount</span><span>− {ghs(discAmt)}</span></div>}
           <div className="mt-0.5 flex justify-between text-xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
           {error && <p className="pop mt-2 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-xs font-bold"><AlertCircle size={14} /> {error}</p>}
-          <button data-sound="off" onClick={() => send()} disabled={busy} className="btn btn-green mt-3 w-full !py-3.5">{busy ? "Working…" : pay === "cash" ? `Take cash · ${ghs(total)}` : `Request payment · ${ghs(total)}`}</button>
+          <Button data-sound="off" onClick={() => send()} disabled={busy} className="mt-3 h-12 w-full text-base">{busy ? "Working…" : pay === "cash" ? `Take cash · ${ghs(total)}` : `Request payment · ${ghs(total)}`}</Button>
           {priced.length > 0 && <button data-sound="off" onClick={clear} className="mt-2 w-full text-center text-xs font-bold text-ink/50 hover:text-ink">Clear order</button>}
         </div>
       </aside>
@@ -472,8 +474,8 @@ export default function Terminal() {
             <input autoFocus type="password" inputMode="numeric" value={approval.pin} onChange={(e) => setApproval({ pin: e.target.value, error: "" })} onKeyDown={(e) => { if (e.key === "Enter" && approval.pin) send(approval.pin); }} placeholder="Manager PIN" aria-label="Manager PIN" className="field mt-4 text-center tracking-[0.4em]" />
             {approval.error && <p className="mt-2 text-xs font-bold text-red-600">{approval.error}</p>}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <button data-sound="off" onClick={() => setApproval(null)} className="btn btn-white btn-sm">Cancel</button>
-              <button data-sound="off" onClick={() => send(approval.pin)} disabled={!approval.pin || busy} className="btn btn-green btn-sm">Approve</button>
+              <Button size="sm" variant="outline" data-sound="off" onClick={() => setApproval(null)}>Cancel</Button>
+              <Button size="sm" data-sound="off" onClick={() => send(approval.pin)} disabled={!approval.pin || busy}>Approve</Button>
             </div>
           </div>
         </div>
@@ -512,8 +514,8 @@ export default function Terminal() {
                   </div>
                 )}
                 <div className="mt-4 grid gap-2">
-                  {pending.status === "failed" && <button data-sound="off" onClick={retryPending} className="btn btn-green btn-sm">Try again</button>}
-                  <button data-sound="off" onClick={() => setPending(null)} className="btn btn-white btn-sm">{pending.status === "pending" ? "Close (keeps waiting)" : "Close"}</button>
+                  {pending.status === "failed" && <Button size="sm" data-sound="off" onClick={retryPending}>Try again</Button>}
+                  <Button size="sm" variant="outline" data-sound="off" onClick={() => setPending(null)}>{pending.status === "pending" ? "Close (keeps waiting)" : "Close"}</Button>
                 </div>
               </>
             )}

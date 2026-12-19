@@ -4,6 +4,9 @@ import { ChefHat, Megaphone, Timer } from "lucide-react";
 import { STATIONS, type Order, type Station, type Ticket } from "@/lib/db";
 import { play, speak } from "@/lib/sounds";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 /** Orders placed before call numbers existed fall back to the last 3 digits of the id. */
 const tagOf = (o: Order) => o.tag || o.id.slice(-3);
@@ -64,9 +67,9 @@ export default function Kitchen() {
 
       <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto" role="group" aria-label="Station">
         {([["all", "All stations"], ...STATIONS.map((s) => [s.id, s.label])] as [Station | "all", string][]).map(([id, label]) => (
-          <button key={id} onClick={() => setStation(id)} className={`flex shrink-0 items-center gap-2 rounded-full border-2 border-ink px-4 py-1.5 text-sm font-extrabold transition hover:-translate-y-0.5 ${station === id ? "bg-ink text-white" : "bg-white"}`}>
-            {label}<span className={`rounded-full px-2 text-xs ${station === id ? "bg-sun text-ink" : "bg-butter"}`}>{count(id)}</span>
-          </button>
+          <Button key={id} variant={station === id ? "default" : "outline"} size="sm" onClick={() => setStation(id)} className="shrink-0 gap-2 rounded-full px-4">
+            {label}<Badge variant={station === id ? "secondary" : "outline"} className="rounded-full px-2">{count(id)}</Badge>
+          </Button>
         ))}
       </div>
 
@@ -82,13 +85,13 @@ export default function Kitchen() {
           const list = shown.filter((c) => c.ticket.status === status).sort((a, b) => a.order.paidAt - b.order.paidAt);
           return (
             <div key={status} className="rounded-3xl bg-white/60 p-3">
-              <p className={`mb-3 flex items-center justify-between rounded-full border-2 border-ink px-4 py-1.5 text-sm font-extrabold ${bg}`}>{label}<span className="rounded-full bg-white px-2 text-xs">{list.length}</span></p>
+              <p className={`mb-3 flex items-center justify-between rounded-full px-4 py-1.5 text-sm font-extrabold ${bg}`}>{label}<span className="rounded-full bg-white px-2 text-xs">{list.length}</span></p>
               <div className="space-y-3">
                 {list.map(({ order: o, ticket: t }) => {
                   const m = mins({ order: o, ticket: t });
                   const orderReady = o.status === "ready";
                   return (
-                    <div key={`${o.id}-${t.station}`} className="pop nb bg-white p-4 !rounded-2xl">
+                    <Card key={`${o.id}-${t.station}`} className="pop gap-3 rounded-2xl p-4">
                       <div className="flex items-center gap-3">
                         <span className="flex min-w-[64px] items-center justify-center rounded-2xl border-2 border-ink bg-ink px-3 py-1.5 text-2xl font-extrabold leading-none text-sun">#{tagOf(o)}</span>
                         <div className="min-w-0 flex-1 text-xs">
@@ -104,11 +107,11 @@ export default function Kitchen() {
                         <div className="mb-3 flex flex-wrap gap-1">{o.tickets.filter((x) => x.station !== t.station).map((x) => <span key={x.station} className="rounded-full border border-ink/25 px-2 py-0.5 text-[10px] font-bold text-ink/55">{stationLabel(x.station)}: {x.status}</span>)}</div>
                       )}
                       <div className="flex gap-2">
-                        {t.status !== "ready" && <button data-sound="off" onClick={() => advance(o, t)} className="btn btn-green btn-sm flex-1">{NEXT[t.status]}</button>}
-                        {t.status === "ready" && !orderReady && <p className="flex-1 rounded-full bg-mint px-3 py-2 text-center text-xs font-extrabold text-forest">Waiting for other stations</p>}
-                        {orderReady && <button data-sound="off" onClick={() => callOut(o)} className="btn btn-sun btn-sm flex-1" aria-label={`Call out order ${tagOf(o)}`}><Megaphone size={14} /> Call out #{tagOf(o)}</button>}
+                        {t.status !== "ready" && <Button data-sound="off" onClick={() => advance(o, t)} className="flex-1">{NEXT[t.status]}</Button>}
+                        {t.status === "ready" && !orderReady && <Badge variant="secondary" className="flex-1 justify-center rounded-full py-2 text-xs">Waiting for other stations</Badge>}
+                        {orderReady && <Button data-sound="off" onClick={() => callOut(o)} className="flex-1 bg-sun text-ink hover:bg-sun/90" aria-label={`Call out order ${tagOf(o)}`}><Megaphone size={14} /> Call out #{tagOf(o)}</Button>}
                       </div>
-                    </div>
+                    </Card>
                   );
                 })}
                 {!list.length && <p className="px-2 py-6 text-center text-xs font-semibold text-ink/35">Nothing here</p>}
