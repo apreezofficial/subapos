@@ -11,21 +11,21 @@ import { startBeams } from "@/lib/beams";
 import { roleLabel } from "@/lib/roles";
 
 const nav = [
-  ["/dashboard", "Terminal", LayoutGrid],
+  ["/dashboard", "Sell", LayoutGrid],
   ["/dashboard/kitchen", "Kitchen", ChefHat],
   ["/dashboard/tables", "Tables", Armchair],
-  ["/dashboard/pickup", "Pickup", PackageCheck],
+  ["/dashboard/pickup", "Collect orders", PackageCheck],
   ["/dashboard/reports", "Reports", BarChart3],
   ["/dashboard/menu", "Menu", UtensilsCrossed],
   ["/dashboard/stock", "Stock", Boxes],
-  ["/dashboard/inventory", "Inventory", Warehouse],
+  ["/dashboard/inventory", "Ingredients", Warehouse],
   ["/dashboard/expenses", "Expenses", Receipt],
-  ["/dashboard/reservations", "Bookings", CalendarClock],
-  ["/dashboard/team", "Team", Users],
+  ["/dashboard/reservations", "Table bookings", CalendarClock],
+  ["/dashboard/team", "Staff", Users],
   ["/dashboard/settings", "Settings", Cog],
   ["/dashboard/payments", "Payments", Wallet],
-  ["/dashboard/builder", "Storefront", Palette],
-  ["/dashboard/qr", "QR menus", QrCode],
+  ["/dashboard/builder", "Online shop", Palette],
+  ["/dashboard/qr", "QR codes", QrCode],
 ] as const;
 
 /** What each role can open. Laravel enforces this on every request; this only hides what would be refused anyway. */

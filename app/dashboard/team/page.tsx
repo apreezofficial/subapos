@@ -55,7 +55,8 @@ export default function Team() {
 
   return (
     <div className="p-4 sm:p-7">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Team</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Staff</h1>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">The people who use the system, what each one can do, and which branch they work at.</p>
       <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Invite people, choose what each person can do and where, and turn access off. A change signs that person out everywhere, so it takes effect at once.</p>
 
       {err && <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p>}

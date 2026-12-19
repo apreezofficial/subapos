@@ -10,7 +10,7 @@ const cards = [
   ["kitchen", ChefHat, "Kitchen & ready screen", "Orders hit the kitchen the second they're sent.", "from-leaf to-forest"],
   ["qr-ordering", QrCode, "QR & tablet ordering", "Guests scan, browse and order from their phone.", "from-grape to-sky"],
   ["online-orders", Store, "Online orders", "Your own storefront with checkout and tracking.", "from-sun to-tangerine"],
-  ["loyalty", Gift, "Loyalty & games", "Points, codes and Spin-It rewards.", "from-forest to-leaf"],
+  ["loyalty", Gift, "Loyalty & games", "Points, codes and Spin-to-win game rewards.", "from-forest to-leaf"],
   ["inventory", Package, "Inventory", "Stock, barcodes and products, live.", "from-forest to-leaf"],
   ["receipts", ReceiptText, "Receipts & invoices", "Branded, with the full tax breakdown.", "from-sky to-grape"],
   ["reports", BarChart3, "Reports & audit logs", "Real-time sales and a record of every action.", "from-sun to-tangerine"],

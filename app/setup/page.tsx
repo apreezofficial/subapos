@@ -18,7 +18,7 @@ const COLORS = ["#0c513f", "#ff884d", "#8c77ec", "#e11d8f", "#0ea5e9", "#0b130f"
 const STEPS = ["Business type", "Your details", "Branding", "Menu", "All set"];
 const SIDE = [
   ["What are you running?", "Pick the closest match. You can change it later."],
-  ["Tell us about your place.", "This shows on your storefront, receipts and QR menus."],
+  ["Tell us about your place.", "This shows on your storefront, receipts and QR codes."],
   ["Make it yours.", "A logo and a colour is all it takes to look the part."],
   ["Start with a menu.", "Use our sample menu to explore, or add your own dishes later."],
   ["Your storefront is ready.", "Share it, print the QR code and start taking orders."],

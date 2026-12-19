@@ -17,7 +17,7 @@ export default function Storefront() {
         <Link href="/s/a-plus-restaurant" className="btn btn-white">See a live store</Link>
       </PageHero>
       <FeatureSection tag="Builder" title="Design it in four clicks." sub="Logo. Header. Colour. Type." body="Upload your logo, pick a header photo, choose a primary colour and a heading font. See every change live, then publish." points={["Live preview", "Logo & header", "Brand color", "Heading fonts"]} bg="bg-cream" mock={<BuilderMock />} />
-      <FeatureSection tag="For customers" title="Order, pay, track." sub="A checkout that just works." body="Customers browse your menu, add extras, use points or a discount code, and follow the order from placed to picked up." points={["Pickup & delivery", "Points & codes", "Live tracking", "Spin-It rewards"]} bg="bg-sky" flip mock={<OnlineMock />} />
+      <FeatureSection tag="For customers" title="Order, pay, track." sub="A checkout that just works." body="Customers browse your menu, add extras, use points or a discount code, and follow the order from placed to picked up." points={["Pickup & delivery", "Points & codes", "Live tracking", "Spin-to-win game rewards"]} bg="bg-sky" flip mock={<OnlineMock />} />
       <FeatureSection tag="At the table" title="One QR for every table." sub="Same store, zero friction." body="Print a QR per table. Guests scan and order from your storefront, and the order lands on the kitchen screen." points={["Per-table QR", "Photo-first menu", "Kitchen sync", "Print ready"]} bg="bg-butter" mock={<QrMock />} />
       <CtaSection title="Launch your storefront today." secondary={{ href: "/pricing", label: "See pricing" }} />
       <Footer />

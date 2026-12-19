@@ -5,7 +5,7 @@ import Reveal from "./Reveal";
 import FeatureCards from "./FeatureCards";
 import { Card } from "@/components/ui/card";
 
-export const marquee = ["Kitchen app", "Waiter app", "QR menus", "Online checkout", "Spin-It games", "WhatsApp AI agent", "Loyalty points", "Works offline", "Receipts & invoices", "Audit logs"];
+export const marquee = ["Kitchen app", "Waiter app", "QR codes", "Online checkout", "Spin-to-win games", "WhatsApp AI agent", "Loyalty points", "Works offline", "Receipts & invoices", "Audit logs"];
 
 export const stack = [
   {
@@ -22,8 +22,8 @@ export const stack = [
   },
   {
     bg: "bg-sky", tag: "Digital menu", title: "Scan. Browse. Order.",
-    body: "Print a QR code for every table. Guests scan, browse your menu and order, right from their phone. Play Spin-It for a surprise reward.",
-    points: ["Per-table QR codes", "Spin-It reward wheel", "Mobile-first ordering", "Works with your storefront"],
+    body: "Print a QR code for every table. Guests scan, browse your menu and order, right from their phone. Play Spin-to-win game for a surprise reward.",
+    points: ["Per-table QR codes", "Spin-to-win game reward wheel", "Mobile-first ordering", "Works with your storefront"],
     icon: QrCode,
   },
   {
@@ -37,7 +37,7 @@ export const stack = [
 export const faqs = [
   ["Do I need special hardware?", "No. PastaPOS runs in the browser on any tablet, phone or laptop. Pair it with a receipt printer and card reader if you like."],
   ["What happens when the internet drops?", "Sales keep going. PastaPOS stores them on the device and syncs automatically when you're back online."],
-  ["Can customers order from their phones?", "Yes. Your storefront and table QR menus take orders with live tracking. Each order is paid first, so the kitchen never prepares food that isn't paid for."],
+  ["Can customers order from their phones?", "Yes. Your storefront and table QR codes take orders with live tracking. Each order is paid first, so the kitchen never prepares food that isn't paid for."],
   ["How does the WhatsApp AI agent work?", "It reads your menu and prices, answers customer questions and takes orders on WhatsApp, then sends them straight to your kitchen."],
   ["Is there a contract?", "No. Pay monthly (GH₵300) or yearly (GH₵3,000) and save 17%. Cancel anytime."],
   ["Can I use my own logo and colours?", "Yes. The storefront builder lets you upload a logo, pick a header image, a primary colour and a heading font, then publish in one click."],

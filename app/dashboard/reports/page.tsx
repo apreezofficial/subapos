@@ -43,29 +43,29 @@ export default function Reports() {
   return (
     <div className="p-4 sm:p-7">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <div className="mr-auto"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Shift &amp; reports</h1><p className="mt-1 text-sm font-medium text-ink/75">Open a shift to take cash. The X-report is a snapshot and never closes the shift.</p></div>
+        <div className="mr-auto"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Cash drawer &amp; daily sales</h1><p className="mt-1 text-sm font-medium text-ink/75">Open a shift to take cash. The daily sales summary is a snapshot and never closes the shift.</p></div>
         <Button variant="outline" size="sm" onClick={load}><RefreshCw size={14} /> Refresh</Button>
-        <Button size="sm" onClick={() => window.print()}><Printer size={14} /> Print X-report</Button>
+        <Button size="sm" onClick={() => window.print()}><Printer size={14} /> Print daily sales summary</Button>
       </div>
       {err && <p className="pop mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold print:hidden"><AlertCircle size={15} /> {err}</p>}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <section id="shift" className={`${card} print:hidden ${readOnly ? "hidden" : ""}`}>
-          <h2 className="flex items-center gap-2 font-extrabold"><Wallet size={17} /> Cash shift</h2>
+          <h2 className="flex items-center gap-2 font-extrabold"><Wallet size={17} /> Cash drawer</h2>
           {!shift ? (
             <div className="mt-3">
               <p className="text-sm font-medium text-ink/75">No shift is open, so cash sales are switched off. Count the drawer and enter the opening float.</p>
               <div className="mt-3 flex gap-2">
-                <Input value={f.float} onChange={(e) => setF({ ...f, float: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Opening float (GH₵)" aria-label="Opening float" className="!rounded-xl !py-2.5 text-sm" />
-                <Button size="sm" onClick={() => act({ action: "open", floatMinor: toMinor(f.float || "0") }, "open")}>Open shift</Button>
+                <Input value={f.float} onChange={(e) => setF({ ...f, float: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Cash at the start (GH₵)" aria-label="Cash at the start" className="!rounded-xl !py-2.5 text-sm" />
+                <Button size="sm" onClick={() => act({ action: "open", floatMinor: toMinor(f.float || "0") }, "open")}>Start the cash drawer</Button>
               </div>
             </div>
           ) : (
             <div className="mt-3">
               <p className="text-xs font-semibold text-ink/70">{shift.id} · opened {new Date(shift.openedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
-              <div className="mt-2">{row("Opening float", g(shift.floatMinor))}{row("Cash sales", g(shift.cashSalesMinor))}{row("Expected in drawer", g(shift.expectedMinor), true)}</div>
+              <div className="mt-2">{row("Cash at the start", g(shift.floatMinor))}{row("Cash sales", g(shift.cashSalesMinor))}{row("Expected in drawer", g(shift.expectedMinor), true)}</div>
 
-              <h3 className="mt-4 text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Cash in / out</h3>
+              <h3 className="mt-4 text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Cash added or taken out</h3>
               <div className="mt-2 grid grid-cols-[auto_1fr_1fr_auto] gap-2">
                 <div className="grid grid-cols-2 gap-0.5 rounded-xl bg-cream p-0.5 ring-1 ring-ink/30">
                   {(["in", "out"] as const).map((k) => <button key={k} onClick={() => setF({ ...f, moveType: k })} aria-label={`Cash ${k}`} className={`flex items-center justify-center rounded-lg px-2 ${f.moveType === k ? "bg-ink text-white" : ""}`}>{k === "in" ? <ArrowDownToLine size={14} /> : <ArrowUpFromLine size={14} />}</button>)}
@@ -76,7 +76,7 @@ export default function Reports() {
               </div>
               {shift.moves.length > 0 && <ul className="mt-2 space-y-0.5 text-xs font-semibold text-ink/75">{shift.moves.map((m, i) => <li key={i}>{m.type === "in" ? "+" : "−"} {g(m.amountMinor)} · {m.reason}</li>)}</ul>}
 
-              <h3 className="mt-5 text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Close shift (manager)</h3>
+              <h3 className="mt-5 text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Close the cash drawer (manager)</h3>
               <div className="mt-2 grid grid-cols-[1fr_1fr_auto] gap-2">
                 <Input value={f.counted} onChange={(e) => setF({ ...f, counted: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Counted cash" aria-label="Counted cash" className="!rounded-xl !py-2 text-sm" />
                 <Input type="password" value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value })} placeholder="Manager PIN" aria-label="Manager PIN" className="!rounded-xl !py-2 text-sm" />
@@ -92,8 +92,8 @@ export default function Reports() {
           )}
         </section>
 
-        <section className={card} aria-label="X-report">
-          <h2 className="font-extrabold">X-report <span className="ml-1 rounded-full bg-butter px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">snapshot · shift stays open</span></h2>
+        <section className={card} aria-label="daily sales summary">
+          <h2 className="font-extrabold">daily sales summary <span className="ml-1 rounded-full bg-butter px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">snapshot · shift stays open</span></h2>
           {x && (
             <>
               <p className="mt-1 text-xs font-semibold text-ink/70">{x.shiftId ?? "Today (no shift open)"} · since {new Date(x.since).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · generated {new Date(x.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>

@@ -29,7 +29,7 @@ export default function Home() {
               </span> from one screen.
             </h1>
             <p className="rise mt-6 max-w-lg text-base font-medium text-ink/70 sm:text-lg" style={{ animationDelay: ".1s" }}>
-              Orders, kitchen, online store, QR menus and a WhatsApp AI agent that sells 24/7. Built for how restaurants in Ghana really work.
+              Orders, kitchen, online store, QR codes and a WhatsApp AI agent that sells 24/7. Built for how restaurants in Ghana really work.
             </p>
             <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ animationDelay: ".2s" }}>
               <Button asChild size="lg" className="h-12 w-full rounded-xl px-6 text-base sm:w-auto"><Link href="/setup">Start your store <ArrowRight size={18} /></Link></Button>

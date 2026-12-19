@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 
 const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
 
-/** Two-step sign-in with an authenticator app. Used in Settings and on the platform console, which will not open without it. */
+/** Extra login code with an authenticator app. Used in Settings and on the platform console, which will not open without it. */
 export default function MfaPanel({ required = false }: { required?: boolean }) {
   const { user } = useSession();
   const [on, setOn] = useState(!!user.mfaEnabled);
@@ -37,7 +37,7 @@ export default function MfaPanel({ required = false }: { required?: boolean }) {
 
   return (
     <section className="rounded-2xl border-2 border-ink bg-white p-4">
-      <h2 className="flex items-center gap-2 font-extrabold"><ShieldCheck size={17} /> Two-step sign-in {on && <span className="rounded-full border-2 border-ink bg-forest/20 px-2 py-0.5 text-[11px]">On</span>}</h2>
+      <h2 className="flex items-center gap-2 font-extrabold"><ShieldCheck size={17} /> Extra login code {on && <span className="rounded-full border-2 border-ink bg-forest/20 px-2 py-0.5 text-[11px]">On</span>}</h2>
       <p className="mt-1 text-xs font-medium text-ink/70">{required ? "The platform console needs this before it opens. " : ""}After your password, you type a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy and others).</p>
       {err && <p role="alert" className="mt-3 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
 

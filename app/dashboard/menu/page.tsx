@@ -155,7 +155,8 @@ export default function Menu() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Menu</h1>
-          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Add the dishes you sell. They show up on the terminal, your storefront and QR menus straight away.</p>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Your dishes, prices and photos. Only dishes marked available show to customers.</p>
+          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Add the dishes you sell. They show up on the terminal, your storefront and QR codes straight away.</p>
         </div>
         <button onClick={() => open({ ...blank, categoryId: cats[0]?.id ?? "" })} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Plus size={16} /> {newDraft ? "Continue draft" : "Add dish"}</button>
       </div>

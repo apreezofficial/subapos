@@ -7,7 +7,7 @@ import { Footer, PageHero, PricingSection } from "@/components/marketing";
 
 export const metadata: Metadata = pageMeta({ title: "Pricing", description: "GH₵300 per month or GH₵3,000 per year. Everything included.", path: "/pricing" });
 
-const included = ["Waiter & kitchen apps", "Online storefront & checkout", "QR digital menus", "Loyalty points & discount codes", "Spin-It games", "Inventory & catalog", "Receipts & invoices", "Reports & analytics", "Audit logs", "Works offline", "WhatsApp AI sales agent", "Unlimited orders"];
+const included = ["Waiter & kitchen apps", "Online storefront & checkout", "QR digital menus", "Loyalty points & discount codes", "Spin-to-win game games", "Inventory & catalog", "Receipts & invoices", "Reports & analytics", "Audit logs", "Works offline", "WhatsApp AI sales agent", "Unlimited orders"];
 
 export default function Pricing() {
   return (

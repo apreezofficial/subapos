@@ -132,7 +132,7 @@ export function LoyaltyMock() {
       <Phone tilt={-3} className="!bg-ink">
         <div className="h-full bg-night p-3 text-center text-white">
           <p className="text-left text-[8px] font-extrabold uppercase tracking-widest text-sun">Spin to win</p>
-          <p className="mb-3 text-left text-sm font-extrabold">Spin-It</p>
+          <p className="mb-3 text-left text-sm font-extrabold">Spin-to-win game</p>
           <div className="relative mx-auto h-32 w-32 rounded-full border-4 border-sun" style={{ background: "conic-gradient(#16b3a0 0 90deg,#ff884d 90deg 180deg,#8c77ec 180deg 270deg,#ffc501 270deg 360deg)", transform: "rotate(24deg)" }}>
             <span className="absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-night text-sun"><Star size={13} fill="currentColor" /></span>
           </div>

@@ -54,6 +54,7 @@ export default function Settings() {
   return (
     <div className="p-4 sm:p-7">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Settings</h1>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">How online ordering, opening hours, tax, table bookings and the Spin-to-win game work.</p>
       {err && <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p>}
       {note && !err && <p role="status" className="mt-4 flex items-center gap-2 text-sm font-bold text-forest"><Check size={16} /> {note}</p>}
 
@@ -64,7 +65,7 @@ export default function Settings() {
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={o.orders_paused} onChange={(e) => save({ orders_paused: e.target.checked }, e.target.checked ? "Online ordering paused." : "Online ordering is back on.")} /> Pause online orders</label>
           <label className="flex items-center gap-2 text-sm font-bold">Preparation time <input className={`${field} w-20 !py-1.5`} inputMode="numeric" defaultValue={o.prep_minutes} onBlur={(e) => Number(e.target.value) !== o.prep_minutes && save({ prep_minutes: Number(e.target.value) }, "Saved.")} /> min</label>
-          <label className="flex items-center gap-2 text-sm font-bold">Busy limit <input className={`${field} w-20 !py-1.5`} inputMode="numeric" placeholder="none" defaultValue={o.max_active_orders ?? ""} onBlur={(e) => (e.target.value === "" ? null : Number(e.target.value)) !== o.max_active_orders && save({ max_active_orders: e.target.value === "" ? null : Number(e.target.value) }, "Saved.")} /> orders at once</label>
+          <label className="flex items-center gap-2 text-sm font-bold">Max orders at once <input className={`${field} w-20 !py-1.5`} inputMode="numeric" placeholder="none" defaultValue={o.max_active_orders ?? ""} onBlur={(e) => (e.target.value === "" ? null : Number(e.target.value)) !== o.max_active_orders && save({ max_active_orders: e.target.value === "" ? null : Number(e.target.value) }, "Saved.")} /> orders at once</label>
         </div>
       </section>
 
@@ -104,9 +105,9 @@ export default function Settings() {
       </section>
 
       <section className={`${card} mt-4`}>
-        <h2 className="font-extrabold">Spin-It game</h2>
+        <h2 className="font-extrabold">Spin-to-win game</h2>
         <p className="mt-1 text-xs font-medium text-ink/70">A reward wheel customers can spin after ordering. It is off until you turn it on. Prizes are set by the server and each one is used once.</p>
-        <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={!!o.spin_enabled} onChange={(e) => save({ spin_enabled: e.target.checked }, e.target.checked ? "Spin-It is on your storefront now." : "Spin-It is off.")} /> Show the Spin-It game on my storefront</label>
+        <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={!!o.spin_enabled} onChange={(e) => save({ spin_enabled: e.target.checked }, e.target.checked ? "Spin-to-win game is on your storefront now." : "Spin-to-win game is off.")} /> Show the Spin-to-win game on my storefront</label>
       </section>
 
       <section className={`${card} mt-4`}>

@@ -54,7 +54,8 @@ export default function QrPage() {
   return (
     <div className="p-4 sm:p-7">
       <div className="print:hidden">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">QR menus</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">QR codes</h1>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Print a code for each table. Customers scan it to see the menu and order from their phone.</p>
         <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Print a QR code for every table. Guests scan it, browse your menu and order from their phone, and the order shows up with the table number on the kitchen screen.</p>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">

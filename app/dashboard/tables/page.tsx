@@ -103,7 +103,7 @@ export default function Tables() {
     const r = await fetch("/api/floor", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tables, decor: draft.decor }) });
     const d = await r.json().catch(() => ({}));
     setSaving(false);
-    if (!r.ok) { play("error"); return setMsg(d.error ?? "Could not save the floor plan."); }
+    if (!r.ok) { play("error"); return setMsg(d.error ?? "Could not save the table layout."); }
     play("success");
     try { localStorage.removeItem(DRAFT); } catch { /* ignore */ }
     setLive({ tables: place(d.tables ?? []), decor: d.decor ?? [] });
@@ -191,13 +191,14 @@ export default function Tables() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Tables</h1>
-          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">{editing ? "Drag tables and areas to match your restaurant. Drag the corner dot to resize. Nothing changes for staff until you save." : "Your floor plan with live table states. A table turns occupied when a dine-in order is paid, and moves to cleaning when it is collected."}</p>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Free, taken, being cleaned or reserved. Tap a table to change its status.</p>
+          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">{editing ? "Drag tables and areas to match your restaurant. Drag the corner dot to resize. Nothing changes for staff until you save." : "Your table layout with live table states. A table turns occupied when a dine-in order is paid, and moves to cleaning when it is collected."}</p>
         </div>
-        {canEdit && !editing && <button onClick={startEdit} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Pencil size={15} /> {hasDraft ? "Continue editing" : "Edit floor plan"}</button>}
+        {canEdit && !editing && <button onClick={startEdit} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Pencil size={15} /> {hasDraft ? "Continue editing" : "Edit table layout"}</button>}
         {editing && (
           <div className="flex gap-2">
             <button onClick={discard} disabled={saving} className="rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-extrabold">Discard</button>
-            <button onClick={save} disabled={saving} className="rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] disabled:opacity-60">{saving ? "Saving…" : "Save floor plan"}</button>
+            <button onClick={save} disabled={saving} className="rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] disabled:opacity-60">{saving ? "Saving…" : "Save table layout"}</button>
           </div>
         )}
       </div>
@@ -222,8 +223,8 @@ export default function Tables() {
       {loaded && !editing && live.tables.length === 0 && live.decor.length === 0 && (
         <Card className="mt-6 px-6 py-10 text-center p-4">
           <p className="text-lg font-extrabold">No tables yet</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm font-medium text-ink/75">{canEdit ? "Draw your restaurant: add tables, a bar, the kitchen and the entrance, and place them where they really are." : "Ask a manager to draw the floor plan."}</p>
-          {canEdit && <button onClick={startEdit} className="mt-4 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]">Draw the floor plan</button>}
+          <p className="mx-auto mt-1 max-w-sm text-sm font-medium text-ink/75">{canEdit ? "Draw your restaurant: add tables, a bar, the kitchen and the entrance, and place them where they really are." : "Ask a manager to draw the table layout."}</p>
+          {canEdit && <button onClick={startEdit} className="mt-4 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]">Draw the table layout</button>}
         </Card>
       )}
 

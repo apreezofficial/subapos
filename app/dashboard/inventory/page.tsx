@@ -38,11 +38,12 @@ export default function Inventory() {
 
   return (
     <div className="p-4 sm:p-7">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Inventory</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Ingredients</h1>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">What you buy and use in the kitchen: rice, oil, meat and so on. Dishes can use these automatically.</p>
       <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Ingredients, what each dish uses, and what you buy. Every change is written to a ledger that cannot be edited, so the numbers can always be explained.</p>
 
       <div role="tablist" aria-label="Inventory sections" className="mt-4 flex gap-2 overflow-x-auto">
-        {([["stock", "Ingredients", Package], ["recipes", "Recipes", ClipboardList], ["buy", "Purchasing", Truck]] as const).map(([k, label, Icon]) => (
+        {([["stock", "Ingredients", Package], ["recipes", "What each dish uses", ClipboardList], ["buy", "Buying from suppliers", Truck]] as const).map(([k, label, Icon]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-4 py-2 text-sm font-extrabold ${tab === k ? "bg-ink text-white" : "bg-white"}`}><Icon size={15} /> {label}</button>
         ))}
       </div>
@@ -63,7 +64,7 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
   const [f, setF] = useState({ name: "", unit: "kg", opening: "", low: "", cost: "" });
   const [open, setOpen] = useState<number | null>(null);
   const [m, setM] = useState({ type: "receipt", qty: "", reason: "", cost: "" });
-  const [ledger, setLedger] = useState<{ id: number; type: string; quantity: string; balance_after: string; reason: string | null; created_at: string }[]>([]);
+  const [ledger, setHistory] = useState<{ id: number; type: string; quantity: string; balance_after: string; reason: string | null; created_at: string }[]>([]);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -75,9 +76,9 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
     e.preventDefault();
     const r = await api(`/api/x/inventory/ingredients/${i.id}/movements`, "POST", { type: m.type, quantity: Number(m.qty), reason: m.reason || undefined, unit_cost_minor: m.type === "receipt" && m.cost ? toMinor(m.cost) : undefined });
     if (!r.ok) return bad(r.error);
-    setM({ type: m.type, qty: "", reason: "", cost: "" }); done("Recorded."); showLedger(i.id);
+    setM({ type: m.type, qty: "", reason: "", cost: "" }); done("Recorded."); showHistory(i.id);
   }
-  async function showLedger(id: number) { const r = await api(`/api/x/inventory/ingredients/${id}/movements`); setLedger(r.data.data ?? []); }
+  async function showHistory(id: number) { const r = await api(`/api/x/inventory/ingredients/${id}/movements`); setHistory(r.data.data ?? []); }
 
   return (
     <>
@@ -98,7 +99,7 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
       <ul className="mt-4 space-y-3">
         {ings.map((i) => (
           <li key={i.id} className={card}>
-            <button className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left" aria-expanded={open === i.id} onClick={() => { setOpen(open === i.id ? null : i.id); if (open !== i.id) showLedger(i.id); }}>
+            <button className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left" aria-expanded={open === i.id} onClick={() => { setOpen(open === i.id ? null : i.id); if (open !== i.id) showHistory(i.id); }}>
               <span className="min-w-0 flex-1 font-extrabold">{i.name}</span>
               <span className={`text-lg font-extrabold ${i.low ? "text-red-700" : ""}`}>{num(i.stock_qty)} {i.unit}</span>
               {i.low && <span className="rounded-full border-2 border-ink bg-blush px-2 py-0.5 text-[11px] font-extrabold">Low</span>}
@@ -116,7 +117,7 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
                   <Button size="sm">Record</Button>
                 </form>
                 <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">Ledger</p>
+                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">History</p>
                   <ul className="mt-1 max-h-48 divide-y-2 divide-dashed divide-ink/15 overflow-y-auto text-xs font-semibold">
                     {ledger.map((l) => (
                       <li key={l.id} className="flex flex-wrap gap-x-3 py-1.5"><span className="w-28 capitalize">{l.type.replace("_", " ")}</span><span className={Number(l.quantity) < 0 ? "text-red-700" : "text-forest"}>{Number(l.quantity) > 0 ? "+" : ""}{num(l.quantity)}</span><span className="text-ink/70">balance {num(l.balance_after)}</span><span className="min-w-0 flex-1 truncate text-ink/70">{l.reason}</span></li>

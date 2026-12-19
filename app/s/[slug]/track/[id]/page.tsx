@@ -77,7 +77,7 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
 
         {order.collectionCode && order.status === "ready" && (
           <div className="pop mt-6 rounded-2xl border-2 border-ink bg-sun p-4 text-center">
-            <p className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest"><KeyRound size={13} /> Your collection code</p>
+            <p className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest"><KeyRound size={13} /> Your pickup code</p>
             <p className="mt-1 text-4xl font-extrabold tracking-[0.3em]">{order.collectionCode}</p>
             <p className="text-xs font-semibold text-ink/75">Show this when you collect order #{order.tag}.</p>
           </div>

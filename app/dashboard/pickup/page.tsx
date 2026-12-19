@@ -38,8 +38,9 @@ export default function Pickup() {
     <div className="p-4 sm:p-7">
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Pickup</h1>
-          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Ready orders waiting for collection. Ask for the customer&apos;s collection code, then confirm the handover.</p>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Collect orders</h1>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Orders that are ready. Ask the customer for their pickup code, type it in and confirm.</p>
+          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Ready orders waiting for collection. Ask for the customer&apos;s pickup code, then confirm the handover.</p>
         </div>
         <Button asChild variant="outline" size="sm"><a href={`/s/${SLUG}/screen`} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open public screen</a></Button>
       </div>
@@ -57,7 +58,7 @@ export default function Pickup() {
             <div className="mt-3 flex items-center gap-2">
               <div className="relative flex-1">
                 <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/70" />
-                <Input value={codes[o.id] ?? ""} onChange={(e) => setCodes((c) => ({ ...c, [o.id]: e.target.value.replace(/\D/g, "").slice(0, 4) }))} onKeyDown={(e) => e.key === "Enter" && confirm(o)} inputMode="numeric" placeholder="Code" aria-label={`Collection code for #${o.tag}`} className="!rounded-xl !py-2 !pl-9 text-sm font-extrabold tracking-[0.3em]" />
+                <Input value={codes[o.id] ?? ""} onChange={(e) => setCodes((c) => ({ ...c, [o.id]: e.target.value.replace(/\D/g, "").slice(0, 4) }))} onKeyDown={(e) => e.key === "Enter" && confirm(o)} inputMode="numeric" placeholder="Code" aria-label={`Pickup code for #${o.tag}`} className="!rounded-xl !py-2 !pl-9 text-sm font-extrabold tracking-[0.3em]" />
               </div>
               <Button size="sm" data-sound="off" onClick={() => confirm(o)}>Confirm</Button>
             </div>

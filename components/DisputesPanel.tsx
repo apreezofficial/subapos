@@ -12,7 +12,7 @@ type OrderOpt = { dbId: number; code: string };
 const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
 const TONE: Record<string, string> = { open: "bg-blush", evidence_submitted: "bg-sun/60", won: "bg-forest/20", lost: "bg-ink/10" };
 
-/** Chargebacks and disputes. They are kept apart from the order and the payment, so history is never rewritten. */
+/** Customer payment disputes. They are kept apart from the order and the payment, so history is never rewritten. */
 export default function DisputesPanel({ orders }: { orders: OrderOpt[] }) {
   const role = useSession().user.role;
   const canResolve = role === "owner" || role === "manager";
@@ -28,7 +28,7 @@ export default function DisputesPanel({ orders }: { orders: OrderOpt[] }) {
 
   return (
     <section className="rounded-2xl border-2 border-ink bg-white p-4 xl:col-span-2">
-      <h2 className="flex items-center gap-2 font-extrabold"><Scale size={16} /> Chargebacks and disputes</h2>
+      <h2 className="flex items-center gap-2 font-extrabold"><Scale size={16} /> Customer payment disputes</h2>
       <p className="mt-1 text-xs font-medium text-ink/70">When a customer disputes a payment with their bank or card network, record it here. The order and payment stay exactly as they were; only the dispute and its outcome are added.</p>
       {err && <p role="alert" className="mt-2 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
       <form className="mt-3 flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call("/api/x/disputes", { order_id: Number(f.order), reason: f.reason })) setF({ order: "", reason: "" }); }}>

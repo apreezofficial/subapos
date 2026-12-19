@@ -278,13 +278,13 @@ export default function Terminal() {
 
           {/* shift status: cash needs an open shift */}
           {shift ? (
-            <Link href="/dashboard/reports" title="Open shift. Tap for the X-report" className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-mint px-3 py-1.5 text-[11px] font-extrabold"><Wallet size={13} /> Shift open · drawer {ghs(shift.expectedMinor / 100)}</Link>
+            <Link href="/dashboard/reports" title="Start the cash drawer. Tap for the daily sales summary" className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-mint px-3 py-1.5 text-[11px] font-extrabold"><Wallet size={13} /> Shift open · drawer {ghs(shift.expectedMinor / 100)}</Link>
           ) : shiftForm === null ? (
             <button onClick={() => setShiftForm("")} className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-butter px-3 py-1.5 text-[11px] font-extrabold"><Wallet size={13} /> No shift · open to take cash</button>
           ) : (
             <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-white p-1 pl-3 text-[11px] font-extrabold">
               Float GH₵
-              <input autoFocus value={shiftForm} onChange={(e) => setShiftForm(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder="0" className="w-14 bg-transparent text-center outline-none" aria-label="Opening float" />
+              <input autoFocus value={shiftForm} onChange={(e) => setShiftForm(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder="0" className="w-14 bg-transparent text-center outline-none" aria-label="Cash at the start" />
               <button onClick={openShift} className="rounded-full bg-forest px-3 py-1 text-white">Open</button>
               <button data-sound="off" aria-label="Cancel" onClick={() => setShiftForm(null)} className="px-1 text-ink/70"><X size={12} /></button>
             </div>
@@ -371,7 +371,7 @@ export default function Terminal() {
           <div className="mt-3">
             <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Which table is this for?</p>
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-              {session.laravel && tables.length === 0 && <a href="/dashboard/tables" className="rounded-lg border-2 border-dashed border-ink/50 px-3 py-1.5 text-xs font-extrabold text-ink/75">No tables yet. Draw your floor plan</a>}
+              {session.laravel && tables.length === 0 && <a href="/dashboard/tables" className="rounded-lg border-2 border-dashed border-ink/50 px-3 py-1.5 text-xs font-extrabold text-ink/75">No tables yet. Draw your table layout</a>}
               {(tables.length || session.laravel ? tables : Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 1}`, label: String(i + 1), state: "available" } as TableRow))).map((t) => (
                 <button key={t.id} disabled={t.state === "unavailable"} onClick={() => { setTable(t.label); if (t.state === "occupied") toast(`Table ${t.label} is occupied. This will be added to the same table.`, "bell"); }} aria-label={`Table ${t.label} (${t.state})`} title={t.state} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-extrabold transition ${table === t.label ? "border-ink ring-2 ring-sun" : "border-ink/70"} ${TABLE_TONE[t.state]}`}>{t.label}</button>
               ))}

@@ -68,7 +68,8 @@ export default function Builder() {
     <div className="flex h-full flex-col lg:flex-row">
       <aside className="w-full shrink-0 overflow-y-auto border-b-2 border-ink bg-white p-6 lg:w-80 lg:border-b-0 lg:border-r-2">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-extrabold">Storefront</h1>
+          <h1 className="text-xl font-extrabold">Online shop</h1>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">How your online page looks: logo, colours and header picture. Publish when you are happy.</p>
           <a href={`/s/${SLUG}`} target="_blank" className="flex items-center gap-1 text-xs font-bold text-ink/70 hover:text-ink">View <ExternalLink size={12} /></a>
         </div>
         <label className={label}>Store name</label>
