@@ -53,6 +53,7 @@ class PublicStoreTest extends ApiTestCase
 
     public function test_spin_reward_token_is_single_use(): void
     {
+        \App\Models\Business::query()->update(['spin_enabled' => true]); // the game is off by default
         // Only a winning prize exists, so the spin is deterministic (and never hits the rate limit).
         $biz = Business::where('slug', 'a-plus-restaurant')->first();
         $biz->spinPrizes()->delete();
@@ -79,6 +80,7 @@ class PublicStoreTest extends ApiTestCase
 
     public function test_a_reward_is_not_lost_when_the_cart_is_rejected(): void
     {
+        \App\Models\Business::query()->update(['spin_enabled' => true]); // the game is off by default
         // A free-item prize makes a single-item cart cost GH₵0, which is refused.
         $biz = Business::where('slug', 'a-plus-restaurant')->first();
         $biz->spinPrizes()->delete();
