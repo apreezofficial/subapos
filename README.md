@@ -3,6 +3,7 @@ Restaurant POS and management platform by Geeks Global Solutions: in-store sales
 
 **The release rule:** no order reaches the kitchen, the order queue or a staff notification until the server has verified full payment. There is no pay-later option.
 
+
 | Folder | What | Notes |
 | --- | --- | --- |
 | `/` (Next.js 16) | Marketing site, storefront, staff POS and dashboard | Runs on an in-memory demo backend, or on the API below |
