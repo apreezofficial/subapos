@@ -126,14 +126,14 @@ export default function BarcodeScanner({ onScan, onClose }: Props) {
         </div>
 
         <div className="px-5 pt-3">
-          <p aria-live="polite" className={`flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-ink px-3 py-2 text-sm font-extrabold ${result ? (result.ok ? "pop bg-mint" : "pop bg-blush") : "bg-cream text-ink/60"}`} key={result?.n ?? "idle"}>
+          <p aria-live="polite" className={`flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-ink px-3 py-2 text-sm font-extrabold ${result ? (result.ok ? "pop bg-mint" : "pop bg-blush") : "bg-cream text-ink/75"}`} key={result?.n ?? "idle"}>
             {result ? <>{result.ok ? <Check size={16} strokeWidth={3} /> : <X size={16} strokeWidth={3} />}{result.label}</> : "Point the camera at a barcode. Each scan is added to the order."}
           </p>
         </div>
 
         <form className="flex gap-2 px-5 pb-5 pt-3" onSubmit={(e) => { e.preventDefault(); handle(manual, true); setManual(""); }}>
           <div className="relative flex-1">
-            <Keyboard size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
+            <Keyboard size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/70" />
             <Input value={manual} onChange={(e) => setManual(e.target.value)} inputMode="numeric" placeholder="Or type the code" aria-label="Type the barcode" className="!rounded-xl !py-2.5 !pl-10" />
           </div>
           <button data-sound="off" type="submit" disabled={!manual.trim()} className="btn btn-white btn-sm">Add</button>

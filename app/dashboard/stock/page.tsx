@@ -36,17 +36,17 @@ export default function Stock() {
   return (
     <div className="p-4 sm:p-7">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Stock</h1>
-      <p className="mt-1 max-w-xl text-sm font-medium text-ink/60">Count what is on the shelf and update it here. Every change is recorded with your name. Leave a count empty on the menu page if you do not track an item.</p>
+      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Count what is on the shelf and update it here. Every change is recorded with your name. Leave a count empty on the menu page if you do not track an item.</p>
 
       <label className="mt-5 flex max-w-sm items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2.5">
-        <Search size={16} className="text-ink/50" />
+        <Search size={16} className="text-ink/70" />
         <span className="sr-only">Search items</span>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search items" className="w-full bg-transparent text-sm font-semibold outline-none" />
       </label>
 
       {err && <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p>}
-      {!loaded && <p className="mt-6 text-sm font-semibold text-ink/50">Loading…</p>}
-      {loaded && !shown.length && !err && <p className="mt-6 text-sm font-semibold text-ink/50">No items match.</p>}
+      {!loaded && <p className="mt-6 text-sm font-semibold text-ink/70">Loading…</p>}
+      {loaded && !shown.length && !err && <p className="mt-6 text-sm font-semibold text-ink/70">No items match.</p>}
 
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((it) => {
@@ -56,7 +56,7 @@ export default function Stock() {
             <li key={it.id} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-ink bg-white p-3">
               <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                 <p className="truncate font-extrabold">{it.name}</p>
-                <p className="text-xs font-semibold text-ink/50">{it.category}{it.stock === null ? " · not tracked" : low ? " · low stock" : ""}</p>
+                <p className="text-xs font-semibold text-ink/70">{it.category}{it.stock === null ? " · not tracked" : low ? " · low stock" : ""}</p>
               </div>
               <button type="button" aria-label={`Remove one ${it.name}`} onClick={() => save(it, (it.stock ?? 0) - 1)} disabled={!it.stock} className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink disabled:opacity-30"><Minus size={16} /></button>
               <input

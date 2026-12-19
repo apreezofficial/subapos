@@ -31,7 +31,7 @@ export default function Builder() {
       setDraft(!!dr); setHist(t?.revisions ?? []); setMenu(d.menu); setIdentity({ name: d.store.name, type: d.store.type });
     });
   }, [SLUG]);
-  if (!store) return <p className="p-10 font-bold text-ink/60">Loading…</p>;
+  if (!store) return <p className="p-10 font-bold text-ink/75">Loading…</p>;
 
   const set = <K extends keyof StoreSettings>(k: K, v: StoreSettings[K]) => { setStore({ ...store, [k]: v }); setSaved(false); setMsg(""); };
   const upload = (f?: File) => {
@@ -61,7 +61,7 @@ export default function Builder() {
     if (!r.ok) return setMsg((await r.json().catch(() => ({}))).error ?? "Could not restore.");
     window.location.reload();
   };
-  const label = "mb-2 mt-6 block text-[10px] font-extrabold uppercase tracking-widest text-ink/45";
+  const label = "mb-2 mt-6 block text-[10px] font-extrabold uppercase tracking-widest text-ink/70";
   const input = "w-full rounded-2xl border border-ink/15 bg-white px-3 py-2.5 text-sm font-medium outline-none transition focus:border-ink";
 
   return (
@@ -69,7 +69,7 @@ export default function Builder() {
       <aside className="w-full shrink-0 overflow-y-auto border-b-2 border-ink bg-white p-6 lg:w-80 lg:border-b-0 lg:border-r-2">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-extrabold">Storefront</h1>
-          <a href={`/s/${SLUG}`} target="_blank" className="flex items-center gap-1 text-xs font-bold text-ink/55 hover:text-ink">View <ExternalLink size={12} /></a>
+          <a href={`/s/${SLUG}`} target="_blank" className="flex items-center gap-1 text-xs font-bold text-ink/70 hover:text-ink">View <ExternalLink size={12} /></a>
         </div>
         <label className={label}>Store name</label>
         <input className={input} value={store.name} onChange={(e) => set("name", e.target.value)} />
@@ -107,7 +107,7 @@ export default function Builder() {
           <Button variant="outline" onClick={saveDraft}>Save draft</Button>
           <button onClick={publish} className={`btn ${saved ? "btn-white" : "btn-sun"}`}>{saved ? "Published" : "Publish"}</button>
         </div>
-        {draft && <button onClick={discard} className="mt-2 w-full text-center text-xs font-bold text-ink/55 underline">Discard the draft</button>}
+        {draft && <button onClick={discard} className="mt-2 w-full text-center text-xs font-bold text-ink/70 underline">Discard the draft</button>}
         {msg && <p role="status" className="mt-3 text-xs font-bold text-ink/70">{msg}</p>}
         {hist.length > 0 && (
           <>

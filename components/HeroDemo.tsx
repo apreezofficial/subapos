@@ -91,7 +91,7 @@ export default function HeroDemo() {
         <div className="overflow-hidden rounded-[1.4rem] bg-cream sm:rounded-[1.6rem]">
           <div className="flex items-center gap-2 border-b-2 border-ink/10 bg-white px-3 py-2.5 sm:px-4">
             <span className="h-2.5 w-2.5 rounded-full bg-tangerine" /><span className="h-2.5 w-2.5 rounded-full bg-sun" /><span className="h-2.5 w-2.5 rounded-full bg-leaf" />
-            <span className="ml-2 truncate text-xs font-bold text-ink/60">A Plus Restaurant · {view === "pos" ? "Terminal" : "Kitchen"}</span>
+            <span className="ml-2 truncate text-xs font-bold text-ink/75">A Plus Restaurant · {view === "pos" ? "Terminal" : "Kitchen"}</span>
             <span className="ml-auto flex items-center gap-1 rounded-full bg-mint px-2.5 py-0.5 text-[10px] font-bold text-forest"><span className="pulse-ring h-1.5 w-1.5 rounded-full bg-leaf" /> Live</span>
           </div>
 
@@ -122,7 +122,7 @@ export default function HeroDemo() {
                 <div className="flex min-w-0 flex-col rounded-2xl border-2 border-ink bg-white p-2.5 sm:p-3">
                   <p className="text-xs font-extrabold">Table 4 · Dine-in</p>
                   <div className="mt-2 flex-1 space-y-1.5 overflow-hidden text-[10px] sm:text-[11px]">
-                    {!lines.length && <p className="pt-6 text-center font-semibold text-ink/35">Tap a dish to add it</p>}
+                    {!lines.length && <p className="pt-6 text-center font-semibold text-ink/70">Tap a dish to add it</p>}
                     {lines.map((l) => (
                       <div key={l.id} className="slide-in flex justify-between gap-1"><span className="truncate">{l.qty}× {l.name}</span><b>{l.price * l.qty}</b></div>
                     ))}
@@ -185,7 +185,7 @@ export default function HeroDemo() {
 
     </div>
 
-      <p className="mt-9 flex items-center justify-center gap-3 text-center text-xs font-bold text-ink/55 sm:mt-10">
+      <p className="mt-9 flex items-center justify-center gap-3 text-center text-xs font-bold text-ink/70 sm:mt-10">
         {manual ? (
           <button onClick={watchAgain} className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-ink transition hover:-translate-y-0.5"><RotateCcw size={13} /> Watch the demo again</button>
         ) : (

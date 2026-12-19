@@ -32,7 +32,7 @@ export default function BeamsTest() {
   return (
     <main className="mx-auto max-w-md p-6">
       <h1 className="text-2xl font-extrabold">Push notification test</h1>
-      <p className="mt-2 text-sm font-medium text-ink/60">Registers this browser with Pusher Beams.</p>
+      <p className="mt-2 text-sm font-medium text-ink/75">Registers this browser with Pusher Beams.</p>
       <button onClick={register} className="mt-5 rounded-2xl border-2 border-ink bg-butter px-5 py-3 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]">Register this device</button>
       <ul className="mt-5 space-y-1 text-sm font-bold">{log.map((l, i) => <li key={i}>{l}</li>)}</ul>
     </main>

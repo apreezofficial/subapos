@@ -49,7 +49,7 @@ export default function Settings() {
   }
   async function endTax(id: number) { const r = await api(`/api/x/tax-rules/${id}`, "PUT", { effective_to: new Date().toISOString().slice(0, 10) }); if (r.ok) ok("Rule ended today."); else no(r.error); }
 
-  if (!o) return <div className="p-7">{err ? <p role="alert" className="flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p> : <p className="font-semibold text-ink/50">Loading…</p>}</div>;
+  if (!o) return <div className="p-7">{err ? <p role="alert" className="flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p> : <p className="font-semibold text-ink/70">Loading…</p>}</div>;
 
   return (
     <div className="p-4 sm:p-7">
@@ -60,7 +60,7 @@ export default function Settings() {
       <section className={`${card} mt-5`}>
         <h2 className="font-extrabold">Online ordering</h2>
         <p className="mt-1 text-sm font-semibold">{o.state.open ? "Customers can order right now." : `Customers cannot order right now. ${WHY[o.state.reason ?? ""] ?? ""}`}</p>
-        <p className="mt-1 text-xs font-medium text-ink/55">Staff at the terminal can still sell when online ordering is paused or closed.</p>
+        <p className="mt-1 text-xs font-medium text-ink/70">Staff at the terminal can still sell when online ordering is paused or closed.</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={o.orders_paused} onChange={(e) => save({ orders_paused: e.target.checked }, e.target.checked ? "Online ordering paused." : "Online ordering is back on.")} /> Pause online orders</label>
           <label className="flex items-center gap-2 text-sm font-bold">Preparation time <input className={`${field} w-20 !py-1.5`} inputMode="numeric" defaultValue={o.prep_minutes} onBlur={(e) => Number(e.target.value) !== o.prep_minutes && save({ prep_minutes: Number(e.target.value) }, "Saved.")} /> min</label>
@@ -78,18 +78,18 @@ export default function Settings() {
               return (
                 <div key={k} className="flex flex-wrap items-center gap-2">
                   <span className="w-24 text-sm font-bold">{label}</span>
-                  {w.length === 0 && <span className="text-xs font-semibold text-ink/50">Closed</span>}
+                  {w.length === 0 && <span className="text-xs font-semibold text-ink/70">Closed</span>}
                   {w.map((x, i) => (
-                    <span key={i} className="flex items-center gap-1"><input type="time" className={`${field} !py-1.5`} aria-label={`${label} opens`} value={x.open} onChange={(e) => setDay(k, w.map((y, j) => (j === i ? { ...y, open: e.target.value } : y)))} />–<input type="time" className={`${field} !py-1.5`} aria-label={`${label} closes`} value={x.close} onChange={(e) => setDay(k, w.map((y, j) => (j === i ? { ...y, close: e.target.value } : y)))} /><button type="button" aria-label="Remove" onClick={() => setDay(k, w.filter((_, j) => j !== i))} className="px-1 text-lg font-bold text-ink/50">×</button></span>
+                    <span key={i} className="flex items-center gap-1"><input type="time" className={`${field} !py-1.5`} aria-label={`${label} opens`} value={x.open} onChange={(e) => setDay(k, w.map((y, j) => (j === i ? { ...y, open: e.target.value } : y)))} />–<input type="time" className={`${field} !py-1.5`} aria-label={`${label} closes`} value={x.close} onChange={(e) => setDay(k, w.map((y, j) => (j === i ? { ...y, close: e.target.value } : y)))} /><button type="button" aria-label="Remove" onClick={() => setDay(k, w.filter((_, j) => j !== i))} className="px-1 text-lg font-bold text-ink/70">×</button></span>
                   ))}
                   {w.length < 3 && <Button variant="outline" size="sm" type="button" onClick={() => setDay(k, [...w, { open: "09:00", close: "21:00" }])} className="!px-3 !text-[11px]">+ Add hours</Button>}
                 </div>
               );
             })}
             <div className="border-t-2 border-dashed border-ink/20 pt-3">
-              <p className="text-xs font-bold text-ink/60">Holidays and special days (replace that weekday)</p>
+              <p className="text-xs font-bold text-ink/75">Holidays and special days (replace that weekday)</p>
               {Object.entries(holidays).map(([d, w]) => (
-                <p key={d} className="mt-1 flex items-center gap-2 text-sm font-semibold">{d}: {w.length ? w.map((x) => `${x.open}–${x.close}`).join(", ") : "closed all day"}<button type="button" onClick={() => { const h = { ...holidays }; delete h[d]; setHolidays(h); }} className="font-bold text-ink/50">remove</button></p>
+                <p key={d} className="mt-1 flex items-center gap-2 text-sm font-semibold">{d}: {w.length ? w.map((x) => `${x.open}–${x.close}`).join(", ") : "closed all day"}<button type="button" onClick={() => { const h = { ...holidays }; delete h[d]; setHolidays(h); }} className="font-bold text-ink/70">remove</button></p>
               ))}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <input type="date" className={`${field} !py-1.5`} aria-label="Date" value={hol.date} onChange={(e) => setHol({ ...hol, date: e.target.value })} />
@@ -105,7 +105,7 @@ export default function Settings() {
 
       <section className={`${card} mt-4`}>
         <h2 className="font-extrabold">Spin-It game</h2>
-        <p className="mt-1 text-xs font-medium text-ink/55">A reward wheel customers can spin after ordering. It is off until you turn it on. Prizes are set by the server and each one is used once.</p>
+        <p className="mt-1 text-xs font-medium text-ink/70">A reward wheel customers can spin after ordering. It is off until you turn it on. Prizes are set by the server and each one is used once.</p>
         <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={!!o.spin_enabled} onChange={(e) => save({ spin_enabled: e.target.checked }, e.target.checked ? "Spin-It is on your storefront now." : "Spin-It is off.")} /> Show the Spin-It game on my storefront</label>
       </section>
 
@@ -124,12 +124,12 @@ export default function Settings() {
 
       <section className={`${card} mt-4`}>
         <h2 className="font-extrabold">Tax</h2>
-        <p className="mt-1 text-xs font-medium text-ink/55">Ask your accountant for the rates. &ldquo;Included&rdquo; means your menu prices already contain the tax; &ldquo;added&rdquo; puts it on top at checkout. Each order keeps the tax that applied on the day. To change a rate, end the old rule and add a new one.</p>
+        <p className="mt-1 text-xs font-medium text-ink/70">Ask your accountant for the rates. &ldquo;Included&rdquo; means your menu prices already contain the tax; &ldquo;added&rdquo; puts it on top at checkout. Each order keeps the tax that applied on the day. To change a rate, end the old rule and add a new one.</p>
         <ul className="mt-3 divide-y-2 divide-dashed divide-ink/15 text-sm">
           {taxes.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-center gap-x-3 py-2"><b>{t.name}</b><span>{(t.rate_bps / 100).toFixed(2)}% {t.inclusive ? "included" : "added"}</span><span className="text-xs font-semibold text-ink/55">from {t.effective_from.slice(0, 10)}{t.effective_to ? ` to ${t.effective_to.slice(0, 10)}` : ""}</span>{!t.effective_to && <Button variant="outline" size="sm" onClick={() => endTax(t.id)} className="ml-auto !px-3 !text-[11px]">End today</Button>}</li>
+            <li key={t.id} className="flex flex-wrap items-center gap-x-3 py-2"><b>{t.name}</b><span>{(t.rate_bps / 100).toFixed(2)}% {t.inclusive ? "included" : "added"}</span><span className="text-xs font-semibold text-ink/70">from {t.effective_from.slice(0, 10)}{t.effective_to ? ` to ${t.effective_to.slice(0, 10)}` : ""}</span>{!t.effective_to && <Button variant="outline" size="sm" onClick={() => endTax(t.id)} className="ml-auto !px-3 !text-[11px]">End today</Button>}</li>
           ))}
-          {!taxes.length && <li className="py-2 text-xs font-semibold text-ink/50">No tax rules. Orders carry no tax.</li>}
+          {!taxes.length && <li className="py-2 text-xs font-semibold text-ink/70">No tax rules. Orders carry no tax.</li>}
         </ul>
         <form onSubmit={addTax} className="mt-3 flex flex-wrap gap-2">
           <input className={`${field} w-32`} required placeholder="Name (VAT)" aria-label="Tax name" value={tx.name} onChange={(e) => setTx({ ...tx, name: e.target.value })} />

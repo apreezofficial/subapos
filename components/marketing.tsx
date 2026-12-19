@@ -80,7 +80,7 @@ export function StackCards({ id }: { id?: string }) {
       <div className="mx-auto max-w-5xl">
         <Reveal>
           <h2 className="mx-auto max-w-2xl text-center text-3xl font-extrabold tracking-tight sm:text-5xl">What&apos;s on the deck?</h2>
-          <p className="mx-auto mt-4 max-w-xl text-center text-base font-medium text-ink/65 sm:text-lg">Sell in-store, online and on WhatsApp, all from one place.</p>
+          <p className="mx-auto mt-4 max-w-xl text-center text-base font-medium text-ink/75 sm:text-lg">Sell in-store, online and on WhatsApp, all from one place.</p>
         </Reveal>
         <div className="mt-10 space-y-5 sm:mt-14 sm:space-y-6">
           {stack.map((s, i) => (
@@ -112,7 +112,7 @@ export function FeatureGrid() {
     <section className="bg-night py-16 text-white sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-5">
         <Reveal>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">Built for the <span className="text-sun">whole floor.</span></h2>
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">Built for the <span className="text-forest">whole floor.</span></h2>
           <p className="mt-3 max-w-lg font-medium text-white/60">From the table to the kitchen to the customer&apos;s phone.</p>
         </Reveal>
       </div>
@@ -129,8 +129,8 @@ export function PricingSection({ id, heading = true }: { id?: string; heading?: 
         <div className="mt-10 grid gap-8 md:grid-cols-2 md:gap-6">
           <Reveal>
             <Card className="h-full p-7 sm:p-8 p-4">
-              <p className="font-bold text-ink/60">Monthly</p>
-              <p className="mt-2 text-4xl font-extrabold sm:text-5xl">GH₵300<span className="text-base font-semibold text-ink/50"> /mo</span></p>
+              <p className="font-bold text-ink/75">Monthly</p>
+              <p className="mt-2 text-4xl font-extrabold sm:text-5xl">GH₵300<span className="text-base font-semibold text-ink/70"> /mo</span></p>
               <ul className="mt-6 space-y-2.5 font-semibold">{["All features included", "Unlimited orders", "Cancel anytime"].map((x) => <li key={x} className="flex gap-2"><Check className="text-leaf" size={20} strokeWidth={3} />{x}</li>)}</ul>
               <Link href="/setup" className="btn btn-white mt-8 w-full">Choose monthly</Link>
             </Card>

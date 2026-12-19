@@ -74,7 +74,7 @@ export default function Kitchen() {
       </div>
 
       {!shown.length && (
-        <div className="mt-16 flex flex-col items-center text-center text-ink/35">
+        <div className="mt-16 flex flex-col items-center text-center text-ink/70">
           <ChefHat size={56} strokeWidth={1.5} className="float" />
           <p className="mt-4 font-bold">The kitchen is quiet. Paid orders will appear here.</p>
         </div>
@@ -96,7 +96,7 @@ export default function Kitchen() {
                         <span className="flex min-w-[64px] items-center justify-center rounded-2xl border-2 border-ink bg-ink px-3 py-1.5 text-2xl font-extrabold leading-none text-sun">#{tagOf(o)}</span>
                         <div className="min-w-0 flex-1 text-xs">
                           <b className="block text-forest">{stationLabel(t.station)}</b>
-                          <span className="font-semibold capitalize text-ink/50">{o.table ? `Table ${o.table}` : o.fulfilment}</span>
+                          <span className="font-semibold capitalize text-ink/70">{o.table ? `Table ${o.table}` : o.fulfilment}</span>
                         </div>
                         {t.status !== "ready" && <span className={`flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-extrabold ${m >= 10 ? "bg-blush" : "bg-butter"}`}><Timer size={11} /> {m}m</span>}
                       </div>
@@ -104,7 +104,7 @@ export default function Kitchen() {
                       <ul className="my-3 space-y-1">{t.lines.map((l, i) => <li key={i} className="flex gap-2 text-sm font-semibold"><span className="font-extrabold text-tangerine">{l.qty}×</span>{l.name}</li>)}</ul>
                       {o.note && t.status !== "ready" && <p className="mb-3 rounded-xl bg-butter px-3 py-2 text-xs font-semibold">Note: {o.note}</p>}
                       {o.tickets.length > 1 && (
-                        <div className="mb-3 flex flex-wrap gap-1">{o.tickets.filter((x) => x.station !== t.station).map((x) => <span key={x.station} className="rounded-full border border-ink/25 px-2 py-0.5 text-[10px] font-bold text-ink/55">{stationLabel(x.station)}: {x.status}</span>)}</div>
+                        <div className="mb-3 flex flex-wrap gap-1">{o.tickets.filter((x) => x.station !== t.station).map((x) => <span key={x.station} className="rounded-full border border-ink/25 px-2 py-0.5 text-[10px] font-bold text-ink/70">{stationLabel(x.station)}: {x.status}</span>)}</div>
                       )}
                       <div className="flex gap-2">
                         {t.status !== "ready" && <Button data-sound="off" onClick={() => advance(o, t)} className="flex-1">{NEXT[t.status]}</Button>}
@@ -114,7 +114,7 @@ export default function Kitchen() {
                     </Card>
                   );
                 })}
-                {!list.length && <p className="px-2 py-6 text-center text-xs font-semibold text-ink/35">Nothing here</p>}
+                {!list.length && <p className="px-2 py-6 text-center text-xs font-semibold text-ink/70">Nothing here</p>}
               </div>
             </div>
           );

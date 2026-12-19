@@ -57,15 +57,15 @@ export default function Reserve() {
           <div className="mt-4 space-y-3">
             <p className="flex items-start gap-2 text-sm font-bold"><Check size={16} className="mt-0.5 shrink-0 text-forest" /> {STATUS[mine.booking.status] ?? mine.booking.status}</p>
             <p className="rounded-xl bg-cream p-3 text-sm font-semibold">{mine.booking.name}, party of {mine.booking.party_size}<br />{when(mine.booking.starts_at, mine.booking.timezone)}</p>
-            <p className="text-xs font-medium text-ink/60">Booking a table does not order food. Order and pay as usual when you arrive.</p>
-            {mine.policy && <p className="text-xs font-medium text-ink/60">{mine.policy}</p>}
+            <p className="text-xs font-medium text-ink/75">Booking a table does not order food. Order and pay as usual when you arrive.</p>
+            {mine.policy && <p className="text-xs font-medium text-ink/75">{mine.policy}</p>}
             {err && <p role="alert" className="flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
             {["requested", "confirmed"].includes(mine.booking.status) && <Button variant="outline" size="sm" onClick={cancel}>Cancel this booking</Button>}
             {["cancelled", "completed", "no_show"].includes(mine.booking.status) && <Button size="sm" onClick={() => { try { localStorage.removeItem(MINE(slug)); } catch { /* ignore */ } setMine(null); }}>Make another booking</Button>}
           </div>
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
-            <p className="text-sm font-medium text-ink/60">Tell us when you would like to come. We will confirm and choose your table. Nothing is charged.</p>
+            <p className="text-sm font-medium text-ink/75">Tell us when you would like to come. We will confirm and choose your table. Nothing is charged.</p>
             <Input  required placeholder="Your name" aria-label="Your name" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
             <Input  required type="tel" inputMode="tel" placeholder="Phone (we may call to confirm)" aria-label="Phone" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
             <div className="grid grid-cols-2 gap-3">

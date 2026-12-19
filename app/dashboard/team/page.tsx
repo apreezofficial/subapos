@@ -56,7 +56,7 @@ export default function Team() {
   return (
     <div className="p-4 sm:p-7">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Team</h1>
-      <p className="mt-1 max-w-2xl text-sm font-medium text-ink/60">Invite people, choose what each person can do and where, and turn access off. A change signs that person out everywhere, so it takes effect at once.</p>
+      <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Invite people, choose what each person can do and where, and turn access off. A change signs that person out everywhere, so it takes effect at once.</p>
 
       {err && <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p>}
       {note && !err && <p role="status" className="mt-4 flex items-center gap-2 text-sm font-bold text-forest"><Check size={16} /> {note}</p>}
@@ -77,7 +77,7 @@ export default function Team() {
         </form>
         {link && (
           <div className="mt-4 rounded-xl border-2 border-dashed border-ink/40 bg-cream p-3">
-            <p className="text-xs font-bold text-ink/60">Send this link to them. It works once and expires in 7 days. It is shown only now.</p>
+            <p className="text-xs font-bold text-ink/75">Send this link to them. It works once and expires in 7 days. It is shown only now.</p>
             <div className="mt-2 flex items-center gap-2">
               <input readOnly value={link} aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} className="w-full min-w-0 rounded-lg border-2 border-ink bg-white px-2 py-1.5 font-mono text-xs" />
               <Button variant="outline" size="sm" type="button" onClick={copy} className="shrink-0"><Copy size={14} /> {copied ? "Copied" : "Copy"}</Button>
@@ -92,8 +92,8 @@ export default function Team() {
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
             {d.invitations.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
-                <span className="min-w-0 flex-1"><b>{i.name || i.email}</b> <span className="text-ink/55">{i.name ? i.email : ""} · {roleLabel(i.role)} · {branchName_(i.branch_id)}</span></span>
-                <span className="text-xs font-semibold text-ink/50">Expires {new Date(i.expires_at).toLocaleDateString()}</span>
+                <span className="min-w-0 flex-1"><b>{i.name || i.email}</b> <span className="text-ink/70">{i.name ? i.email : ""} · {roleLabel(i.role)} · {branchName_(i.branch_id)}</span></span>
+                <span className="text-xs font-semibold text-ink/70">Expires {new Date(i.expires_at).toLocaleDateString()}</span>
                 <Button variant="outline" size="sm" onClick={() => call(`/api/team/invitations/${i.id}`, "DELETE", undefined, "Invitation cancelled.")} className="!px-3 !text-[11px]"><X size={12} /> Cancel</Button>
               </li>
             ))}
@@ -106,8 +106,8 @@ export default function Team() {
           <article key={m.id} className={`${card} ${m.is_active ? "" : "opacity-60"}`}>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-extrabold">{m.name}{m.email === me.email && <span className="ml-1 text-xs font-bold text-ink/50">(you)</span>}</p>
-                <p className="truncate text-xs font-semibold text-ink/55">{m.email}</p>
+                <p className="truncate font-extrabold">{m.name}{m.email === me.email && <span className="ml-1 text-xs font-bold text-ink/70">(you)</span>}</p>
+                <p className="truncate text-xs font-semibold text-ink/70">{m.email}</p>
               </div>
               <span className={`rounded-full border-2 border-ink px-2 py-0.5 text-[11px] font-extrabold ${m.is_active ? "bg-sun/60" : "bg-blush"}`}>{m.is_active ? roleLabel(m.role) : "Off"}</span>
             </div>
@@ -132,7 +132,7 @@ export default function Team() {
                 )}
               </div>
             ) : (
-              <p className="mt-3 text-xs font-semibold text-ink/50">{m.role === "owner" ? "The owner account is managed by the owner." : m.email === me.email ? "You cannot change your own access." : "Only the owner can change a manager."} · {branchName_(m.branch_id)}</p>
+              <p className="mt-3 text-xs font-semibold text-ink/70">{m.role === "owner" ? "The owner account is managed by the owner." : m.email === me.email ? "You cannot change your own access." : "Only the owner can change a manager."} · {branchName_(m.branch_id)}</p>
             )}
           </article>
         ))}
@@ -140,7 +140,7 @@ export default function Team() {
 
       <section className={`${card} mt-5`}>
         <h2 className="font-extrabold">Branches</h2>
-        <p className="mt-1 text-xs font-medium text-ink/55">Staff set to one branch see only that branch&apos;s orders and till. Menus, prices and settings are shared by every branch. Your plan sets how many branches you can have.</p>
+        <p className="mt-1 text-xs font-medium text-ink/70">Staff set to one branch see only that branch&apos;s orders and till. Menus, prices and settings are shared by every branch. Your plan sets how many branches you can have.</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {d?.branches.map((b) => <li key={b.id} className="rounded-full border-2 border-ink bg-cream px-3 py-1 text-sm font-bold">{b.name}{b.is_default ? " · main" : ""}{b.is_active ? "" : " · off"}</li>)}
         </ul>

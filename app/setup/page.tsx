@@ -85,7 +85,7 @@ export default function Setup() {
         <div className="drift absolute right-16 top-16 h-16 w-16 rounded-3xl bg-sky" style={{ animationDelay: "-5s" }} />
         <Link href="/" className="relative"><Logo dark /></Link>
         <div className="relative mt-auto">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-sun">Step {step + 1} of 5</p>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-forest">Step {step + 1} of 5</p>
           <h2 key={step} className="rise mt-3 max-w-md text-5xl font-extrabold leading-[1.05] tracking-tight">{SIDE[step][0]}</h2>
           <p key={step + "p"} className="rise mt-4 max-w-sm text-lg font-medium text-white/70" style={{ animationDelay: ".08s" }}>{SIDE[step][1]}</p>
         </div>
@@ -95,7 +95,7 @@ export default function Setup() {
       <main className="flex flex-col bg-cream px-5 py-6 sm:px-12">
         <div className="flex items-center justify-between lg:justify-end">
           <Link href="/" className="lg:hidden"><Logo size={34} /></Link>
-          <Link href="/" className="text-sm font-bold text-ink/50 hover:text-ink">Exit setup</Link>
+          <Link href="/" className="text-sm font-bold text-ink/70 hover:text-ink">Exit setup</Link>
         </div>
 
         {/* progress */}
@@ -115,7 +115,7 @@ export default function Setup() {
                 {TYPES.map((t) => (
                   <button key={t.id} onClick={() => setType(t.id)} className={`nb flex w-full items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 ${type === t.id ? `${t.bg} shadow-[5px_5px_0_#0b130f]` : "bg-white"}`}>
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-ink bg-white"><t.icon size={26} /></span>
-                    <span className="flex-1"><b className="block text-lg">{t.label}</b><span className="text-sm font-medium text-ink/60">{t.sub}</span></span>
+                    <span className="flex-1"><b className="block text-lg">{t.label}</b><span className="text-sm font-medium text-ink/75">{t.sub}</span></span>
                     {type === t.id && <span className="pop flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white"><Check size={16} strokeWidth={3} /></span>}
                   </button>
                 ))}
@@ -134,9 +134,9 @@ export default function Setup() {
                     {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
                     <label className="block text-sm font-bold">Your name<Input className="mt-1.5" value={owner} onChange={(e) => setOwner(e.target.value)} autoComplete="name" /></label>
                     <label className="block text-sm font-bold">Email<Input className="mt-1.5" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-                    <label className="block text-sm font-bold">Password <span className="font-medium text-ink/45">(8 or more characters)</span><Input className="mt-1.5" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
-                    <label className="block text-sm font-bold">Manager PIN <span className="font-medium text-ink/45">(4 to 8 digits)</span><Input className="mt-1.5" inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))} autoComplete="off" />
-                      <span className="mt-1 block text-xs font-medium text-ink/50">Approves big discounts, refunds and closing a shift on a cashier&apos;s device.</span></label>
+                    <label className="block text-sm font-bold">Password <span className="font-medium text-ink/70">(8 or more characters)</span><Input className="mt-1.5" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
+                    <label className="block text-sm font-bold">Manager PIN <span className="font-medium text-ink/70">(4 to 8 digits)</span><Input className="mt-1.5" inputMode="numeric" type="password" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))} autoComplete="off" />
+                      <span className="mt-1 block text-xs font-medium text-ink/70">Approves big discounts, refunds and closing a shift on a cashier&apos;s device.</span></label>
                   </div>
                 )}
               </div>
@@ -165,13 +165,13 @@ export default function Setup() {
                   </div>
                 </div>
                 <Card className="p-4">
-                  <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-ink/40">Preview</p>
+                  <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Preview</p>
                   <div className="flex items-center gap-3">
                     <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border-2 border-ink font-extrabold text-white" style={{ background: color }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : (name[0]?.toUpperCase() ?? "S")}
                     </span>
-                    <div className="flex-1"><b>{name || "Your business"}</b><p className="text-xs font-medium text-ink/50">{city || "Your city"}</p></div>
+                    <div className="flex-1"><b>{name || "Your business"}</b><p className="text-xs font-medium text-ink/70">{city || "Your city"}</p></div>
                     <span className="rounded-full px-4 py-2 text-xs font-bold text-white" style={{ background: color }}>+ Add</span>
                   </div>
                 </Card>
@@ -186,7 +186,7 @@ export default function Setup() {
                   [false, "Start with an empty menu", "Add your own dishes from the dashboard."],
                 ].map(([v, t, s]) => (
                   <button key={String(t)} onClick={() => setSample(v as boolean)} className={`nb flex w-full items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 ${sample === v ? "bg-mint shadow-[5px_5px_0_#0b130f]" : "bg-white"}`}>
-                    <span className="flex-1"><b className="block text-lg">{t as string}</b><span className="text-sm font-medium text-ink/60">{s as string}</span></span>
+                    <span className="flex-1"><b className="block text-lg">{t as string}</b><span className="text-sm font-medium text-ink/75">{s as string}</span></span>
                     {sample === v && <span className="pop flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white"><Check size={16} strokeWidth={3} /></span>}
                   </button>
                 ))}
@@ -200,7 +200,7 @@ export default function Setup() {
                 ))}
                 <span className="pop mx-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-ink bg-leaf shadow-[5px_5px_0_#0b130f]"><Check size={46} strokeWidth={3} /></span>
                 <h1 className="mt-6 text-4xl font-extrabold tracking-tight">You&apos;re all set{name ? `, ${name}` : ""}!</h1>
-                <p className="mt-2 font-medium text-ink/60">Your storefront is live. What would you like to do first?</p>
+                <p className="mt-2 font-medium text-ink/75">Your storefront is live. What would you like to do first?</p>
                 <div className="mt-8 grid gap-3">
                   <Link href={`/s/${slug}`} className="btn btn-green !py-4">View my storefront</Link>
                   <Link href="/dashboard" className="btn btn-white !py-4">Open the POS terminal</Link>

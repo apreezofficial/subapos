@@ -111,7 +111,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
           <div className="mt-6 text-center">
             <span className="pop mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-ink bg-leaf"><Check size={38} strokeWidth={3} /></span>
             <h1 className="mt-4 text-2xl font-extrabold">Payment confirmed</h1>
-            <p className="mt-1 text-sm font-medium text-ink/60">Your order is with the kitchen. Taking you to live tracking…</p>
+            <p className="mt-1 text-sm font-medium text-ink/75">Your order is with the kitchen. Taking you to live tracking…</p>
           </div>
         )}
 
@@ -119,7 +119,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
           <div className="mt-6 text-center">
             <span className="pulse-ring mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink bg-sun"><Method size={26} /></span>
             <h1 className="mt-4 text-xl font-extrabold"><Loader2 size={18} className="mr-1.5 inline animate-spin" />{returned ? "Confirming your payment" : "Waiting for payment"}</h1>
-            <p className="mt-1 text-sm font-medium text-ink/60">{returned ? "Checking with Paystack. This usually takes a few seconds." : s.attempt?.provider === "paystack" ? "Finish paying on the Paystack page. You will come back here automatically." : s.attempt?.method === "card" ? "Complete the card payment in the secure window." : "Approve the payment prompt on your phone."} We update this page automatically.</p>
+            <p className="mt-1 text-sm font-medium text-ink/75">{returned ? "Checking with Paystack. This usually takes a few seconds." : s.attempt?.provider === "paystack" ? "Finish paying on the Paystack page. You will come back here automatically." : s.attempt?.method === "card" ? "Complete the card payment in the secure window." : "Approve the payment prompt on your phone."} We update this page automatically.</p>
             {s.attempt?.provider === "paystack" && s.attempt.checkoutUrl && <a href={s.attempt.checkoutUrl} className="btn btn-green mt-4 w-full">{returned ? "Not finished? Continue on Paystack" : "Continue to Paystack"}</a>}
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-butter px-3 py-1 text-xs font-extrabold"><Clock size={12} /> Expires in {mm}:{ss}</p>
           </div>
@@ -133,15 +133,15 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
               <Button disabled={busy} onClick={() => start("momo")}><Smartphone size={16} /> Mobile money</Button>
               <Button variant="outline" disabled={busy} onClick={() => start("card")}><CreditCard size={16} /> Card</Button>
             </div>
-            <p className="mt-3 text-center text-xs font-bold text-ink/50">Expires in {mm}:{ss}</p>
+            <p className="mt-3 text-center text-xs font-bold text-ink/70">Expires in {mm}:{ss}</p>
           </div>
         )}
 
         {st === "expired" && (
           <div className="mt-6 text-center">
-            <Clock size={34} className="mx-auto text-ink/40" />
+            <Clock size={34} className="mx-auto text-ink/70" />
             <h1 className="mt-3 text-xl font-extrabold">This checkout expired</h1>
-            <p className="mt-1 text-sm font-medium text-ink/60">Nothing was charged. Go back to your cart to start again.</p>
+            <p className="mt-1 text-sm font-medium text-ink/75">Nothing was charged. Go back to your cart to start again.</p>
             <Link href={`/s/${slug}/checkout`} className="btn btn-green mt-4 w-full">Back to checkout</Link>
           </div>
         )}
@@ -150,7 +150,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
           <div className="mt-6 text-center">
             <AlertTriangle size={34} className="mx-auto text-tangerine" />
             <h1 className="mt-3 text-xl font-extrabold">Payment under review</h1>
-            <p className="mt-1 text-sm font-medium text-ink/60">We couldn&apos;t confirm this payment automatically, so your order has not been sent to the kitchen. If it can&apos;t be released it will be refunded to the original payment method.</p>
+            <p className="mt-1 text-sm font-medium text-ink/75">We couldn&apos;t confirm this payment automatically, so your order has not been sent to the kitchen. If it can&apos;t be released it will be refunded to the original payment method.</p>
             <Link href={`/s/${slug}`} className="btn btn-white mt-4 w-full">Back to menu</Link>
           </div>
         )}
@@ -159,8 +159,8 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
 
         {st === "pending" && s.txnId && (
           <div className="mt-6 rounded-2xl border-2 border-dashed border-ink/40 bg-cream p-4">
-            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-ink/60"><FlaskConical size={13} /> Sandbox gateway · no real money</p>
-            <p className="mt-1 text-xs font-medium text-ink/55">Play the payment provider to see how the server verifies each case.</p>
+            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-ink/75"><FlaskConical size={13} /> Sandbox gateway · no real money</p>
+            <p className="mt-1 text-xs font-medium text-ink/70">Play the payment provider to see how the server verifies each case.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {[["approve", "Approve"], ["decline", "Decline"], ["approve_wrong_amount", "Wrong amount"], ["replay", "Duplicate webhooks"], ["forged", "Forged webhook"], ["approve_late", "Approve after expiry"]].map(([a, l]) => (
                 <Button variant="outline" size="sm" key={a} disabled={busy} onClick={() => sandbox(a)} className="!px-2 !text-[11px]">{l}</Button>

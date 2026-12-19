@@ -84,7 +84,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
   return (
     <div className="min-h-screen bg-cream px-4 py-8">
       <div className="mx-auto max-w-5xl">
-        <Link href={`/s/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-ink/60 hover:text-ink"><ArrowLeft size={16} /> Back to menu</Link>
+        <Link href={`/s/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-ink/75 hover:text-ink"><ArrowLeft size={16} /> Back to menu</Link>
         <h1 className="mb-1 mt-3 text-3xl font-extrabold tracking-tight">Complete your order</h1>
         {table && <p className="mb-4 inline-block rounded-full border-2 border-ink bg-sun px-3 py-1 text-xs font-extrabold">Ordering for Table {table.table}</p>}
         <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -106,14 +106,14 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
             </section>
             <section className="nb bg-white p-6">
               <h2 className="mb-1 font-extrabold">3. Pay now</h2>
-              <p className="mb-4 flex items-center gap-1.5 text-xs font-semibold text-ink/55"><Lock size={12} /> Your order goes to the kitchen the moment payment is confirmed.</p>
+              <p className="mb-4 flex items-center gap-1.5 text-xs font-semibold text-ink/70"><Lock size={12} /> Your order goes to the kitchen the moment payment is confirmed.</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Opt on={method === "momo"} onClick={() => setMethod("momo")} icon={Smartphone} title="Mobile money" sub="MTN, Telecel, AT" />
                 <Opt on={method === "card"} onClick={() => setMethod("card")} icon={CreditCard} title="Card" sub="Secure hosted checkout" />
               </div>
             </section>
             <section className="nb bg-white p-6">
-              <h2 className="mb-4 font-extrabold">Special instructions <span className="font-medium text-ink/40">(optional)</span></h2>
+              <h2 className="mb-4 font-extrabold">Special instructions <span className="font-medium text-ink/70">(optional)</span></h2>
               <textarea className="field" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="No pepper, extra napkins…" />
             </section>
           </div>
@@ -126,7 +126,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
                 <Button size="sm" data-sound="toggle" onClick={() => setUsePoints((u) => !u)} className="!px-3.5 bg-ink text-white hover:bg-ink/90">{usePoints ? "Remove" : "Use points"}</Button>
               </div>
               <div className="relative">
-                <Ticket size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
+                <Ticket size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/70" />
                 <Input className="!pl-10" placeholder="Discount code (try WELCOME)" value={code} onChange={(e) => setCode(e.target.value)} />
               </div>
               {rewardDisc > 0 && <p className="pop mt-3 rounded-xl bg-sun px-3 py-2 text-xs font-extrabold">Spin reward applied: {reward?.kind === "percent" ? `${reward.value}% off` : `GH₵${reward?.value} off`}</p>}
@@ -144,7 +144,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               {pts > 0 && <Row l="Points" v={`− ${ghs(pts * POINT_VALUE)}`} green />}
               {codeDisc + rewardDisc > 0 && <Row l="Discount" v={`− ${ghs(codeDisc + rewardDisc)}`} green />}
               <div className="mt-3 flex justify-between text-xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
-              <p className="mt-1 text-[11px] font-medium text-ink/45">The final amount is confirmed by the server before you pay.</p>
+              <p className="mt-1 text-[11px] font-medium text-ink/70">The final amount is confirmed by the server before you pay.</p>
               {err && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
               <Button data-sound="off" onClick={pay} disabled={busy} className="mt-5 w-full !py-4">{busy ? "Preparing payment…" : `Pay ${ghs(total)}`}</Button>
             </section>
@@ -159,7 +159,7 @@ function Opt({ on, onClick, icon: Icon, title, sub }: { on: boolean; onClick: ()
   return (
     <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-2xl border-2 border-ink p-3.5 text-left transition hover:-translate-y-0.5 ${on ? "bg-butter shadow-[3px_3px_0_#0b130f]" : "bg-white"}`}>
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${on ? "bg-forest text-white" : "bg-neutral-100"}`}><Icon size={18} /></span>
-      <span><b className="block text-sm">{title}</b>{sub && <span className="text-xs font-medium text-ink/55">{sub}</span>}</span>
+      <span><b className="block text-sm">{title}</b>{sub && <span className="text-xs font-medium text-ink/70">{sub}</span>}</span>
     </button>
   );
 }

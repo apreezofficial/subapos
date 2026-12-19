@@ -21,7 +21,7 @@ const COLS = [2, 3, 4, 5] as const;
 const CAT_ICON: Record<string, typeof Soup> = { All: LayoutGrid, Chicken: Drumstick, Noodles: Soup, Rice: Wheat, Local: UtensilsCrossed };
 const TYPES = [["dine_in", "Dine-in", Utensils], ["takeaway", "Takeaway", ShoppingBag], ["delivery", "Delivery", Bike]] as const;
 const PAY = [["cash", "Cash", Banknote], ["momo", "MoMo", Smartphone], ["card", "Card", CreditCard]] as const;
-const TABLE_TONE: Record<string, string> = { available: "bg-white", reserved: "bg-lilac", occupied: "bg-tangerine/70", cleaning: "bg-sky", unavailable: "bg-neutral-200 text-ink/40" };
+const TABLE_TONE: Record<string, string> = { available: "bg-white", reserved: "bg-lilac", occupied: "bg-tangerine/70", cleaning: "bg-sky", unavailable: "bg-neutral-200 text-ink/70" };
 
 /** Each extra has its own quantity, independent of the dish quantity. */
 type Extra = { id: string; qty: number };
@@ -286,19 +286,19 @@ export default function Terminal() {
               Float GH₵
               <input autoFocus value={shiftForm} onChange={(e) => setShiftForm(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder="0" className="w-14 bg-transparent text-center outline-none" aria-label="Opening float" />
               <button onClick={openShift} className="rounded-full bg-forest px-3 py-1 text-white">Open</button>
-              <button data-sound="off" aria-label="Cancel" onClick={() => setShiftForm(null)} className="px-1 text-ink/50"><X size={12} /></button>
+              <button data-sound="off" aria-label="Cancel" onClick={() => setShiftForm(null)} className="px-1 text-ink/70"><X size={12} /></button>
             </div>
           )}
 
           <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-white p-1" role="group" aria-label="Menu grid columns">
-            <LayoutGrid size={14} className="ml-1.5 text-ink/50" />
+            <LayoutGrid size={14} className="ml-1.5 text-ink/70" />
             {COLS.map((n) => (
-              <button key={n} data-sound="toggle" onClick={() => pickCols(n)} aria-label={`${n} columns`} aria-pressed={cols === n} className={`h-6 w-6 rounded-full text-[11px] font-extrabold transition ${cols === n ? "bg-ink text-white" : "text-ink/60 hover:bg-cream"}`}>{n}</button>
+              <button key={n} data-sound="toggle" onClick={() => pickCols(n)} aria-label={`${n} columns`} aria-pressed={cols === n} className={`h-6 w-6 rounded-full text-[11px] font-extrabold transition ${cols === n ? "bg-ink text-white" : "text-ink/75 hover:bg-cream"}`}>{n}</button>
             ))}
           </div>
           <button onClick={() => setScanning(true)} aria-label="Scan a barcode with the camera" className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-sun px-4 py-2 text-[13px] font-extrabold transition hover:-translate-y-0.5 sm:w-auto"><ScanBarcode size={15} /> Scan barcode</button>
           <div className="relative w-full sm:w-52">
-            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/70" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" className="!rounded-full !py-2 !pl-9 !text-[13px]" />
           </div>
         </div>
@@ -306,8 +306,8 @@ export default function Terminal() {
         <div className="mt-3 grid grid-cols-3 gap-2">
           <Card className="bg-mint px-3 py-2 p-4">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-bold text-ink/60">Today&apos;s sales</p>
-              <button data-sound="toggle" onClick={toggleHide} aria-label={hideSales ? "Show sales" : "Hide sales"} title={hideSales ? "Show sales" : "Hide sales"} className="-mr-1 flex h-5 w-5 items-center justify-center rounded-full text-ink/55 transition hover:bg-white/70 hover:text-ink">
+              <p className="text-[10px] font-bold text-ink/75">Today&apos;s sales</p>
+              <button data-sound="toggle" onClick={toggleHide} aria-label={hideSales ? "Show sales" : "Hide sales"} title={hideSales ? "Show sales" : "Hide sales"} className="-mr-1 flex h-5 w-5 items-center justify-center rounded-full text-ink/70 transition hover:bg-white/70 hover:text-ink">
                 {hideSales ? <EyeOff size={13} /> : <Eye size={13} />}
               </button>
             </div>
@@ -315,7 +315,7 @@ export default function Terminal() {
           </Card>
           {[["Paid orders", String(orders.length), "bg-lilac"], ["In kitchen", String(active), "bg-butter"]].map(([l, v, bg]) => (
             <div key={l} className={`nb ${bg} px-3 py-2 !rounded-xl`}>
-              <p className="text-[10px] font-bold text-ink/60">{l}</p>
+              <p className="text-[10px] font-bold text-ink/75">{l}</p>
               <p className="whitespace-nowrap text-[13px] font-extrabold tracking-tight min-[430px]:text-base sm:text-lg">{v}</p>
             </div>
           ))}
@@ -328,7 +328,7 @@ export default function Terminal() {
             return (
               <button key={c} onClick={() => setCat(c)} className={`flex shrink-0 items-center gap-2 rounded-xl border-2 border-ink px-2.5 py-1.5 text-left transition hover:-translate-y-0.5 ${cat === c ? "bg-sun shadow-[2px_2px_0_#0b130f]" : "bg-white"}`}>
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/70 ring-2 ring-ink"><Icon size={14} /></span>
-                <span><b className="block text-xs leading-tight">{c}</b><span className="text-[10px] font-semibold text-ink/55">{n} items</span></span>
+                <span><b className="block text-xs leading-tight">{c}</b><span className="text-[10px] font-semibold text-ink/70">{n} items</span></span>
               </button>
             );
           })}
@@ -343,13 +343,13 @@ export default function Terminal() {
                 {inCart(m.id) > 0 && <span key={inCart(m.id)} className="pop absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ink bg-forest px-1 text-[11px] font-extrabold text-white">×{inCart(m.id)}</span>}
               </div>
               <div className="flex items-center gap-1.5 px-2.5 py-2">
-                <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-extrabold leading-tight">{m.name}</p><p className="truncate text-[10px] font-medium text-ink/50">{m.category}</p></div>
+                <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-extrabold leading-tight">{m.name}</p><p className="truncate text-[10px] font-medium text-ink/70">{m.category}</p></div>
                 <button data-sound="off" aria-label={`Quick add ${m.name}`} onClick={(e) => { e.stopPropagation(); addLine(m.id); play("add"); }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun transition hover:rotate-90 active:scale-90"><Plus size={14} strokeWidth={3} /></button>
               </div>
             </Card>
           ))}
         </div>
-        {!shown.length && menu.length > 0 && <p className="py-12 text-center text-sm font-semibold text-ink/50">No dishes match your search.</p>}
+        {!shown.length && menu.length > 0 && <p className="py-12 text-center text-sm font-semibold text-ink/70">No dishes match your search.</p>}
       </section>
 
       {/* RIGHT: ticket */}
@@ -361,7 +361,7 @@ export default function Terminal() {
 
         <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-2xl bg-cream p-1.5">
           {TYPES.map(([id, label, Icon]) => (
-            <button key={id} onClick={() => setType(id)} className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-extrabold transition ${type === id ? "border-2 border-ink bg-white shadow-[2px_2px_0_#0b130f]" : "border-2 border-transparent text-ink/55"}`}>
+            <button key={id} onClick={() => setType(id)} className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-extrabold transition ${type === id ? "border-2 border-ink bg-white shadow-[2px_2px_0_#0b130f]" : "border-2 border-transparent text-ink/70"}`}>
               <Icon size={13} /> {label}
             </button>
           ))}
@@ -369,20 +369,20 @@ export default function Terminal() {
 
         {type === "dine_in" && (
           <div className="mt-3">
-            <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/45">Which table is this for?</p>
+            <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Which table is this for?</p>
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-              {session.laravel && tables.length === 0 && <a href="/dashboard/tables" className="rounded-lg border-2 border-dashed border-ink/50 px-3 py-1.5 text-xs font-extrabold text-ink/60">No tables yet. Draw your floor plan</a>}
+              {session.laravel && tables.length === 0 && <a href="/dashboard/tables" className="rounded-lg border-2 border-dashed border-ink/50 px-3 py-1.5 text-xs font-extrabold text-ink/75">No tables yet. Draw your floor plan</a>}
               {(tables.length || session.laravel ? tables : Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 1}`, label: String(i + 1), state: "available" } as TableRow))).map((t) => (
                 <button key={t.id} disabled={t.state === "unavailable"} onClick={() => { setTable(t.label); if (t.state === "occupied") toast(`Table ${t.label} is occupied. This will be added to the same table.`, "bell"); }} aria-label={`Table ${t.label} (${t.state})`} title={t.state} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-extrabold transition ${table === t.label ? "border-ink ring-2 ring-sun" : "border-ink/70"} ${TABLE_TONE[t.state]}`}>{t.label}</button>
               ))}
             </div>
-            {tableOf(table) && <p className="mt-1 text-[10px] font-semibold capitalize text-ink/45">Table {table} · {tableOf(table)!.state}</p>}
+            {tableOf(table) && <p className="mt-1 text-[10px] font-semibold capitalize text-ink/70">Table {table} · {tableOf(table)!.state}</p>}
           </div>
         )}
 
         <div className="mt-3 min-h-[140px] flex-1 space-y-2 overflow-y-auto">
           {!priced.length && (
-            <div className="flex h-full flex-col items-center justify-center py-8 text-center text-ink/35">
+            <div className="flex h-full flex-col items-center justify-center py-8 text-center text-ink/70">
               <Store size={36} strokeWidth={1.5} />
               <p className="mt-3 text-sm font-bold">No items yet. Tap a dish, scan a barcode, or use + for a quick add.</p>
             </div>
@@ -393,7 +393,7 @@ export default function Terminal() {
                 {item.image ? <img src={item.image} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-butter font-extrabold">+</span>}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-extrabold leading-tight">{item.name}</p>
-                  <p className="text-[11px] font-semibold text-ink/55">{ghs(item.price)} each</p>
+                  <p className="text-[11px] font-semibold text-ink/70">{ghs(item.price)} each</p>
                 </div>
                 <div className="flex items-center gap-1">
                   <button data-sound="off" onClick={() => bumpDish(idx, -1)} aria-label="One less" className={`${stepBtn} bg-white`}>{line.qty === 1 ? <Trash2 size={11} /> : <Minus size={11} />}</button>
@@ -405,7 +405,7 @@ export default function Terminal() {
                 <div className="mt-2 space-y-1 border-t border-dashed border-ink/20 pt-2">
                   {ex.map((e) => (
                     <div key={e.m.id} className="flex items-center gap-2 text-[11px]">
-                      <span className="flex-1 truncate font-bold">+ {e.m.name} <span className="font-medium text-ink/50">{ghs(e.m.price)}</span></span>
+                      <span className="flex-1 truncate font-bold">+ {e.m.name} <span className="font-medium text-ink/70">{ghs(e.m.price)}</span></span>
                       <button data-sound="off" onClick={() => bumpExtra(idx, e.m.id, -1)} aria-label={`One less ${e.m.name}`} className={`${stepBtn} !h-5 !w-5 bg-white`}>{e.qty === 1 ? <X size={10} /> : <Minus size={10} />}</button>
                       <span className="w-4 text-center font-extrabold">{e.qty}</span>
                       <button data-sound="off" onClick={() => bumpExtra(idx, e.m.id, 1)} aria-label={`One more ${e.m.name}`} className={`${stepBtn} !h-5 !w-5 bg-sun`}><Plus size={10} /></button>
@@ -414,7 +414,7 @@ export default function Terminal() {
                 </div>
               )}
               <div className="mt-2 flex items-center justify-between">
-                <button data-sound="off" onClick={() => removeLine(idx)} className="flex items-center gap-1 text-[10px] font-bold text-ink/45 hover:text-ink"><Trash2 size={11} /> Remove</button>
+                <button data-sound="off" onClick={() => removeLine(idx)} className="flex items-center gap-1 text-[10px] font-bold text-ink/70 hover:text-ink"><Trash2 size={11} /> Remove</button>
                 <p key={lt} className="pop text-[13px] font-extrabold">{ghs(lt)}</p>
               </div>
             </div>
@@ -428,7 +428,7 @@ export default function Terminal() {
 
         {/* discount: above 10% needs a manager */}
         <div className="mt-2">
-          <button data-sound="toggle" onClick={() => setDisc((d) => ({ ...d, on: !d.on }))} className="flex items-center gap-1.5 text-[11px] font-extrabold text-ink/60 hover:text-ink"><Percent size={12} /> {disc.on ? "Remove discount" : "Add discount"}</button>
+          <button data-sound="toggle" onClick={() => setDisc((d) => ({ ...d, on: !d.on }))} className="flex items-center gap-1.5 text-[11px] font-extrabold text-ink/75 hover:text-ink"><Percent size={12} /> {disc.on ? "Remove discount" : "Add discount"}</button>
           {disc.on && (
             <div className="slide-in mt-1.5 space-y-1.5 rounded-xl border-2 border-ink bg-cream/60 p-2">
               <div className="flex gap-1.5">
@@ -438,7 +438,7 @@ export default function Terminal() {
                 <Input value={disc.value} onChange={(e) => setDisc((d) => ({ ...d, value: e.target.value.replace(/[^\d.]/g, "") }))} inputMode="decimal" placeholder="Amount" aria-label="Discount value" className="!rounded-lg !py-1.5 text-[12px]" />
               </div>
               <Input value={disc.reason} onChange={(e) => setDisc((d) => ({ ...d, reason: e.target.value }))} placeholder="Reason (required)" className="!rounded-lg !py-1.5 text-[12px]" />
-              <p className="text-[10px] font-semibold text-ink/50">Over 10% needs manager approval.</p>
+              <p className="text-[10px] font-semibold text-ink/70">Over 10% needs manager approval.</p>
             </div>
           )}
         </div>
@@ -450,15 +450,15 @@ export default function Terminal() {
             </button>
           ))}
         </div>
-        <p className="mt-1 text-[10px] font-semibold text-ink/45">{pay === "cash" ? "Cash is recorded by you and needs an open shift." : "The kitchen gets this order only after the payment is confirmed."}</p>
+        <p className="mt-1 text-[10px] font-semibold text-ink/70">{pay === "cash" ? "Cash is recorded by you and needs an open shift." : "The kitchen gets this order only after the payment is confirmed."}</p>
 
         <div className="mt-3 border-t-2 border-dashed border-ink/20 pt-3">
-          <div className="flex justify-between text-xs font-semibold text-ink/60"><span>Subtotal</span><span>{ghs(subtotal)}</span></div>
+          <div className="flex justify-between text-xs font-semibold text-ink/75"><span>Subtotal</span><span>{ghs(subtotal)}</span></div>
           {discAmt > 0 && <div className="flex justify-between text-xs font-semibold text-forest"><span>Discount</span><span>− {ghs(discAmt)}</span></div>}
           <div className="mt-0.5 flex justify-between text-xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
           {error && <p className="pop mt-2 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-xs font-bold"><AlertCircle size={14} /> {error}</p>}
           <Button data-sound="off" onClick={() => send()} disabled={busy} className="mt-3 h-12 w-full text-base">{busy ? "Working…" : pay === "cash" ? `Take cash · ${ghs(total)}` : `Request payment · ${ghs(total)}`}</Button>
-          {priced.length > 0 && <button data-sound="off" onClick={clear} className="mt-2 w-full text-center text-xs font-bold text-ink/50 hover:text-ink">Clear order</button>}
+          {priced.length > 0 && <button data-sound="off" onClick={clear} className="mt-2 w-full text-center text-xs font-bold text-ink/70 hover:text-ink">Clear order</button>}
         </div>
       </aside>
 
@@ -471,7 +471,7 @@ export default function Terminal() {
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
           <div className="pop w-full max-w-xs rounded-3xl border-2 border-ink bg-white p-6">
             <p className="flex items-center gap-2 font-extrabold"><ShieldCheck size={18} /> Manager approval</p>
-            <p className="mt-1 text-sm font-medium text-ink/60">This discount is above the 10% limit. Ask a manager to enter their PIN.</p>
+            <p className="mt-1 text-sm font-medium text-ink/75">This discount is above the 10% limit. Ask a manager to enter their PIN.</p>
             <Input autoFocus type="password" inputMode="numeric" value={approval.pin} onChange={(e) => setApproval({ pin: e.target.value, error: "" })} onKeyDown={(e) => { if (e.key === "Enter" && approval.pin) send(approval.pin); }} placeholder="Manager PIN" aria-label="Manager PIN" className="mt-4 text-center tracking-[0.4em]" />
             {approval.error && <p className="mt-2 text-xs font-bold text-red-600">{approval.error}</p>}
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -490,14 +490,14 @@ export default function Terminal() {
               <>
                 <span className="pop mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink bg-leaf"><Check size={30} strokeWidth={3} /></span>
                 <h2 className="mt-3 text-xl font-extrabold">Payment confirmed</h2>
-                <p className="text-sm font-medium text-ink/60">Sent to the kitchen.</p>
+                <p className="text-sm font-medium text-ink/75">Sent to the kitchen.</p>
               </>
             ) : (
               <>
                 <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink ${pending.status === "pending" ? "pulse-ring bg-sun" : "bg-blush"}`}>{pending.method === "card" ? <CreditCard size={24} /> : <Smartphone size={24} />}</span>
                 <h2 className="mt-3 text-xl font-extrabold">{pending.status === "pending" ? <><Loader2 size={16} className="mr-1.5 inline animate-spin" />Waiting for payment</> : pending.status === "failed" ? "Payment failed" : pending.status === "expired" ? "Checkout expired" : pending.status === "quarantined" ? "Payment under review" : "Waiting"}</h2>
                 <p className="mt-1 text-2xl font-extrabold">{ghs(pending.totalMinor / 100)}</p>
-                <p className="mt-1 text-sm font-medium text-ink/60">{pending.status === "pending" ? pending.checkoutUrl ? "Waiting for the customer to pay. Nothing reaches the kitchen until Paystack confirms it." : "Ask the customer to approve the prompt. Nothing reaches the kitchen until it is confirmed." : pending.status === "quarantined" ? "The amount did not match. Finance will review it. No order was released." : "No order was created."}</p>
+                <p className="mt-1 text-sm font-medium text-ink/75">{pending.status === "pending" ? pending.checkoutUrl ? "Waiting for the customer to pay. Nothing reaches the kitchen until Paystack confirms it." : "Ask the customer to approve the prompt. Nothing reaches the kitchen until it is confirmed." : pending.status === "quarantined" ? "The amount did not match. Finance will review it. No order was released." : "No order was created."}</p>
                 {pending.status === "pending" && pending.checkoutUrl && (
                   <div className="mt-4 rounded-2xl border-2 border-ink bg-cream p-3">
                     <div className="mx-auto w-fit rounded-xl border-2 border-ink bg-white p-2"><QRCodeSVG value={pending.checkoutUrl} size={150} /></div>
@@ -508,7 +508,7 @@ export default function Terminal() {
                 {pending.msg && <p className="mt-2 rounded-lg bg-cream px-2 py-1 text-[11px] font-bold">{pending.msg}</p>}
                 {pending.status === "pending" && pending.txnId && (
                   <div className="mt-4 rounded-2xl border-2 border-dashed border-ink/40 bg-cream p-3 text-left">
-                    <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/60"><FlaskConical size={12} /> Sandbox gateway · no real money</p>
+                    <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-ink/75"><FlaskConical size={12} /> Sandbox gateway · no real money</p>
                     <div className="mt-2 grid grid-cols-3 gap-1.5">
                       {[["approve", "Approve"], ["decline", "Decline"], ["approve_wrong_amount", "Wrong amt"]].map(([a, l]) => <Button variant="outline" size="sm" key={a} data-sound="off" onClick={() => sandbox(a)} className="!px-1 !text-[11px]">{l}</Button>)}
                     </div>

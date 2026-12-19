@@ -64,7 +64,7 @@ export function KitchenMock() {
     <div className="flex-1 rounded-xl bg-white/60 p-1.5">
       <p className={`mb-1.5 rounded-full px-2 py-0.5 text-center font-extrabold ${c}`}>{t}</p>
       <div className="space-y-1.5">{items.map(([id, a, b]) => (
-        <div key={id} className="rounded-lg border-2 border-ink bg-white p-1.5"><b className="text-[9px] text-forest">{id}</b><p className="font-bold">{a}</p><p className="text-ink/50">{b}</p></div>
+        <div key={id} className="rounded-lg border-2 border-ink bg-white p-1.5"><b className="text-[9px] text-forest">{id}</b><p className="font-bold">{a}</p><p className="text-ink/70">{b}</p></div>
       ))}</div>
     </div>
   );
@@ -110,7 +110,7 @@ export function OnlineMock() {
       <Phone tilt={-3}>
         <Bar><span>Checkout</span><span>Cart · 3</span></Bar>
         <div className="space-y-1.5 p-2.5">
-          {["Full name", "Phone / WhatsApp"].map((f) => <div key={f} className="rounded-xl border-2 border-ink px-2.5 py-2 text-ink/40">{f}</div>)}
+          {["Full name", "Phone / WhatsApp"].map((f) => <div key={f} className="rounded-xl border-2 border-ink px-2.5 py-2 text-ink/70">{f}</div>)}
           <div className="grid grid-cols-2 gap-1.5 pt-1"><div className="rounded-xl border-2 border-ink bg-butter p-2 font-bold">Pickup</div><div className="rounded-xl border-2 border-ink p-2 font-bold">Delivery</div></div>
           <div className="rounded-xl bg-lilac p-2 font-bold">240 points · <span className="underline">Use</span></div>
           <div className="flex justify-between pt-1 font-extrabold"><span>Total</span><span>GH₵ 134.00</span></div>
@@ -198,7 +198,7 @@ export function ReportsMock() {
     <Tablet>
       <Bar><span>Today</span><span className="rounded-full bg-mint px-2 py-0.5 text-forest">+18%</span></Bar>
       <div className="grid grid-cols-3 gap-2 p-2.5">
-        {[["Sales", "GH₵ 6,420"], ["Orders", "256"], ["Avg. order", "GH₵ 25"]].map(([a, b]) => <div key={a} className="rounded-xl border-2 border-ink bg-white p-2"><p className="text-ink/50">{a}</p><p className="text-sm font-extrabold">{b}</p></div>)}
+        {[["Sales", "GH₵ 6,420"], ["Orders", "256"], ["Avg. order", "GH₵ 25"]].map(([a, b]) => <div key={a} className="rounded-xl border-2 border-ink bg-white p-2"><p className="text-ink/70">{a}</p><p className="text-sm font-extrabold">{b}</p></div>)}
       </div>
       <div className="mx-2.5 flex h-[88px] items-end gap-2 rounded-xl border-2 border-ink bg-white p-2.5">
         {bars.map((h, i) => <div key={i} className={`flex-1 rounded-t-md ${i === 5 ? "bg-forest" : "bg-leaf/70"}`} style={{ height: `${h}%` }} />)}
@@ -240,7 +240,7 @@ export function WhatsappMock() {
         {m(false, "Welcome! Try our Assorted Meat Noodles (GH₵160) or Grilled Chicken (GH₵82).")}
         {m(true, "1 noodles for pickup please")}
         {m(false, "Your cart is GH₵160. Pay securely here to confirm: pay.pastapos.com/ci_8f3a. We start cooking once it is paid.")}
-        <div className="flex items-center gap-1.5 pt-1"><span className="flex-1 rounded-full bg-white px-3 py-1.5 text-ink/40">Message</span><span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white"><Send size={11} /></span></div>
+        <div className="flex items-center gap-1.5 pt-1"><span className="flex-1 rounded-full bg-white px-3 py-1.5 text-ink/70">Message</span><span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white"><Send size={11} /></span></div>
       </div>
     </Phone>
   );
@@ -255,9 +255,9 @@ export function BuilderMock() {
         <div className="space-y-2 border-r border-ink/10 bg-white p-2.5">
           <p className="font-extrabold">Storefront</p>
           <div className="rounded-lg border border-ink/20 px-2 py-1.5">A Plus Restaurant</div>
-          <p className="text-[8px] font-extrabold uppercase tracking-widest text-ink/40">Colour</p>
+          <p className="text-[8px] font-extrabold uppercase tracking-widest text-ink/70">Colour</p>
           <div className="flex gap-1.5">{["#0c513f", "#ff884d", "#8c77ec", "#e11d8f"].map((c, i) => <span key={c} className={`h-5 w-5 rounded-md ${i === 0 ? "ring-2 ring-ink ring-offset-1" : ""}`} style={{ background: c }} />)}</div>
-          <p className="text-[8px] font-extrabold uppercase tracking-widest text-ink/40">Header</p>
+          <p className="text-[8px] font-extrabold uppercase tracking-widest text-ink/70">Header</p>
           <div className="grid grid-cols-3 gap-1">{[DISH.fried, DISH.jollof, DISH.noodles].map((i) => <img key={i} src={i} alt="" className="h-7 rounded object-cover" />)}</div>
           <div className="rounded-full bg-sun py-1.5 text-center font-extrabold">Publish</div>
         </div>

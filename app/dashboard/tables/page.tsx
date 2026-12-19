@@ -191,7 +191,7 @@ export default function Tables() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Tables</h1>
-          <p className="mt-1 max-w-xl text-sm font-medium text-ink/60">{editing ? "Drag tables and areas to match your restaurant. Drag the corner dot to resize. Nothing changes for staff until you save." : "Your floor plan with live table states. A table turns occupied when a dine-in order is paid, and moves to cleaning when it is collected."}</p>
+          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">{editing ? "Drag tables and areas to match your restaurant. Drag the corner dot to resize. Nothing changes for staff until you save." : "Your floor plan with live table states. A table turns occupied when a dine-in order is paid, and moves to cleaning when it is collected."}</p>
         </div>
         {canEdit && !editing && <button onClick={startEdit} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Pencil size={15} /> {hasDraft ? "Continue editing" : "Edit floor plan"}</button>}
         {editing && (
@@ -202,7 +202,7 @@ export default function Tables() {
         )}
       </div>
 
-      {editing && <p className="mt-2 text-[11px] font-bold text-ink/50">Drafts save automatically on this device.{restored && " Draft restored."}</p>}
+      {editing && <p className="mt-2 text-[11px] font-bold text-ink/70">Drafts save automatically on this device.{restored && " Draft restored."}</p>}
       {!editing && (
         <div className="mt-4 flex flex-wrap gap-2">
           {STATES.map((s) => <span key={s.id} className={`flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1 text-[11px] font-extrabold ${s.tone}`}>{s.label} · {live.tables.filter((t) => t.state === s.id).length}</span>)}
@@ -212,9 +212,9 @@ export default function Tables() {
 
       {editing && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-ink/45">Add table</span>
+          <span className="text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Add table</span>
           {([["square", "Square"], ["round", "Round"], ["wide", "Long"]] as const).map(([s, l]) => <button key={s} onClick={() => addTable(s)} className="flex items-center gap-1 rounded-xl border-2 border-ink bg-white px-3 py-1.5 text-xs font-extrabold hover:bg-cream"><Plus size={13} /> {l}</button>)}
-          <span className="ml-2 text-[10px] font-extrabold uppercase tracking-widest text-ink/45">Add area</span>
+          <span className="ml-2 text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Add area</span>
           {DECOR_KINDS.map((k) => <button key={k.id} onClick={() => addDecor(k.id)} className="rounded-xl border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-extrabold hover:bg-cream">{k.label}</button>)}
         </div>
       )}
@@ -222,7 +222,7 @@ export default function Tables() {
       {loaded && !editing && live.tables.length === 0 && live.decor.length === 0 && (
         <Card className="mt-6 px-6 py-10 text-center p-4">
           <p className="text-lg font-extrabold">No tables yet</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm font-medium text-ink/60">{canEdit ? "Draw your restaurant: add tables, a bar, the kitchen and the entrance, and place them where they really are." : "Ask a manager to draw the floor plan."}</p>
+          <p className="mx-auto mt-1 max-w-sm text-sm font-medium text-ink/75">{canEdit ? "Draw your restaurant: add tables, a bar, the kitchen and the entrance, and place them where they really are." : "Ask a manager to draw the floor plan."}</p>
           {canEdit && <button onClick={startEdit} className="mt-4 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]">Draw the floor plan</button>}
         </Card>
       )}
@@ -258,7 +258,7 @@ export default function Tables() {
                     className={`flex h-full w-full flex-col items-center justify-center border-2 border-ink text-center leading-none transition ${t.shape === "round" ? "rounded-full" : "rounded-2xl"} ${editing ? "cursor-move bg-white" : st.tone} ${on ? "ring-2 ring-forest ring-offset-1" : ""} ${editing && dupLabel(t) ? "!bg-blush" : ""}`}
                     style={{ touchAction: "none", fontSize: fs(t.w, t.h) }}>
                     <span className="font-extrabold">{t.label}</span>
-                    <span className="mt-[0.2em] flex items-center gap-[0.2em] font-bold text-ink/55" style={{ fontSize: "0.5em" }}><Users style={{ width: "1em", height: "1em" }} /> {t.capacity}</span>
+                    <span className="mt-[0.2em] flex items-center gap-[0.2em] font-bold text-ink/70" style={{ fontSize: "0.5em" }}><Users style={{ width: "1em", height: "1em" }} /> {t.capacity}</span>
                   </button>
                   {editing && on && <span onPointerDown={(e) => down(e, { kind: "table", key: t.key }, "resize")} className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize rounded-full border-2 border-ink bg-sun" />}
                   {!editing && pop === t.key && t.id && (
@@ -275,7 +275,7 @@ export default function Tables() {
 
       {editing && (
         <Card className="mt-4 p-4">
-          {!selTable && !selDecor && <p className="text-sm font-bold text-ink/55">Tap a table or area on the plan to rename it, change its size or delete it.</p>}
+          {!selTable && !selDecor && <p className="text-sm font-bold text-ink/70">Tap a table or area on the plan to rename it, change its size or delete it.</p>}
           {selTable && (
             <div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -288,7 +288,7 @@ export default function Tables() {
                   <button onClick={remove} className="flex items-center gap-1 rounded-xl border-2 border-ink px-3 py-2 text-xs font-extrabold hover:bg-blush"><Trash2 size={13} /> Delete</button>
                 </div>
               </div>
-              {selTable.state && selTable.state !== "available" && <p className="mt-2 text-[11px] font-bold text-ink/50">This table is {selTable.state} right now, so it can be moved or renamed but not deleted until it is free.</p>}
+              {selTable.state && selTable.state !== "available" && <p className="mt-2 text-[11px] font-bold text-ink/70">This table is {selTable.state} right now, so it can be moved or renamed but not deleted until it is free.</p>}
             </div>
           )}
           {selDecor && (
@@ -304,7 +304,7 @@ export default function Tables() {
         </Card>
       )}
 
-      {!editing && zones.length > 1 && <p className="mt-3 text-xs font-bold text-ink/45">Zones: {zones.join(" · ")}</p>}
+      {!editing && zones.length > 1 && <p className="mt-3 text-xs font-bold text-ink/70">Zones: {zones.join(" · ")}</p>}
     </div>
   );
 }

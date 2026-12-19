@@ -27,6 +27,6 @@ export default function SessionProvider({ children }: { children: React.ReactNod
     return () => { alive = false; };
   }, [router, path]);
 
-  if (!session) return <div className="flex h-dvh items-center justify-center bg-cream font-bold text-ink/50">Loading…</div>;
+  if (!session) return <div className="flex h-dvh items-center justify-center bg-cream font-bold text-ink/70">Loading…</div>;
   return <Ctx.Provider value={session}>{children}</Ctx.Provider>;
 }

@@ -155,7 +155,7 @@ export default function Menu() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Menu</h1>
-          <p className="mt-1 max-w-xl text-sm font-medium text-ink/60">Add the dishes you sell. They show up on the terminal, your storefront and QR menus straight away.</p>
+          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Add the dishes you sell. They show up on the terminal, your storefront and QR menus straight away.</p>
         </div>
         <button onClick={() => open({ ...blank, categoryId: cats[0]?.id ?? "" })} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Plus size={16} /> {newDraft ? "Continue draft" : "Add dish"}</button>
       </div>
@@ -164,7 +164,7 @@ export default function Menu() {
 
       {loaded && !err && products.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <label className="relative min-w-48 flex-1 sm:max-w-xs"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" aria-label="Search dishes" className="!rounded-xl !py-2 !pl-9 text-sm" /></label>
+          <label className="relative min-w-48 flex-1 sm:max-w-xs"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/70" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" aria-label="Search dishes" className="!rounded-xl !py-2 !pl-9 text-sm" /></label>
           {[["all", "All"], ...cats.map((c) => [c.id, c.name]), ["extras", "Extras"]].map(([id, label]) => (
             <button key={id} onClick={() => setCat(id)} className={`rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold ${cat === id ? "bg-ink text-white" : "bg-white"}`}>{label}</button>
           ))}
@@ -174,7 +174,7 @@ export default function Menu() {
       {loaded && !err && products.length === 0 && (
         <Card className="mt-8 flex flex-col items-center px-6 py-12 text-center p-4">
           <p className="text-lg font-extrabold">No dishes yet</p>
-          <p className="mt-1 max-w-sm text-sm font-medium text-ink/60">Add your first dish with a name, price and photo. Then it is ready to sell on the terminal and your storefront.</p>
+          <p className="mt-1 max-w-sm text-sm font-medium text-ink/75">Add your first dish with a name, price and photo. Then it is ready to sell on the terminal and your storefront.</p>
           <button onClick={() => open({ ...blank })} className="mt-5 flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]"><Plus size={16} /> Add your first dish</button>
           <button onClick={async () => { const r = await fetch("/api/x/menu/sample", { method: "POST" }); if (r.ok) { play("success"); load(); } else { play("error"); setErr((await r.json().catch(() => ({}))).error ?? "Could not add the sample menu."); } }} className="mt-3 text-sm font-extrabold underline">Or start with 9 sample dishes</button>
         </Card>
@@ -189,13 +189,13 @@ export default function Menu() {
             <div className="min-w-0 flex-1">
               <p className="truncate font-extrabold">{p.name}</p>
               <p className="text-sm font-bold text-forest">GH₵{p.price.toFixed(2)}</p>
-              <div className="mt-1 flex flex-wrap gap-1 text-[10px] font-extrabold uppercase tracking-wide text-ink/55">
+              <div className="mt-1 flex flex-wrap gap-1 text-[10px] font-extrabold uppercase tracking-wide text-ink/70">
                 {p.category && <span>{p.category}</span>}{p.isExtra && <span className="rounded bg-butter px-1.5">Extra</span>}{!p.isAvailable && <span className="rounded bg-blush px-1.5">Hidden</span>}{p.stock !== null && <span>{p.stock} left</span>}
               </div>
               <div className="mt-2 flex items-center gap-1.5">
                 <button onClick={() => edit(p)} aria-label={`Edit ${p.name}`} className="flex items-center gap-1 rounded-lg border-2 border-ink px-2 py-1 text-xs font-extrabold hover:bg-cream"><Pencil size={12} /> Edit</button>
                 <button onClick={() => toggle(p)} className="rounded-lg border-2 border-ink px-2 py-1 text-xs font-extrabold hover:bg-cream">{p.isAvailable ? "Hide" : "Show"}</button>
-                <button onClick={() => remove(p)} aria-label={`Delete ${p.name}`} className="ml-auto rounded-lg border-2 border-ink p-1.5 text-ink/60 hover:bg-blush hover:text-ink"><Trash2 size={13} /></button>
+                <button onClick={() => remove(p)} aria-label={`Delete ${p.name}`} className="ml-auto rounded-lg border-2 border-ink p-1.5 text-ink/75 hover:bg-blush hover:text-ink"><Trash2 size={13} /></button>
               </div>
             </div>
           </div>
@@ -209,16 +209,16 @@ export default function Menu() {
               <h2 className="text-lg font-extrabold">{form.id ? "Edit dish" : "Add dish"}</h2>
               <button onClick={() => setForm(null)} aria-label="Close, keeping the draft" className="rounded-full border-2 border-ink p-1.5"><X size={14} /></button>
             </div>
-            <p className="mt-1 text-[11px] font-bold text-ink/50">Drafts save automatically on this device.{restored && <> Draft restored. <button onClick={discard} className="underline">Discard draft</button></>}</p>
+            <p className="mt-1 text-[11px] font-bold text-ink/70">Drafts save automatically on this device.{restored && <> Draft restored. <button onClick={discard} className="underline">Discard draft</button></>}</p>
 
             <div className="mt-4 flex items-center gap-3">
               <button type="button" onClick={() => file.current?.click()} className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-ink bg-cream" aria-label="Choose a photo">
-                {form.image ? <img src={form.image} alt="" className="h-full w-full object-cover" /> : <ImagePlus size={26} className="text-ink/40" />}
+                {form.image ? <img src={form.image} alt="" className="h-full w-full object-cover" /> : <ImagePlus size={26} className="text-ink/70" />}
               </button>
               <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
               <div className="min-w-0 flex-1 space-y-2">
                 <button type="button" onClick={() => file.current?.click()} className="rounded-xl border-2 border-ink px-3 py-1.5 text-xs font-extrabold hover:bg-cream">{form.image ? "Change photo" : "Upload photo"}</button>
-                {form.image && <button type="button" onClick={() => set("image", "")} className="ml-2 text-xs font-bold text-ink/50 underline">Remove</button>}
+                {form.image && <button type="button" onClick={() => set("image", "")} className="ml-2 text-xs font-bold text-ink/70 underline">Remove</button>}
                 <Input value={form.image.startsWith("data:") ? "" : form.image} onChange={(e) => set("image", e.target.value)} placeholder="or paste an image link" aria-label="Image link" className="!rounded-xl !py-2 text-sm" />
               </div>
             </div>

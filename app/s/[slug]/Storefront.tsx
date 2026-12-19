@@ -43,7 +43,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
       </header>
 
       <div className="relative mx-auto -mt-16 max-w-5xl px-4">
-        <Card className="flex flex-wrap items-center gap-4 sm:p-5 p-4">
+        <Card className="flex-row flex-wrap items-center gap-4 p-4 sm:p-5">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink text-3xl font-extrabold text-white" style={{ background: brand }}>
             {store.logo ? <img src={store.logo} alt="" className="h-full w-full object-cover" /> : store.name[0]}
           </div>
@@ -52,14 +52,14 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
               <span className={`inline-block h-2 w-2 rounded-full ${store.acceptingOrders === false ? "bg-ink/40" : "pulse-ring bg-leaf"}`} /> {store.acceptingOrders === false ? "Not taking orders" : "Open for orders"}{tableInfo ? ` · Table ${tableInfo.table}` : ""}
             </p>
             <h1 className={`text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink/60">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink/75">
               {store.prepMinutes ? <span className="flex items-center gap-1"><Clock size={13} /> About {store.prepMinutes} min</span> : null}
             </p>
           </div>
           {!preview && (
-            <div className="flex w-full gap-2 sm:w-auto">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               <SoundToggle className="!h-[38px] !w-[38px] shrink-0" />
-              {store.spinEnabled && <Button size="sm" onClick={() => setSpin(true)} className="flex-1 sm:flex-none bg-sun text-ink hover:bg-sun/90"><Gift size={15} /> Play &amp; win</Button>}
+              {store.spinEnabled && <Button size="sm" onClick={() => setSpin(true)} className="bg-sun text-ink hover:bg-sun/90"><Gift size={15} /> Play &amp; win</Button>}
             </div>
           )}
         </Card>
@@ -75,7 +75,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <h2 className={`mr-auto text-2xl font-extrabold tracking-tight ${fonts[store.headingFont]}`}>Our Menu</h2>
           <div className="relative w-full sm:w-64">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/70" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search menu" className="!rounded-full !py-2.5 !pl-10" />
           </div>
         </div>
@@ -114,13 +114,13 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
               </div>
               <div className="p-3.5">
                 <p className="truncate font-extrabold">{m.name}</p>
-                <p className="mt-0.5 line-clamp-1 text-xs font-medium text-ink/55">{m.description}</p>
+                <p className="mt-0.5 line-clamp-1 text-xs font-medium text-ink/70">{m.description}</p>
                 <p className="mt-2 font-extrabold" style={{ color: brand }}>{ghs(m.price)}</p>
               </div>
             </button>
           ))}
         </div>
-        {!items.length && <p className="py-16 text-center font-semibold text-ink/50">No dishes match your search.</p>}
+        {!items.length && <p className="py-16 text-center font-semibold text-ink/70">No dishes match your search.</p>}
       </main>
 
       {!preview && count > 0 && store.acceptingOrders !== false && (

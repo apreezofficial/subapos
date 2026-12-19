@@ -20,7 +20,7 @@ export default function NotFound() {
         <h1 className="select-none text-[8.5rem] font-extrabold leading-none tracking-tighter sm:text-[13rem]" aria-label="404">404</h1>
       </div>
       <h2 className="mt-6 text-2xl font-extrabold tracking-tight sm:text-4xl">This page is fast asleep</h2>
-      <p className="mt-3 max-w-md text-base font-medium text-ink/65" aria-label={line.join(" ")}>
+      <p className="mt-3 max-w-md text-base font-medium text-ink/75" aria-label={line.join(" ")}>
         {line.map((w, i) => <span key={i} aria-hidden="true" className="nf-word mr-[0.28em]" style={{ animationDelay: `${0.5 + i * 0.07}s` }}>{w}</span>)}
       </p>
       <Link href="/" className="btn btn-green mt-8">Take me home</Link>

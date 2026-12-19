@@ -54,7 +54,7 @@ export default function Expenses() {
   return (
     <div className="p-4 sm:p-7">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="mr-auto"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Expenses</h1><p className="mt-1 text-sm font-medium text-ink/60">Record a bill, get it approved, mark it paid. Only the owner or a manager approves.</p></div>
+        <div className="mr-auto"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Expenses</h1><p className="mt-1 text-sm font-medium text-ink/75">Record a bill, get it approved, mark it paid. Only the owner or a manager approves.</p></div>
         {role !== "stock" && <Button variant="outline" size="sm" onClick={() => window.location.assign("/api/x/expenses/export")}><Download size={14} /> Export CSV</Button>}
       </div>
 
@@ -63,7 +63,7 @@ export default function Expenses() {
 
       {sum && (
         <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {([["Approved this month", ghs(sum.approved_minor)], ["Still to pay", ghs(sum.unpaid_minor)], ["Paid this month", ghs(sum.paid_minor)], ["Cash flow", ghs(sum.cash_flow.net_minor)], ["Waiting approval", String(sum.pending_count)]] as const).map(([k, v]) => <Card key={k} className={card}><p className="text-xs font-bold text-ink/55">{k}</p><p className="mt-1 text-xl font-extrabold">{v}</p></Card>)}
+          {([["Approved this month", ghs(sum.approved_minor)], ["Still to pay", ghs(sum.unpaid_minor)], ["Paid this month", ghs(sum.paid_minor)], ["Cash flow", ghs(sum.cash_flow.net_minor)], ["Waiting approval", String(sum.pending_count)]] as const).map(([k, v]) => <Card key={k} className={card}><p className="text-xs font-bold text-ink/70">{k}</p><p className="mt-1 text-xl font-extrabold">{v}</p></Card>)}
         </section>
       )}
 
@@ -83,12 +83,12 @@ export default function Expenses() {
         {rows.map((x) => (
           <li key={x.id} className={card}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="min-w-0 flex-1"><b>{x.description}</b> <span className="text-xs font-semibold text-ink/55">{x.category?.name} · {x.incurred_on.slice(0, 10)}{x.supplier ? ` · ${x.supplier.name}` : ""}</span></span>
+              <span className="min-w-0 flex-1"><b>{x.description}</b> <span className="text-xs font-semibold text-ink/70">{x.category?.name} · {x.incurred_on.slice(0, 10)}{x.supplier ? ` · ${x.supplier.name}` : ""}</span></span>
               <b className="text-lg">{ghs(x.amount_minor)}</b>
               <span className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold capitalize ${TONE[x.status] ?? ""}`}>{x.status}</span>
               {x.paid_at && <span className="text-xs font-extrabold text-forest">Paid ({x.paid_method})</span>}
             </div>
-            {x.decision_note && <p className="mt-1 text-xs font-semibold text-ink/55">Note: {x.decision_note}</p>}
+            {x.decision_note && <p className="mt-1 text-xs font-semibold text-ink/70">Note: {x.decision_note}</p>}
             {x.attachment_url && <a href={x.attachment_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-bold text-forest underline">Receipt</a>}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {x.status === "pending" && canDecide && (reject?.id === x.id ? (
@@ -100,7 +100,7 @@ export default function Expenses() {
             </div>
           </li>
         ))}
-        {!rows.length && !err && <li className="py-8 text-center text-sm font-semibold text-ink/50">No expenses here yet.</li>}
+        {!rows.length && !err && <li className="py-8 text-center text-sm font-semibold text-ink/70">No expenses here yet.</li>}
       </ul>
     </div>
   );

@@ -44,14 +44,14 @@ export default function Invite() {
           <>
             <h1 className="mt-6 text-2xl font-extrabold">This link cannot be used</h1>
             <p role="alert" className="mt-2 flex items-start gap-2 text-sm font-semibold text-red-700"><AlertCircle size={16} className="mt-0.5 shrink-0" /> {bad}</p>
-            <p className="mt-4 text-sm font-medium text-ink/60">Ask the person who invited you to send a new one.</p>
+            <p className="mt-4 text-sm font-medium text-ink/75">Ask the person who invited you to send a new one.</p>
           </>
         ) : !info ? (
-          <p className="mt-6 font-semibold text-ink/50">Checking your invitation…</p>
+          <p className="mt-6 font-semibold text-ink/70">Checking your invitation…</p>
         ) : (
           <>
             <h1 className="mt-6 text-2xl font-extrabold tracking-tight">Join {info.business}</h1>
-            <p className="mt-1 text-sm font-medium text-ink/60">You are invited as <b>{info.role_label}</b>{info.branch ? ` at ${info.branch}` : ""}. Choose a password to finish.</p>
+            <p className="mt-1 text-sm font-medium text-ink/75">You are invited as <b>{info.role_label}</b>{info.branch ? ` at ${info.branch}` : ""}. Choose a password to finish.</p>
             <form onSubmit={submit} className="mt-5 space-y-3">
               <Input  readOnly value={info.email} aria-label="Email" />
               <Input  required placeholder="Your name" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} />

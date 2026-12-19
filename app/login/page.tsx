@@ -44,7 +44,7 @@ function LoginForm() {
       <Card className="pop w-full max-w-sm p-7 p-4">
         <Link href="/"><Logo /></Link>
         <h1 className="mt-6 text-2xl font-extrabold tracking-tight">Sign in</h1>
-        <p className="mt-1 text-sm font-medium text-ink/60">Open your terminal, kitchen and storefront.</p>
+        <p className="mt-1 text-sm font-medium text-ink/75">Open your terminal, kitchen and storefront.</p>
         {demo ? (
           <div className="mt-5 rounded-2xl bg-butter p-4 text-sm font-semibold">
             This copy is running in demo mode, so there is no sign-in. <Link href="/dashboard" className="font-extrabold underline">Open the dashboard</Link>.
@@ -64,10 +64,10 @@ function LoginForm() {
             )}
             {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
             <Button disabled={busy || (challenge ? !code : !email || !password)} className="w-full !py-3.5" data-sound="off"><LogIn size={16} /> {busy ? "Signing in…" : challenge ? "Verify and sign in" : "Sign in"}</Button>
-            {challenge && <button type="button" onClick={() => { setChallenge(""); setCode(""); setErr(""); }} className="w-full text-center text-sm font-bold text-ink/60 underline">Back</button>}
+            {challenge && <button type="button" onClick={() => { setChallenge(""); setCode(""); setErr(""); }} className="w-full text-center text-sm font-bold text-ink/75 underline">Back</button>}
           </form>
         )}
-        <p className="mt-5 text-center text-sm font-medium text-ink/60">New here? <Link href="/setup" className="font-extrabold text-forest underline">Set up your business</Link></p>
+        <p className="mt-5 text-center text-sm font-medium text-ink/75">New here? <Link href="/setup" className="font-extrabold text-forest underline">Set up your business</Link></p>
       </Card>
     </div>
   );

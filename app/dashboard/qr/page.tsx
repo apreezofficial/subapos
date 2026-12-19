@@ -55,19 +55,19 @@ export default function QrPage() {
     <div className="p-4 sm:p-7">
       <div className="print:hidden">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">QR menus</h1>
-        <p className="mt-1 max-w-xl text-sm font-medium text-ink/60">Print a QR code for every table. Guests scan it, browse your menu and order from their phone, and the order shows up with the table number on the kitchen screen.</p>
+        <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Print a QR code for every table. Guests scan it, browse your menu and order from their phone, and the order shows up with the table number on the kitchen screen.</p>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white p-1 ring-2 ring-ink">
             {[["One table", false], ["Print sheet", true]].map(([l, v]) => (
-              <button key={String(l)} onClick={() => setSheet(v as boolean)} className={`rounded-xl px-4 py-2 text-xs font-extrabold transition ${sheet === v ? "bg-ink text-white" : "text-ink/60"}`}>{l as string}</button>
+              <button key={String(l)} onClick={() => setSheet(v as boolean)} className={`rounded-xl px-4 py-2 text-xs font-extrabold transition ${sheet === v ? "bg-ink text-white" : "text-ink/75"}`}>{l as string}</button>
             ))}
           </div>
           {sheet ? <label className="flex items-center gap-2 text-sm font-bold">Tables {stepper(count, setCount, 1, 60, "Tables")}</label> : <label className="flex items-center gap-2 text-sm font-bold">Table {stepper(table, setTable, 1, 99, "Table")}</label>}
           <Button size="sm" onClick={() => window.print()}><Printer size={15} /> Print</Button>
           {!sheet && <Button variant="outline" size="sm" onClick={download}><Download size={15} /> Download SVG</Button>}
         </div>
-        <p className="mt-3 break-all text-xs font-medium text-ink/45">Each code links to {url || "…"} with a signed table token. It cannot be edited to another table.</p>
+        <p className="mt-3 break-all text-xs font-medium text-ink/70">Each code links to {url || "…"} with a signed table token. It cannot be edited to another table.</p>
       </div>
 
       {origin && (sheet ? (

@@ -47,7 +47,7 @@ export default function Reservations() {
   return (
     <div className="p-4 sm:p-7">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Reservations</h1>
-      <p className="mt-1 max-w-2xl text-sm font-medium text-ink/60">Tables booked for the day. A booking holds a table but does not order any food; the guest orders and pays as usual when they arrive.</p>
+      <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Tables booked for the day. A booking holds a table but does not order any food; the guest orders and pays as usual when they arrive.</p>
       <input type="date" className={`${field} mt-4`} aria-label="Day" value={date} onChange={(e) => setDate(e.target.value)} />
 
       {err && <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p>}
@@ -67,11 +67,11 @@ export default function Reservations() {
           <li key={x.id} className={card}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <b className="text-lg">{clock(x.starts_at, tz)}</b>
-              <span className="min-w-0 flex-1"><b>{x.name}</b> <span className="text-xs font-semibold text-ink/55">party of {x.party_size} · {x.phone}{x.source === "public" ? " · online request" : ""}</span></span>
+              <span className="min-w-0 flex-1"><b>{x.name}</b> <span className="text-xs font-semibold text-ink/70">party of {x.party_size} · {x.phone}{x.source === "public" ? " · online request" : ""}</span></span>
               <span className="text-sm font-bold">{x.table ? `Table ${x.table.label}` : "No table yet"}</span>
               <span className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold ${TONE[x.status] ?? ""}`}>{x.status.replace("_", " ")}</span>
             </div>
-            {x.notes && <p className="mt-1 text-xs font-semibold text-ink/55">Note: {x.notes}</p>}
+            {x.notes && <p className="mt-1 text-xs font-semibold text-ink/70">Note: {x.notes}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {["requested", "confirmed"].includes(x.status) && (
                 <select className={`${field} !py-1.5`} aria-label={`Table for ${x.name}`} value={x.floor_table_id ?? ""} onChange={(e) => seat(x.id, e.target.value)}><option value="">No table</option>{tables.map((t) => <option key={t.id} value={t.id}>{t.label} (seats {t.capacity})</option>)}</select>
@@ -84,7 +84,7 @@ export default function Reservations() {
             </div>
           </li>
         ))}
-        {!rows.length && !err && <li className="py-8 text-center text-sm font-semibold text-ink/50">No bookings on this day.</li>}
+        {!rows.length && !err && <li className="py-8 text-center text-sm font-semibold text-ink/70">No bookings on this day.</li>}
       </ul>
     </div>
   );

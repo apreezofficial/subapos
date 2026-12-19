@@ -53,7 +53,7 @@ export default function ProductModal({
 
           {extras.length > 0 && (
             <>
-              <p className="mb-2 mt-5 text-sm font-bold text-ink/60">Additions:</p>
+              <p className="mb-2 mt-5 text-sm font-bold text-ink/75">Additions:</p>
               <div className="grid grid-cols-4 gap-2">
                 {extras.map((e) => {
                   const Icon = extraIcon[e.name] ?? Plus;
@@ -65,7 +65,7 @@ export default function ProductModal({
                         {on && <span className="pop absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] text-white"><Check size={11} strokeWidth={3} /></span>}
                       </span>
                       <span className="mt-1 block text-[11px] font-bold leading-tight">{e.name}</span>
-                      <span className="text-[11px] text-ink/50">+{ghs(e.price)}</span>
+                      <span className="text-[11px] text-ink/70">+{ghs(e.price)}</span>
                     </button>
                   );
                 })}
