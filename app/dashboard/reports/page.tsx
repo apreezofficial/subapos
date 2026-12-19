@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, ArrowDownToLine, ArrowUpFromLine, Printer, RefreshCw, ShieldCheck, Wallet } from "lucide-react";
 import { play } from "@/lib/sounds";
 import { useSession } from "@/components/SessionProvider";
+import { Button } from "@/components/ui/button";
 
 type Shift = { id: string; openedAt: number; floatMinor: number; cashSalesMinor: number; expectedMinor: number; moves: { type: "in" | "out"; amountMinor: number; reason: string; at: number }[] };
 type Closed = { id: string; openedAt: number; closedAt: number; floatMinor: number; countedMinor: number; varianceMinor: number };
@@ -35,15 +36,15 @@ export default function Reports() {
     play("success"); setF((p) => ({ ...p, float: "", amount: "", reason: "", counted: "", pin: "" })); void ok; load();
   }
 
-  const card = "nb bg-white p-5 !rounded-2xl";
+  const card = "nb bg-white p-5 !rounded-2xl"; // soft card from the shared theme
   const row = (l: string, v: string, strong = false) => <div className={`flex justify-between py-1 text-sm ${strong ? "font-extrabold" : "font-semibold text-ink/70"}`}><span>{l}</span><span>{v}</span></div>;
 
   return (
     <div className="p-4 sm:p-7">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <div className="mr-auto"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Shift &amp; reports</h1><p className="mt-1 text-sm font-medium text-ink/60">Open a shift to take cash. The X-report is a snapshot and never closes the shift.</p></div>
-        <button onClick={load} className="btn btn-white btn-sm"><RefreshCw size={14} /> Refresh</button>
-        <button onClick={() => window.print()} className="btn btn-green btn-sm"><Printer size={14} /> Print X-report</button>
+        <Button variant="outline" size="sm" onClick={load}><RefreshCw size={14} /> Refresh</Button>
+        <Button size="sm" onClick={() => window.print()}><Printer size={14} /> Print X-report</Button>
       </div>
       {err && <p className="pop mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold print:hidden"><AlertCircle size={15} /> {err}</p>}
 
@@ -55,7 +56,7 @@ export default function Reports() {
               <p className="text-sm font-medium text-ink/60">No shift is open, so cash sales are switched off. Count the drawer and enter the opening float.</p>
               <div className="mt-3 flex gap-2">
                 <input value={f.float} onChange={(e) => setF({ ...f, float: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Opening float (GH₵)" aria-label="Opening float" className="field !rounded-xl !py-2.5 text-sm" />
-                <button onClick={() => act({ action: "open", floatMinor: toMinor(f.float || "0") }, "open")} className="btn btn-green btn-sm">Open shift</button>
+                <Button size="sm" onClick={() => act({ action: "open", floatMinor: toMinor(f.float || "0") }, "open")}>Open shift</Button>
               </div>
             </div>
           ) : (
@@ -70,7 +71,7 @@ export default function Reports() {
                 </div>
                 <input value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Amount" aria-label="Cash movement amount" className="field !rounded-xl !py-2 text-sm" />
                 <input value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} placeholder="Reason" aria-label="Cash movement reason" className="field !rounded-xl !py-2 text-sm" />
-                <button onClick={() => act({ action: "movement", type: f.moveType, amountMinor: toMinor(f.amount || "0"), reason: f.reason }, "move")} className="btn btn-white btn-sm">Add</button>
+                <Button size="sm" variant="outline" onClick={() => act({ action: "movement", type: f.moveType, amountMinor: toMinor(f.amount || "0"), reason: f.reason }, "move")}>Add</Button>
               </div>
               {shift.moves.length > 0 && <ul className="mt-2 space-y-0.5 text-xs font-semibold text-ink/60">{shift.moves.map((m, i) => <li key={i}>{m.type === "in" ? "+" : "−"} {g(m.amountMinor)} · {m.reason}</li>)}</ul>}
 
@@ -78,7 +79,7 @@ export default function Reports() {
               <div className="mt-2 grid grid-cols-[1fr_1fr_auto] gap-2">
                 <input value={f.counted} onChange={(e) => setF({ ...f, counted: e.target.value.replace(/[^\d.]/g, "") })} inputMode="decimal" placeholder="Counted cash" aria-label="Counted cash" className="field !rounded-xl !py-2 text-sm" />
                 <input type="password" value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value })} placeholder="Manager PIN" aria-label="Manager PIN" className="field !rounded-xl !py-2 text-sm" />
-                <button onClick={() => act({ action: "close", countedMinor: toMinor(f.counted || "0"), pin: f.pin }, "close")} className="btn btn-ink btn-sm"><ShieldCheck size={13} /> Close</button>
+                <Button size="sm" variant="secondary" onClick={() => act({ action: "close", countedMinor: toMinor(f.counted || "0"), pin: f.pin }, "close")} ><ShieldCheck size={13} /> Close</Button>
               </div>
             </div>
           )}
