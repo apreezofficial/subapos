@@ -10,12 +10,14 @@ import { Card } from "@/components/ui/card";
 const W = 1000, H = 640, SNAP = 10;
 const DRAFT = "pasta.floor.draft";
 
+const TABLE_TEXT: Record<string, string> = { available: "Free", occupied: "Taken", cleaning: "Being cleaned", reserved: "Booked", unavailable: "Not in use" };
+const TILE_BUTTONS: [TableState, string][] = [["available", "Free"], ["occupied", "Taken"], ["cleaning", "Being cleaned"]];
 const STATES: { id: TableState; label: string; tone: string }[] = [
-  { id: "available", label: "Available", tone: "bg-white" },
-  { id: "reserved", label: "Reserved", tone: "bg-lilac" },
-  { id: "occupied", label: "Occupied", tone: "bg-tangerine/70" },
-  { id: "cleaning", label: "Cleaning", tone: "bg-sky" },
-  { id: "unavailable", label: "Unavailable", tone: "bg-neutral-200" },
+  { id: "available", label: "Free", tone: "bg-white" },
+  { id: "reserved", label: "Booked", tone: "bg-lilac" },
+  { id: "occupied", label: "Taken", tone: "bg-tangerine/70" },
+  { id: "cleaning", label: "Being cleaned", tone: "bg-sky" },
+  { id: "unavailable", label: "Not in use", tone: "bg-neutral-200" },
 ];
 const DECOR_KINDS: { id: Decor["kind"]; label: string; tone: string; w: number; h: number }[] = [
   { id: "bar", label: "Bar", tone: "bg-tangerine/40", w: 260, h: 80 },
@@ -60,6 +62,9 @@ export default function Tables() {
   const [sel, setSel] = useState<Sel>(null);
   const [saving, setSaving] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
+  const [count, setCount] = useState("");
+  const [seats, setSeats] = useState("4");
+  const [showLayout, setShowLayout] = useState(false);
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const editing = draft !== null;
@@ -88,6 +93,7 @@ export default function Tables() {
   }, [draft, live]);
 
   function startEdit() {
+    setShowLayout(true);
     let saved: Plan | null = null;
     try { saved = JSON.parse(localStorage.getItem(DRAFT) ?? "null"); } catch { /* corrupt draft */ }
     setRestored(!!saved); setDraft(saved ?? structuredClone(live)); setSel(null); setPop(null); setMsg("");
@@ -186,14 +192,36 @@ export default function Tables() {
   const cx = (v: number) => `${v / (W / 100)}%`, cy = (v: number) => `${v / (H / 100)}%`;
   const fs = (w: number, h: number) => `${(Math.min(w, h) * 0.34) / 10}cqw`;
 
+  /** Numbers the tables 1 to N for the restaurant. Existing tables keep their status and seats; tables above N must be free. */
+  async function setUpTables() {
+    const n = Number(count);
+    if (!Number.isInteger(n) || n < 1 || n > 200) return setMsg("Type how many tables you have, from 1 to 200.");
+    const byLabel = new Map(live.tables.map((t) => [t.label, t]));
+    const above = live.tables.filter((t) => !(Number(t.label) >= 1 && Number(t.label) <= n));
+    if (above.some((t) => t.state && t.state !== "available")) return setMsg("Some tables above that number are in use. Mark them Free first, then lower the count.");
+    const tables = [];
+    for (let i = 1; i <= n; i++) {
+      const old = byLabel.get(String(i));
+      tables.push({ id: old?.id, label: String(i), zone: old?.zone ?? "Main", capacity: old?.capacity ?? Number(seats), x: 40 + ((i - 1) % 6) * 150, y: 40 + Math.floor((i - 1) / 6) * 150, w: old?.w ?? 100, h: old?.h ?? 100, shape: old?.shape ?? "square" });
+    }
+    setSaving(true); setMsg("");
+    const r = await fetch("/api/floor", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tables, decor: live.decor }) });
+    const d = await r.json().catch(() => ({}));
+    setSaving(false);
+    if (!r.ok) { play("error"); return setMsg(d.error ?? "Could not save your tables."); }
+    play("success"); setCount("");
+    setLive({ tables: place(d.tables ?? []), decor: d.decor ?? [] });
+  }
+
   return (
     <div className="p-4 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Tables</h1>
-          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">{editing ? "Drag tables and areas to match your restaurant. Drag the corner dot to resize. Nothing changes for staff until you save." : "Your table layout with live table states. A table turns occupied when a dine-in order is paid, and moves to cleaning when it is collected."}</p>
+          <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">{editing ? "Drag the tables to where they really are. Nothing changes for staff until you save." : "Tap a table's button to mark it Free, Taken or Being cleaned."}</p>
         </div>
-        {canEdit && !editing && <button onClick={startEdit} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Pencil size={15} /> {hasDraft ? "Continue editing" : "Edit table layout"}</button>}
+        {canEdit && !editing && showLayout && <button onClick={startEdit} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Pencil size={15} /> {hasDraft ? "Continue editing" : "Edit table layout"}</button>}
+        {!editing && !showLayout && live.tables.length > 0 && <button onClick={() => setShowLayout(true)} className="rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-extrabold">Show the room layout (optional)</button>}
         {editing && (
           <div className="flex gap-2">
             <button onClick={discard} disabled={saving} className="rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-extrabold">Discard</button>
@@ -202,6 +230,23 @@ export default function Tables() {
         )}
       </div>
 
+      {canEdit && !editing && (
+        <Card className="mt-4 gap-3 p-4 sm:p-5">
+          <p className="text-base font-extrabold">How many tables do you have?</p>
+          <p className="text-sm font-medium text-ink/75">Type the number. We number them 1, 2, 3 and so on. You can change this later.</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1 text-xs font-extrabold">Number of tables
+              <Input inputMode="numeric" placeholder="e.g. 12" value={count} onChange={(e) => setCount(e.target.value.replace(/\D/g, ""))} className="h-11 w-36 text-base" />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-extrabold">Seats per new table
+              <select value={seats} onChange={(e) => setSeats(e.target.value)} className="field h-11 w-36">
+                {["2", "4", "6", "8"].map((v) => <option key={v} value={v}>{v} people</option>)}
+              </select>
+            </label>
+            <button onClick={setUpTables} disabled={saving || !count} className="h-11 rounded-2xl border-2 border-ink bg-forest px-5 text-sm font-extrabold text-white disabled:opacity-50">{saving ? "Saving…" : "Set up my tables"}</button>
+          </div>
+        </Card>
+      )}
       {editing && <p className="mt-2 text-[11px] font-bold text-ink/70">Drafts save automatically on this device.{restored && " Draft restored."}</p>}
       {!editing && (
         <div className="mt-4 flex flex-wrap gap-2">
@@ -219,6 +264,27 @@ export default function Tables() {
         </div>
       )}
 
+      {!editing && !showLayout && live.tables.length > 0 && (
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {[...live.tables].sort((a, b) => Number(a.label) - Number(b.label)).map((t) => {
+            const now = t.state ?? "available";
+            return (
+              <Card key={t.key} className="gap-3 p-4">
+                <div className="flex items-baseline justify-between">
+                  <p className="text-2xl font-extrabold">Table {t.label}</p>
+                  <span className="text-sm font-semibold text-ink/70">{t.capacity} people</span>
+                </div>
+                <p className="text-sm font-extrabold">{TABLE_TEXT[now] ?? now}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {TILE_BUTTONS.map(([st, label]) => (
+                    <button key={st} onClick={() => setState(t, st)} disabled={now === st} className="rounded-xl border-2 border-ink px-2 py-2 text-xs font-extrabold transition hover:bg-cream disabled:bg-ink disabled:text-white">{label}</button>
+                  ))}
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
       {loaded && !editing && live.tables.length === 0 && live.decor.length === 0 && (
         <Card className="mt-6 px-6 py-10 text-center p-4">
           <p className="text-lg font-extrabold">No tables yet</p>
@@ -227,7 +293,7 @@ export default function Tables() {
         </Card>
       )}
 
-      {(editing || live.tables.length > 0 || live.decor.length > 0) && (
+      {showLayout && (editing || live.tables.length > 0 || live.decor.length > 0) && (
         <div className="mt-4 overflow-hidden rounded-3xl border-2 border-ink bg-white" style={{ containerType: "inline-size" }}>
           <div
             ref={canvas} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerDown={() => { setSel(null); setPop(null); }}

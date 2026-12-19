@@ -43,7 +43,7 @@ export default function Reports() {
   return (
     <div className="p-4 sm:p-7">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <div className="mr-auto"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Cash drawer &amp; daily sales</h1><p className="mt-1 text-sm font-medium text-ink/75">Open a shift to take cash. The daily sales summary is a snapshot and never closes the shift.</p></div>
+        <div className="mr-auto"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Cash drawer &amp; daily sales</h1><p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">A shift is one work session at the till: from when you start to when you finish. Start the drawer with some cash in it, take cash during the shift, and count it again at the end.</p></div>
         <Button variant="outline" size="sm" onClick={load}><RefreshCw size={14} /> Refresh</Button>
         <Button size="sm" onClick={() => window.print()}><Printer size={14} /> Print daily sales summary</Button>
       </div>
@@ -52,6 +52,7 @@ export default function Reports() {
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <section id="shift" className={`${card} print:hidden ${readOnly ? "hidden" : ""}`}>
           <h2 className="flex items-center gap-2 font-extrabold"><Wallet size={17} /> Cash drawer</h2>
+          <p className="mt-1 text-sm font-medium text-ink/75">Money in the till for your shift.</p>
           {!shift ? (
             <div className="mt-3">
               <p className="text-sm font-medium text-ink/75">No shift is open, so cash sales are switched off. Count the drawer and enter the opening float.</p>
