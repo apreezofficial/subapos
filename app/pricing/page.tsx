@@ -20,7 +20,7 @@ export default function Pricing() {
           <Reveal><h2 className="text-center text-3xl font-extrabold tracking-tight sm:text-4xl">What&apos;s included</h2></Reveal>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {included.map((x) => (
-              <li key={x} className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-white px-4 py-3 text-sm font-bold">
+              <li key={x} className="flex items-center gap-3 rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm font-bold">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-leaf"><Check size={14} strokeWidth={3} /></span>{x}
               </li>
             ))}

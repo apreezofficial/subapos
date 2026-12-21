@@ -12,8 +12,8 @@ type Cat = { id: number; name: string };
 type Exp = { id: number; description: string; amount_minor: number; incurred_on: string; status: string; paid_at: string | null; paid_method: string | null; decision_note: string | null; attachment_url: string | null; category?: { name: string }; supplier?: { name: string } | null; created_by: number | null };
 type Sum = { approved_minor: number; unpaid_minor: number; paid_minor: number; pending_count: number; cash_flow: { sales_minor: number; expenses_paid_minor: number; net_minor: number } };
 
-const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
-const card = "rounded-2xl border-2 border-ink bg-white p-4";
+const field = "rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
+const card = "rounded-2xl border border-ink/15 bg-white p-4";
 const TONE: Record<string, string> = { pending: "bg-sun/60", approved: "bg-forest/20", rejected: "bg-blush" };
 
 /** Bills and running costs: record, approve, mark paid, and export for the accountant. */
@@ -85,7 +85,7 @@ export default function Expenses() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="min-w-0 flex-1"><b>{x.description}</b> <span className="text-xs font-semibold text-ink/70">{x.category?.name} · {x.incurred_on.slice(0, 10)}{x.supplier ? ` · ${x.supplier.name}` : ""}</span></span>
               <b className="text-lg">{ghs(x.amount_minor)}</b>
-              <span className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold capitalize ${TONE[x.status] ?? ""}`}>{x.status}</span>
+              <span className={`rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-extrabold capitalize ${TONE[x.status] ?? ""}`}>{x.status}</span>
               {x.paid_at && <span className="text-xs font-extrabold text-forest">Paid ({x.paid_method})</span>}
             </div>
             {x.decision_note && <p className="mt-1 text-xs font-semibold text-ink/70">Note: {x.decision_note}</p>}

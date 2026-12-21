@@ -13,8 +13,8 @@ type Hours = Record<string, Win[] | Record<string, Win[]>>;
 type Ordering = { spin_enabled?: boolean; orders_paused: boolean; opening_hours: Hours | null; timezone: string; prep_minutes: number; max_active_orders: number | null; reservations_enabled: boolean; reservation_lead_minutes: number; reservation_max_days: number; reservation_minutes: number; cancellation_policy: string | null; state: { open: boolean; reason: string | null }; open_now: boolean };
 type Tax = { id: number; name: string; rate_bps: number; inclusive: boolean; effective_from: string; effective_to: string | null };
 
-const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
-const card = "rounded-2xl border-2 border-ink bg-white p-4";
+const field = "rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
+const card = "rounded-2xl border border-ink/15 bg-white p-4";
 const DAYS: [string, string][] = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"]];
 const WHY: Record<string, string> = { suspended: "Your account is suspended.", paused: "Online ordering is paused.", closed: "Outside opening hours.", busy: "The kitchen is at its busy limit." };
 

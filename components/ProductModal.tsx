@@ -79,7 +79,7 @@ export default function ProductModal({
               <span key={qty} className="pop font-extrabold">{qty}</span>
               <button data-sound="off" onClick={() => { play("tick"); setQty((q) => q + 1); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition active:scale-90"><Plus size={16} /></button>
             </div>
-            <button data-sound="off" onClick={add} className="mt-3 w-full rounded-full bg-ink py-4 font-bold text-white transition hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0">
+            <button data-sound="off" onClick={add} className="mt-3 w-full rounded-full bg-ink py-4 font-bold text-white transition  hover:shadow-xl">
               Add to order · {ghs(total)}
             </button>
           </div>

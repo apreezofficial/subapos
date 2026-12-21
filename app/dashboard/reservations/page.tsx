@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input";
 type Tbl = { id: number; label: string; capacity: number };
 type Res = { id: number; name: string; phone: string; party_size: number; starts_at: string; ends_at: string; status: string; notes: string | null; source: string; floor_table_id: number | null; table?: Tbl | null };
 
-const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
-const card = "rounded-2xl border-2 border-ink bg-white p-4";
+const field = "rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
+const card = "rounded-2xl border border-ink/15 bg-white p-4";
 const TONE: Record<string, string> = { requested: "bg-sun/60", confirmed: "bg-forest/20", arrived: "bg-leaf/40", completed: "bg-ink/10", cancelled: "bg-blush", no_show: "bg-blush" };
 // The server reads a typed time as the restaurant's local time, and times come back as exact instants shown in that zone.
 const clock = (iso: string, tz: string) => new Date(iso).toLocaleTimeString("en-GH", { hour: "2-digit", minute: "2-digit", timeZone: tz });
@@ -69,7 +69,7 @@ export default function Reservations() {
               <b className="text-lg">{clock(x.starts_at, tz)}</b>
               <span className="min-w-0 flex-1"><b>{x.name}</b> <span className="text-xs font-semibold text-ink/70">party of {x.party_size} · {x.phone}{x.source === "public" ? " · online request" : ""}</span></span>
               <span className="text-sm font-bold">{x.table ? `Table ${x.table.label}` : "No table yet"}</span>
-              <span className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold ${TONE[x.status] ?? ""}`}>{x.status.replace("_", " ")}</span>
+              <span className={`rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-extrabold ${TONE[x.status] ?? ""}`}>{x.status.replace("_", " ")}</span>
             </div>
             {x.notes && <p className="mt-1 text-xs font-semibold text-ink/70">Note: {x.notes}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-2">

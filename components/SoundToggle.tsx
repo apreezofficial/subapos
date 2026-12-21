@@ -11,7 +11,7 @@ export default function SoundToggle({ className = "" }: { className?: string }) 
       aria-label={muted ? "Turn sounds on" : "Turn sounds off"}
       title={muted ? "Sounds off" : "Sounds on"}
       onClick={() => { setMuted(!muted); if (muted) setTimeout(() => play("pop"), 30); }}
-      className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-white transition hover:-translate-y-0.5 ${className}`}
+      className={`flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-white transition  ${className}`}
     >
       {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
     </button>

@@ -113,7 +113,7 @@ export default function BarcodeScanner({ onScan, onClose }: Props) {
           <button data-sound="off" onClick={onClose} aria-label="Close scanner" className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100"><X size={16} /></button>
         </div>
 
-        <div className="relative mx-5 mt-3 aspect-[4/3] overflow-hidden rounded-2xl border-2 border-ink bg-night">
+        <div className="relative mx-5 mt-3 aspect-[4/3] overflow-hidden rounded-2xl border border-ink/15 bg-night">
           <video ref={video} muted playsInline className="h-full w-full object-cover" aria-label="Camera preview" />
           {ready && (
             <>
@@ -126,7 +126,7 @@ export default function BarcodeScanner({ onScan, onClose }: Props) {
         </div>
 
         <div className="px-5 pt-3">
-          <p aria-live="polite" className={`flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-ink px-3 py-2 text-sm font-extrabold ${result ? (result.ok ? "pop bg-mint" : "pop bg-blush") : "bg-cream text-ink/75"}`} key={result?.n ?? "idle"}>
+          <p aria-live="polite" className={`flex min-h-[44px] items-center gap-2 rounded-xl border border-ink/15 px-3 py-2 text-sm font-extrabold ${result ? (result.ok ? "pop bg-mint" : "pop bg-blush") : "bg-cream text-ink/75"}`} key={result?.n ?? "idle"}>
             {result ? <>{result.ok ? <Check size={16} strokeWidth={3} /> : <X size={16} strokeWidth={3} />}{result.label}</> : "Point the camera at a barcode. Each scan is added to the order."}
           </p>
         </div>

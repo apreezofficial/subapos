@@ -58,7 +58,7 @@ export default function Payments() {
           <div key={l} className={`nb ${bg} px-4 py-3 !rounded-2xl`}><p className="text-[11px] font-bold text-ink/75">{l}</p><p className="text-xl font-extrabold">{v}</p><p className="text-[10px] font-semibold text-ink/70">{s}</p></div>
         ))}
       </div>
-      {msg && <p className={`pop mt-4 flex items-center gap-2 rounded-xl border-2 border-ink px-3 py-2 text-sm font-bold ${msg.ok ? "bg-mint" : "bg-blush"}`}>{msg.ok ? <Check size={15} /> : <AlertCircle size={15} />} {msg.text}</p>}
+      {msg && <p className={`pop mt-4 flex items-center gap-2 rounded-xl border border-ink/15 px-3 py-2 text-sm font-bold ${msg.ok ? "bg-mint" : "bg-blush"}`}>{msg.ok ? <Check size={15} /> : <AlertCircle size={15} />} {msg.text}</p>}
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <section className={card}>
@@ -66,7 +66,7 @@ export default function Payments() {
           {!d.exceptions.length && <p className="mt-3 text-sm font-semibold text-ink/70">No exceptions. Mismatched, late or duplicate payments land here.</p>}
           <div className="mt-3 space-y-2.5">
             {d.exceptions.map((e) => (
-              <div key={e.id} className={`rounded-xl border-2 border-ink p-3 ${e.resolved ? "bg-cream/60 opacity-60" : "bg-blush/50"}`}>
+              <div key={e.id} className={`rounded-xl border border-ink/15 p-3 ${e.resolved ? "bg-cream/60 opacity-60" : "bg-blush/50"}`}>
                 <p className="text-xs font-extrabold uppercase tracking-wider">{e.type.replaceAll("_", " ")} · {e.txnId}</p>
                 <p className="mt-0.5 text-sm font-medium">{e.detail}</p>
                 {!e.resolved && !readOnly && (

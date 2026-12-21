@@ -220,12 +220,12 @@ export default function Tables() {
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Tables</h1>
           <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">{editing ? "Drag the tables to where they really are. Nothing changes for staff until you save." : "Tap a table's button to mark it Free, Taken or Being cleaned."}</p>
         </div>
-        {canEdit && !editing && showLayout && <button onClick={startEdit} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Pencil size={15} /> {hasDraft ? "Continue editing" : "Edit table layout"}</button>}
-        {!editing && !showLayout && live.tables.length > 0 && <button onClick={() => setShowLayout(true)} className="rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-extrabold">Show the room layout (optional)</button>}
+        {canEdit && !editing && showLayout && <button onClick={startEdit} className="flex items-center gap-2 rounded-2xl border border-ink/15 bg-butter px-4 py-2.5 text-sm font-extrabold transition "><Pencil size={15} /> {hasDraft ? "Continue editing" : "Edit table layout"}</button>}
+        {!editing && !showLayout && live.tables.length > 0 && <button onClick={() => setShowLayout(true)} className="rounded-2xl border border-ink/15 bg-white px-4 py-2.5 text-sm font-extrabold">Show the room layout (optional)</button>}
         {editing && (
           <div className="flex gap-2">
-            <button onClick={discard} disabled={saving} className="rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-extrabold">Discard</button>
-            <button onClick={save} disabled={saving} className="rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] disabled:opacity-60">{saving ? "Saving…" : "Save table layout"}</button>
+            <button onClick={discard} disabled={saving} className="rounded-2xl border border-ink/15 bg-white px-4 py-2.5 text-sm font-extrabold">Discard</button>
+            <button onClick={save} disabled={saving} className="rounded-2xl border border-ink/15 bg-butter px-4 py-2.5 text-sm font-extrabold disabled:opacity-60">{saving ? "Saving…" : "Save table layout"}</button>
           </div>
         )}
       </div>
@@ -243,24 +243,24 @@ export default function Tables() {
                 {["2", "4", "6", "8"].map((v) => <option key={v} value={v}>{v} people</option>)}
               </select>
             </label>
-            <button onClick={setUpTables} disabled={saving || !count} className="h-11 rounded-2xl border-2 border-ink bg-forest px-5 text-sm font-extrabold text-white disabled:opacity-50">{saving ? "Saving…" : "Set up my tables"}</button>
+            <button onClick={setUpTables} disabled={saving || !count} className="h-11 rounded-2xl border border-ink/15 bg-forest px-5 text-sm font-extrabold text-white disabled:opacity-50">{saving ? "Saving…" : "Set up my tables"}</button>
           </div>
         </Card>
       )}
       {editing && <p className="mt-2 text-[11px] font-bold text-ink/70">Drafts save automatically on this device.{restored && " Draft restored."}</p>}
       {!editing && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {STATES.map((s) => <span key={s.id} className={`flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1 text-[11px] font-extrabold ${s.tone}`}>{s.label} · {live.tables.filter((t) => t.state === s.id).length}</span>)}
+          {STATES.map((s) => <span key={s.id} className={`flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1 text-[11px] font-extrabold ${s.tone}`}>{s.label} · {live.tables.filter((t) => t.state === s.id).length}</span>)}
         </div>
       )}
-      {msg && <p className="pop mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {msg}</p>}
+      {msg && <p className="pop mt-4 flex items-center gap-2 rounded-xl border border-ink/15 bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {msg}</p>}
 
       {editing && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Add table</span>
-          {([["square", "Square"], ["round", "Round"], ["wide", "Long"]] as const).map(([s, l]) => <button key={s} onClick={() => addTable(s)} className="flex items-center gap-1 rounded-xl border-2 border-ink bg-white px-3 py-1.5 text-xs font-extrabold hover:bg-cream"><Plus size={13} /> {l}</button>)}
+          {([["square", "Square"], ["round", "Round"], ["wide", "Long"]] as const).map(([s, l]) => <button key={s} onClick={() => addTable(s)} className="flex items-center gap-1 rounded-xl border border-ink/15 bg-white px-3 py-1.5 text-xs font-extrabold hover:bg-cream"><Plus size={13} /> {l}</button>)}
           <span className="ml-2 text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Add area</span>
-          {DECOR_KINDS.map((k) => <button key={k.id} onClick={() => addDecor(k.id)} className="rounded-xl border-2 border-ink bg-white px-2.5 py-1.5 text-xs font-extrabold hover:bg-cream">{k.label}</button>)}
+          {DECOR_KINDS.map((k) => <button key={k.id} onClick={() => addDecor(k.id)} className="rounded-xl border border-ink/15 bg-white px-2.5 py-1.5 text-xs font-extrabold hover:bg-cream">{k.label}</button>)}
         </div>
       )}
 
@@ -277,7 +277,7 @@ export default function Tables() {
                 <p className="text-sm font-extrabold">{TABLE_TEXT[now] ?? now}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {TILE_BUTTONS.map(([st, label]) => (
-                    <button key={st} onClick={() => setState(t, st)} disabled={now === st} className="rounded-xl border-2 border-ink px-2 py-2 text-xs font-extrabold transition hover:bg-cream disabled:bg-ink disabled:text-white">{label}</button>
+                    <button key={st} onClick={() => setState(t, st)} disabled={now === st} className="rounded-xl border border-ink/15 px-2 py-2 text-xs font-extrabold transition hover:bg-cream disabled:bg-ink disabled:text-white">{label}</button>
                   ))}
                 </div>
               </Card>
@@ -289,12 +289,12 @@ export default function Tables() {
         <Card className="mt-6 px-6 py-10 text-center p-4">
           <p className="text-lg font-extrabold">No tables yet</p>
           <p className="mx-auto mt-1 max-w-sm text-sm font-medium text-ink/75">{canEdit ? "Draw your restaurant: add tables, a bar, the kitchen and the entrance, and place them where they really are." : "Ask a manager to draw the table layout."}</p>
-          {canEdit && <button onClick={startEdit} className="mt-4 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]">Draw the table layout</button>}
+          {canEdit && <button onClick={startEdit} className="mt-4 rounded-2xl border border-ink/15 bg-butter px-4 py-2.5 text-sm font-extrabold">Draw the table layout</button>}
         </Card>
       )}
 
       {showLayout && (editing || live.tables.length > 0 || live.decor.length > 0) && (
-        <div className="mt-4 overflow-hidden rounded-3xl border-2 border-ink bg-white" style={{ containerType: "inline-size" }}>
+        <div className="mt-4 overflow-hidden rounded-3xl border border-ink/15 bg-white" style={{ containerType: "inline-size" }}>
           <div
             ref={canvas} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerDown={() => { setSel(null); setPop(null); }}
             className="relative w-full select-none"
@@ -307,7 +307,7 @@ export default function Tables() {
                   className={`absolute flex items-center justify-center rounded-lg border-2 ${d.kind === "label" ? "border-dashed border-ink/30" : "border-ink/70"} ${decorTone(d.kind)} ${editing ? "cursor-move" : ""} ${on ? "ring-2 ring-forest" : ""}`}
                   style={{ left: cx(d.x), top: cy(d.y), width: cx(d.w), height: cy(d.h), touchAction: "none" }}>
                   {d.kind !== "wall" && <span className="truncate px-1 font-extrabold uppercase tracking-wide text-ink/70" style={{ fontSize: "1.6cqw" }}>{d.label}</span>}
-                  {editing && on && <span onPointerDown={(e) => down(e, { kind: "decor", key: d.id }, "resize")} className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize rounded-full border-2 border-ink bg-sun" />}
+                  {editing && on && <span onPointerDown={(e) => down(e, { kind: "decor", key: d.id }, "resize")} className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize rounded-full border border-ink/15 bg-sun" />}
                 </div>
               );
             })}
@@ -321,14 +321,14 @@ export default function Tables() {
                     onPointerDown={editing ? (e) => down(e, { kind: "table", key: t.key }, "move") : (e) => e.stopPropagation()}
                     onClick={!editing ? () => setPop(pop === t.key ? null : t.key) : undefined}
                     aria-label={`Table ${t.label}${t.state ? `, ${t.state}` : ""}`}
-                    className={`flex h-full w-full flex-col items-center justify-center border-2 border-ink text-center leading-none transition ${t.shape === "round" ? "rounded-full" : "rounded-2xl"} ${editing ? "cursor-move bg-white" : st.tone} ${on ? "ring-2 ring-forest ring-offset-1" : ""} ${editing && dupLabel(t) ? "!bg-blush" : ""}`}
+                    className={`flex h-full w-full flex-col items-center justify-center border border-ink/15 text-center leading-none transition ${t.shape === "round" ? "rounded-full" : "rounded-2xl"} ${editing ? "cursor-move bg-white" : st.tone} ${on ? "ring-2 ring-forest ring-offset-1" : ""} ${editing && dupLabel(t) ? "!bg-blush" : ""}`}
                     style={{ touchAction: "none", fontSize: fs(t.w, t.h) }}>
                     <span className="font-extrabold">{t.label}</span>
                     <span className="mt-[0.2em] flex items-center gap-[0.2em] font-bold text-ink/70" style={{ fontSize: "0.5em" }}><Users style={{ width: "1em", height: "1em" }} /> {t.capacity}</span>
                   </button>
-                  {editing && on && <span onPointerDown={(e) => down(e, { kind: "table", key: t.key }, "resize")} className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize rounded-full border-2 border-ink bg-sun" />}
+                  {editing && on && <span onPointerDown={(e) => down(e, { kind: "table", key: t.key }, "resize")} className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize rounded-full border border-ink/15 bg-sun" />}
                   {!editing && pop === t.key && t.id && (
-                    <div onPointerDown={(e) => e.stopPropagation()} className="pop absolute left-1/2 top-full z-30 mt-1 grid w-32 -translate-x-1/2 gap-1 rounded-xl border-2 border-ink bg-white p-1.5 shadow-[3px_3px_0_#0b130f]" style={{ fontSize: "12px" }}>
+                    <div onPointerDown={(e) => e.stopPropagation()} className="pop absolute left-1/2 top-full z-30 mt-1 grid w-32 -translate-x-1/2 gap-1 rounded-xl border border-ink/15 bg-white p-1.5" style={{ fontSize: "12px" }}>
                       {STATES.filter((s) => s.id !== t.state).map((s) => <button key={s.id} data-sound="off" onClick={() => setState(t, s.id)} className={`rounded-lg px-2 py-1.5 text-left text-xs font-extrabold hover:brightness-95 ${s.tone}`}>{s.label}</button>)}
                     </div>
                   )}
@@ -350,8 +350,8 @@ export default function Tables() {
                 <label className="block"><span className="text-xs font-extrabold">Seats</span><Input value={selTable.capacity} inputMode="numeric" onChange={(e) => patchTable(selTable.key, { capacity: clamp(Number(e.target.value.replace(/\D/g, "")) || 1, 1, 60) })} className="mt-1 !rounded-xl !py-2 text-sm" /></label>
                 <label className="block"><span className="text-xs font-extrabold">Shape</span><select value={selTable.shape} onChange={(e) => { const shape = e.target.value as TableShape; patchTable(selTable.key, { shape, ...shapeOf(shape, Math.min(selTable.w, selTable.h)) }); }} className="field mt-1 !rounded-xl !py-2 text-sm"><option value="square">Square</option><option value="round">Round</option><option value="wide">Long</option></select></label>
                 <div className="flex items-end gap-2">
-                  <button onClick={duplicate} className="flex items-center gap-1 rounded-xl border-2 border-ink px-3 py-2 text-xs font-extrabold hover:bg-cream"><Copy size={13} /> Copy</button>
-                  <button onClick={remove} className="flex items-center gap-1 rounded-xl border-2 border-ink px-3 py-2 text-xs font-extrabold hover:bg-blush"><Trash2 size={13} /> Delete</button>
+                  <button onClick={duplicate} className="flex items-center gap-1 rounded-xl border border-ink/15 px-3 py-2 text-xs font-extrabold hover:bg-cream"><Copy size={13} /> Copy</button>
+                  <button onClick={remove} className="flex items-center gap-1 rounded-xl border border-ink/15 px-3 py-2 text-xs font-extrabold hover:bg-blush"><Trash2 size={13} /> Delete</button>
                 </div>
               </div>
               {selTable.state && selTable.state !== "available" && <p className="mt-2 text-[11px] font-bold text-ink/70">This table is {selTable.state} right now, so it can be moved or renamed but not deleted until it is free.</p>}
@@ -362,8 +362,8 @@ export default function Tables() {
               <label className="block"><span className="text-xs font-extrabold">Type</span><select value={selDecor.kind} onChange={(e) => patchDecor(selDecor.id, { kind: e.target.value as Decor["kind"] })} className="field mt-1 !rounded-xl !py-2 text-sm">{DECOR_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>
               <label className="block"><span className="text-xs font-extrabold">Text on it</span><Input value={selDecor.label} onChange={(e) => patchDecor(selDecor.id, { label: e.target.value.slice(0, 40) })} className="mt-1 !rounded-xl !py-2 text-sm" /></label>
               <div className="flex items-end gap-2 sm:col-span-2">
-                <button onClick={duplicate} className="flex items-center gap-1 rounded-xl border-2 border-ink px-3 py-2 text-xs font-extrabold hover:bg-cream"><Copy size={13} /> Copy</button>
-                <button onClick={remove} className="flex items-center gap-1 rounded-xl border-2 border-ink px-3 py-2 text-xs font-extrabold hover:bg-blush"><Trash2 size={13} /> Delete</button>
+                <button onClick={duplicate} className="flex items-center gap-1 rounded-xl border border-ink/15 px-3 py-2 text-xs font-extrabold hover:bg-cream"><Copy size={13} /> Copy</button>
+                <button onClick={remove} className="flex items-center gap-1 rounded-xl border border-ink/15 px-3 py-2 text-xs font-extrabold hover:bg-blush"><Trash2 size={13} /> Delete</button>
               </div>
             </div>
           )}

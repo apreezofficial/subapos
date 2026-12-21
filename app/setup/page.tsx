@@ -113,8 +113,8 @@ export default function Setup() {
               <div className="space-y-4">
                 <h1 className="text-3xl font-extrabold tracking-tight">What type of business?</h1>
                 {TYPES.map((t) => (
-                  <button key={t.id} onClick={() => setType(t.id)} className={`nb flex w-full items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 ${type === t.id ? `${t.bg} shadow-[5px_5px_0_#0b130f]` : "bg-white"}`}>
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-ink bg-white"><t.icon size={26} /></span>
+                  <button key={t.id} onClick={() => setType(t.id)} className={`nb flex w-full items-center gap-4 p-5 text-left transition  ${type === t.id ? `${t.bg}` : "bg-white"}`}>
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-ink/15 bg-white"><t.icon size={26} /></span>
                     <span className="flex-1"><b className="block text-lg">{t.label}</b><span className="text-sm font-medium text-ink/75">{t.sub}</span></span>
                     {type === t.id && <span className="pop flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white"><Check size={16} strokeWidth={3} /></span>}
                   </button>
@@ -148,7 +148,7 @@ export default function Setup() {
                 <div>
                   <p className="mb-2 text-sm font-bold">Logo</p>
                   <label className="nb flex cursor-pointer items-center gap-4 border-dashed bg-white p-4 transition hover:bg-butter">
-                    <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink text-2xl font-extrabold text-white" style={{ background: color }}>
+                    <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-ink/15 text-2xl font-extrabold text-white" style={{ background: color }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : (name[0]?.toUpperCase() ?? "S")}
                     </span>
@@ -160,14 +160,14 @@ export default function Setup() {
                   <p className="mb-2 text-sm font-bold">Primary colour</p>
                   <div className="flex gap-3">
                     {COLORS.map((c) => (
-                      <button key={c} onClick={() => setColor(c)} aria-label={c} className={`h-11 w-11 rounded-2xl border-2 border-ink transition hover:scale-110 ${color === c ? "scale-110 ring-4 ring-sun" : ""}`} style={{ background: c }} />
+                      <button key={c} onClick={() => setColor(c)} aria-label={c} className={`h-11 w-11 rounded-2xl border border-ink/15 transition hover:scale-110 ${color === c ? "scale-110 ring-4 ring-sun" : ""}`} style={{ background: c }} />
                     ))}
                   </div>
                 </div>
                 <Card className="p-4">
                   <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Preview</p>
                   <div className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border-2 border-ink font-extrabold text-white" style={{ background: color }}>
+                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-ink/15 font-extrabold text-white" style={{ background: color }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : (name[0]?.toUpperCase() ?? "S")}
                     </span>
@@ -185,7 +185,7 @@ export default function Setup() {
                   [true, "Use the sample menu", "9 Ghanaian favourites with photos and prices. Edit anytime."],
                   [false, "Start with an empty menu", "Add your own dishes from the dashboard."],
                 ].map(([v, t, s]) => (
-                  <button key={String(t)} onClick={() => setSample(v as boolean)} className={`nb flex w-full items-center gap-4 p-5 text-left transition hover:-translate-y-0.5 ${sample === v ? "bg-mint shadow-[5px_5px_0_#0b130f]" : "bg-white"}`}>
+                  <button key={String(t)} onClick={() => setSample(v as boolean)} className={`nb flex w-full items-center gap-4 p-5 text-left transition  ${sample === v ? "bg-mint" : "bg-white"}`}>
                     <span className="flex-1"><b className="block text-lg">{t as string}</b><span className="text-sm font-medium text-ink/75">{s as string}</span></span>
                     {sample === v && <span className="pop flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white"><Check size={16} strokeWidth={3} /></span>}
                   </button>
@@ -198,7 +198,7 @@ export default function Setup() {
                 {Array.from({ length: 18 }).map((_, i) => (
                   <span key={i} className="pointer-events-none absolute top-0 h-3 w-3 rounded-sm" style={{ left: `${(i * 37) % 100}%`, background: ["#ffc501", "#ff884d", "#02c27f", "#8c77ec", "#e11d8f"][i % 5], animation: `confetti ${1.6 + (i % 5) * 0.3}s ${(i % 6) * 0.12}s ease-in both` }} />
                 ))}
-                <span className="pop mx-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-ink bg-leaf shadow-[5px_5px_0_#0b130f]"><Check size={46} strokeWidth={3} /></span>
+                <span className="pop mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-ink/15 bg-leaf"><Check size={46} strokeWidth={3} /></span>
                 <h1 className="mt-6 text-4xl font-extrabold tracking-tight">You&apos;re all set{name ? `, ${name}` : ""}!</h1>
                 <p className="mt-2 font-medium text-ink/75">Your storefront is live. What would you like to do first?</p>
                 <div className="mt-8 grid gap-3">

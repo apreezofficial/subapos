@@ -21,7 +21,7 @@ const cards = [
 function Card({ slug, Icon, title, desc, grad }: { slug: string; Icon: typeof Bot; title: string; desc: string; grad: string }) {
   const [ok, setOk] = useState(true);
   return (
-    <article className={`group relative aspect-[3/4] w-[72vw] max-w-[300px] shrink-0 snap-center overflow-hidden rounded-[1.6rem] border-2 border-ink bg-gradient-to-br ${grad} shadow-[4px_4px_0_#ffc501] transition duration-300 hover:-translate-y-1.5 hover:shadow-[7px_7px_0_#ffc501] sm:w-auto sm:max-w-none`}>
+    <article className={`group relative aspect-[3/4] w-[72vw] max-w-[300px] shrink-0 snap-center overflow-hidden rounded-[1.6rem] border border-ink/15 bg-gradient-to-br ${grad} transition duration-300 hover:-translate-y-1.5 sm:w-auto sm:max-w-none`}>
       <Icon className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 text-white/40" size={72} strokeWidth={1.4} />
       {ok && <img src={`/features/${slug}.jpg`} alt={title} loading="lazy" onError={() => setOk(false)} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 via-ink/50 to-transparent p-4 pt-16">

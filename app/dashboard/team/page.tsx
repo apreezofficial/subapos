@@ -12,8 +12,8 @@ type Invite = { id: number; name: string | null; email: string; role: string; br
 type Branch = { id: number; name: string; address: string | null; is_default: boolean; is_active: boolean };
 type Data = { staff: Member[]; invitations: Invite[]; branches: Branch[]; roles: { key: string; label: string }[] };
 
-const field = "w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
-const card = "rounded-2xl border-2 border-ink bg-white p-4";
+const field = "w-full rounded-xl border border-ink/15 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
+const card = "rounded-2xl border border-ink/15 bg-white p-4";
 
 /** Owners and managers: invite people, choose what each can do and where, turn access off, reset passwords, and add branches. */
 export default function Team() {
@@ -79,7 +79,7 @@ export default function Team() {
           <div className="mt-4 rounded-xl border-2 border-dashed border-ink/40 bg-cream p-3">
             <p className="text-xs font-bold text-ink/75">Send this link to them. It works once and expires in 7 days. It is shown only now.</p>
             <div className="mt-2 flex items-center gap-2">
-              <input readOnly value={link} aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} className="w-full min-w-0 rounded-lg border-2 border-ink bg-white px-2 py-1.5 font-mono text-xs" />
+              <input readOnly value={link} aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} className="w-full min-w-0 rounded-lg border border-ink/15 bg-white px-2 py-1.5 font-mono text-xs" />
               <Button variant="outline" size="sm" type="button" onClick={copy} className="shrink-0"><Copy size={14} /> {copied ? "Copied" : "Copy"}</Button>
             </div>
           </div>
@@ -109,7 +109,7 @@ export default function Team() {
                 <p className="truncate font-extrabold">{m.name}{m.email === me.email && <span className="ml-1 text-xs font-bold text-ink/70">(you)</span>}</p>
                 <p className="truncate text-xs font-semibold text-ink/70">{m.email}</p>
               </div>
-              <span className={`rounded-full border-2 border-ink px-2 py-0.5 text-[11px] font-extrabold ${m.is_active ? "bg-sun/60" : "bg-blush"}`}>{m.is_active ? roleLabel(m.role) : "Off"}</span>
+              <span className={`rounded-full border border-ink/15 px-2 py-0.5 text-[11px] font-extrabold ${m.is_active ? "bg-sun/60" : "bg-blush"}`}>{m.is_active ? roleLabel(m.role) : "Off"}</span>
             </div>
             {mayEdit(m) ? (
               <div className="mt-3 space-y-2">
@@ -142,7 +142,7 @@ export default function Team() {
         <h2 className="font-extrabold">Branches</h2>
         <p className="mt-1 text-xs font-medium text-ink/70">Staff set to one branch see only that branch&apos;s orders and till. Menus, prices and settings are shared by every branch. Your plan sets how many branches you can have.</p>
         <ul className="mt-3 flex flex-wrap gap-2">
-          {d?.branches.map((b) => <li key={b.id} className="rounded-full border-2 border-ink bg-cream px-3 py-1 text-sm font-bold">{b.name}{b.is_default ? " · main" : ""}{b.is_active ? "" : " · off"}</li>)}
+          {d?.branches.map((b) => <li key={b.id} className="rounded-full border border-ink/15 bg-cream px-3 py-1 text-sm font-bold">{b.name}{b.is_default ? " · main" : ""}{b.is_active ? "" : " · off"}</li>)}
         </ul>
         <form className="mt-3 flex max-w-md gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call("/api/branches", "POST", { name: branchName }, "Branch added.")) setBranchName(""); }}>
           <Input className={field} required placeholder="New branch name" aria-label="New branch name" value={branchName} onChange={(e) => setBranchName(e.target.value)} />

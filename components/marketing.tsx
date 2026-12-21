@@ -51,7 +51,7 @@ export function PageHero({ tag, title, sub, children }: { tag: string; title: Re
       <div className="drift absolute -left-20 top-28 h-52 w-52 rounded-full bg-tangerine/90 sm:h-72 sm:w-72" />
       <div className="drift absolute -right-14 top-32 h-40 w-40 rounded-full bg-forest/10 sm:h-56 sm:w-56" style={{ animationDelay: "-3s" }} />
       <div className="relative mx-auto max-w-4xl px-5 text-center">
-        <span className="rise inline-block rounded-full border-2 border-ink bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest">{tag}</span>
+        <span className="rise inline-block rounded-full border border-ink/15 bg-white px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest">{tag}</span>
         <h1 className="rise mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl" style={{ animationDelay: ".08s" }}>{title}</h1>
         <p className="rise mx-auto mt-5 max-w-xl text-base font-medium text-ink/70 sm:text-lg" style={{ animationDelay: ".16s" }}>{sub}</p>
         {children && <div className="rise mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: ".24s" }}>{children}</div>}
@@ -87,13 +87,13 @@ export function StackCards({ id }: { id?: string }) {
             <div key={s.title} id={"id" in s ? s.id : undefined} className="sticky scroll-mt-24" style={{ top: 84 + i * 14 }}>
               <div className={`nb nb-shadow ${s.bg} grid gap-6 p-6 sm:gap-8 sm:p-10 md:grid-cols-[1.1fr_1fr]`}>
                 <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wider"><s.icon size={14} /> {s.tag}</span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wider"><s.icon size={14} /> {s.tag}</span>
                   <h3 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">{s.title}</h3>
                   <p className="mt-3 max-w-md text-sm font-medium text-ink/70 sm:text-base">{s.body}</p>
                 </div>
                 <ul className="space-y-2.5 self-center">
                   {s.points.map((p) => (
-                    <li key={p} className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-white px-4 py-3 text-sm font-bold sm:text-base">
+                    <li key={p} className="flex items-center gap-3 rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm font-bold sm:text-base">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-leaf"><Check size={14} strokeWidth={3} /></span> {p}
                     </li>
                   ))}
@@ -137,7 +137,7 @@ export function PricingSection({ id, heading = true }: { id?: string; heading?: 
           </Reveal>
           <Reveal delay={100}>
             <Card className="relative h-full bg-forest p-7 text-white sm:p-8 p-4">
-              <span className="absolute -top-4 right-6 rotate-3 rounded-full border-2 border-ink bg-sun px-3 py-1 text-xs font-extrabold text-ink">SAVE 17%</span>
+              <span className="absolute -top-4 right-6 rotate-3 rounded-full border border-ink/15 bg-sun px-3 py-1 text-xs font-extrabold text-ink">SAVE 17%</span>
               <p className="font-bold text-white/70">Yearly</p>
               <p className="mt-2 text-4xl font-extrabold sm:text-5xl">GH₵3,000<span className="text-base font-semibold text-white/60"> /yr</span></p>
               <ul className="mt-6 space-y-2.5 font-semibold">{["Everything in monthly", "2 months free", "Priority support"].map((x) => <li key={x} className="flex gap-2"><Check className="text-sun" size={20} strokeWidth={3} />{x}</li>)}</ul>

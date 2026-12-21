@@ -47,7 +47,7 @@ export default function Reports() {
         <Button variant="outline" size="sm" onClick={load}><RefreshCw size={14} /> Refresh</Button>
         <Button size="sm" onClick={() => window.print()}><Printer size={14} /> Print daily sales summary</Button>
       </div>
-      {err && <p className="pop mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold print:hidden"><AlertCircle size={15} /> {err}</p>}
+      {err && <p className="pop mt-4 flex items-center gap-2 rounded-xl border border-ink/15 bg-blush px-3 py-2 text-sm font-bold print:hidden"><AlertCircle size={15} /> {err}</p>}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <section id="shift" className={`${card} print:hidden ${readOnly ? "hidden" : ""}`}>

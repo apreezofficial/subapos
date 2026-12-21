@@ -44,7 +44,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
 
       <div className="relative mx-auto -mt-16 max-w-5xl px-4">
         <Card className="flex-row flex-wrap items-center gap-4 p-4 sm:p-5">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-ink text-3xl font-extrabold text-white" style={{ background: brand }}>
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-ink/15 text-3xl font-extrabold text-white" style={{ background: brand }}>
             {store.logo ? <img src={store.logo} alt="" className="h-full w-full object-cover" /> : store.name[0]}
           </div>
           <div className="min-w-[9rem] flex-1">
@@ -72,7 +72,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
       </div>
 
       {store.acceptingOrders === false && !preview && (
-        <p role="status" className="mx-auto mt-4 max-w-5xl rounded-2xl border-2 border-ink bg-blush px-4 py-3 text-center text-sm font-bold">{store.orderingMessage || "We are not taking orders right now."} You can still look at the menu.</p>
+        <p role="status" className="mx-auto mt-4 max-w-5xl rounded-2xl border border-ink/15 bg-blush px-4 py-3 text-center text-sm font-bold">{store.orderingMessage || "We are not taking orders right now."} You can still look at the menu.</p>
       )}
       {store.reservationsEnabled && !preview && (
         <p className="mx-auto mt-4 max-w-5xl px-4 text-center text-sm font-bold"><Link href={`/s/${store.slug}/reserve`} className="underline" style={{ color: brand }}>Book a table</Link></p>
@@ -90,7 +90,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
             <button
               key={c}
               onClick={() => setCat(c)}
-              className="shrink-0 rounded-full border-2 border-ink px-4 py-1.5 text-sm font-bold transition hover:-translate-y-0.5"
+              className="shrink-0 rounded-full border border-ink/15 px-4 py-1.5 text-sm font-bold transition "
               style={cat === c ? { background: brand, color: "#fff" } : { background: "#fff" }}
             >
               {c}
@@ -111,9 +111,9 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
               <div className="relative overflow-hidden">
                 <img src={m.image} alt={m.name} className="h-36 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-44" />
                 {m.soldOut ? (
-                  <span className="absolute bottom-2 right-2 rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-extrabold">Sold out</span>
+                  <span className="absolute bottom-2 right-2 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-extrabold">Sold out</span>
                 ) : (
-                  <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-white transition group-hover:rotate-90" style={{ color: brand }}>
+                  <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white transition group-hover:rotate-90" style={{ color: brand }}>
                     <Plus size={18} strokeWidth={3} />
                   </span>
                 )}

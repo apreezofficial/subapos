@@ -14,8 +14,8 @@ type Supplier = { id: number; name: string };
 type POLine = { id: number; ingredient_id: number; quantity: string; received_quantity: string; unit_cost_minor: number; ingredient?: { name: string; unit: string } };
 type PO = { id: number; reference: string; status: string; invoice_number: string | null; supplier?: { name: string }; lines: POLine[] };
 
-const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
-const card = "rounded-2xl border-2 border-ink bg-white p-4";
+const field = "rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
+const card = "rounded-2xl border border-ink/15 bg-white p-4";
 const num = (v: string | number) => String(Number(v));
 
 /** Ingredients, recipes and purchasing. Stock only changes through the ledger: receipts, waste, adjustments, counts and sales. */
@@ -43,7 +43,7 @@ export default function Inventory() {
 
       <div role="tablist" aria-label="Inventory sections" className="mt-4 flex gap-2 overflow-x-auto">
         {([["stock", "Ingredients", Package], ["recipes", "What each dish uses", ClipboardList], ["buy", "Buying from suppliers", Truck]] as const).map(([k, label, Icon]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-4 py-2 text-sm font-extrabold ${tab === k ? "bg-ink text-white" : "bg-white"}`}><Icon size={15} /> {label}</button>
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2 text-sm font-extrabold ${tab === k ? "bg-ink text-white" : "bg-white"}`}><Icon size={15} /> {label}</button>
         ))}
       </div>
 
@@ -101,7 +101,7 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
             <button className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left" aria-expanded={open === i.id} onClick={() => { setOpen(open === i.id ? null : i.id); if (open !== i.id) showHistory(i.id); }}>
               <span className="min-w-0 flex-1 font-extrabold">{i.name}</span>
               <span className={`text-lg font-extrabold ${i.low ? "text-red-700" : ""}`}>{num(i.stock_qty)} {i.unit}</span>
-              {i.low && <span className="rounded-full border-2 border-ink bg-blush px-2 py-0.5 text-[11px] font-extrabold">Low</span>}
+              {i.low && <span className="rounded-full border border-ink/15 bg-blush px-2 py-0.5 text-[11px] font-extrabold">Low</span>}
               <span className="text-xs font-semibold text-ink/70">{i.reserved ? `${num(i.reserved)} held for open checkouts · ` : ""}{i.cost_minor ? `${ghs(i.cost_minor)} per ${i.unit} · ` : ""}worth {ghs(i.value_minor)}</span>
             </button>
             {open === i.id && (
@@ -226,7 +226,7 @@ function Buying({ ings, done, bad }: { ings: Ing[] } & Cb) {
       <ul className="mt-4 space-y-3">
         {pos.map((p) => (
           <li key={p.id} className={card}>
-            <div className="flex flex-wrap items-center gap-2"><b className="flex-1">{p.reference} <span className="font-semibold text-ink/70">{p.supplier?.name}</span></b><span className="rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold capitalize">{p.status}</span></div>
+            <div className="flex flex-wrap items-center gap-2"><b className="flex-1">{p.reference} <span className="font-semibold text-ink/70">{p.supplier?.name}</span></b><span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-extrabold capitalize">{p.status}</span></div>
             <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15 text-sm">
               {p.lines.map((l) => (
                 <li key={l.id} className="flex flex-wrap items-center gap-2 py-1.5">

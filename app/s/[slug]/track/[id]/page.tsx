@@ -48,10 +48,10 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-night p-4">
       <div className="drift absolute -left-20 top-10 h-72 w-72 rounded-full bg-tangerine" />
       <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-forest/10" style={{ animationDelay: "-4s" }} />
-      <Card className="pop relative w-full max-w-md p-7 shadow-[8px_8px_0_#ffc501] p-4">
+      <Card className="pop relative w-full max-w-md p-7 p-4">
         <div className="flex items-center justify-between">
           <p className="text-[11px] font-extrabold uppercase tracking-widest text-forest">Order {order.id}</p>
-          <span className="rounded-full border-2 border-ink bg-ink px-3 py-1 text-sm font-extrabold text-sun">#{order.tag}</span>
+          <span className="rounded-full border border-ink/15 bg-ink px-3 py-1 text-sm font-extrabold text-sun">#{order.tag}</span>
         </div>
         <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight">{order.lines.map((l) => l.name).join(", ")}</h1>
         <p className="mt-1 text-xs font-semibold capitalize text-ink/70">{order.table ? `Table ${order.table}` : order.fulfilment} · paid by {order.payment}</p>
@@ -63,7 +63,7 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
             return (
               <li key={s} className="relative flex gap-4 pb-6 last:pb-0">
                 {i < STEPS.length - 1 && <span className={`absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 transition-colors duration-700 ${i < current ? "bg-leaf" : "bg-ink/10"}`} />}
-                <span className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink transition-all duration-500 ${done ? "bg-leaf" : active ? "pulse-ring bg-sun" : "bg-white text-ink/30"}`}>
+                <span className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/15 transition-all duration-500 ${done ? "bg-leaf" : active ? "pulse-ring bg-sun" : "bg-white text-ink/30"}`}>
                   {done ? <Check size={18} strokeWidth={3} /> : <Icon size={18} />}
                 </span>
                 <div className={i > current ? "opacity-35" : ""}>
@@ -76,7 +76,7 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
         </ol>
 
         {order.collectionCode && order.status === "ready" && (
-          <div className="pop mt-6 rounded-2xl border-2 border-ink bg-sun p-4 text-center">
+          <div className="pop mt-6 rounded-2xl border border-ink/15 bg-sun p-4 text-center">
             <p className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest"><KeyRound size={13} /> Your pickup code</p>
             <p className="mt-1 text-4xl font-extrabold tracking-[0.3em]">{order.collectionCode}</p>
             <p className="text-xs font-semibold text-ink/75">Show this when you collect order #{order.tag}.</p>

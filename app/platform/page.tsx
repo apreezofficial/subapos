@@ -13,8 +13,8 @@ type Plan = { id: number; key: string; name: string; description: string | null;
 type Invoice = { id: number; reference: string; plan_key: string; amount_minor: number; status: string; due_at: string | null; paid_at: string | null; period_end: string | null };
 type Health = { database: boolean; outbox_backlog: number; open_payment_exceptions: number; tenants: Record<string, number>; overdue_invoices: number };
 
-const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
-const card = "rounded-2xl border-2 border-ink bg-white p-4";
+const field = "rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
+const card = "rounded-2xl border border-ink/15 bg-white p-4";
 const ghs = (minor: number) => `GH₵${(minor / 100).toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const STATUS_TONE: Record<string, string> = { active: "bg-forest/20", trial: "bg-sun/60", past_due: "bg-tangerine/40", suspended: "bg-blush", cancelled: "bg-ink/10" };
 
@@ -97,7 +97,7 @@ export default function Platform() {
           <li key={t.id} className={card}>
             <button onClick={() => openTenant(t.id)} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left" aria-expanded={open === t.id}>
               <span className="min-w-0 flex-1"><b className="text-base font-extrabold">{t.name}</b> <span className="text-xs font-semibold text-ink/70">{t.slug}{t.city ? ` · ${t.city}` : ""}</span></span>
-              <span className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold ${STATUS_TONE[t.status] ?? ""}`}>{t.status.replace("_", " ")}</span>
+              <span className={`rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-extrabold ${STATUS_TONE[t.status] ?? ""}`}>{t.status.replace("_", " ")}</span>
               <span className="text-sm font-bold capitalize">{t.plan_key}</span>
               <span className="text-xs font-semibold text-ink/70">{t.users} staff · {t.branches} branch{t.branches === 1 ? "" : "es"} · {t.orders_30d} orders · {ghs(t.sales_30d_minor)} (30 days)</span>
             </button>
@@ -165,7 +165,7 @@ export default function Platform() {
         <p className="mt-1 text-xs font-medium text-ink/70">Prices stay empty until the product owner approves them. Leave branches empty for no limit.</p>
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           {plans.map((p) => (
-            <form key={p.id} className="space-y-2 rounded-xl border-2 border-ink p-3" onSubmit={async (e) => {
+            <form key={p.id} className="space-y-2 rounded-xl border border-ink/15 p-3" onSubmit={async (e) => {
               e.preventDefault(); const f = new FormData(e.currentTarget);
               const money = (k: string) => (String(f.get(k)).trim() === "" ? null : Math.round(Number(f.get(k)) * 100));
               await call(`/api/platform/plans/${p.id}`, "PUT", { price_monthly_minor: money("monthly"), price_yearly_minor: money("yearly"), max_branches: String(f.get("branches")).trim() === "" ? null : Number(f.get("branches")) }, `${p.name} saved.`);

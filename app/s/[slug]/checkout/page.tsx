@@ -86,7 +86,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
       <div className="mx-auto max-w-5xl">
         <Link href={`/s/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-ink/75 hover:text-ink"><ArrowLeft size={16} /> Back to menu</Link>
         <h1 className="mb-1 mt-3 text-3xl font-extrabold tracking-tight">Complete your order</h1>
-        {table && <p className="mb-4 inline-block rounded-full border-2 border-ink bg-sun px-3 py-1 text-xs font-extrabold">Ordering for Table {table.table}</p>}
+        {table && <p className="mb-4 inline-block rounded-full border border-ink/15 bg-sun px-3 py-1 text-xs font-extrabold">Ordering for Table {table.table}</p>}
         <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_380px]">
           <div className="space-y-5">
             <section className="nb bg-white p-6">
@@ -121,7 +121,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
           <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
             <section className="nb bg-lilac p-6">
               <h2 className="mb-4 flex items-center gap-2 font-extrabold"><Gift size={18} /> Points &amp; discounts</h2>
-              <div className="mb-3 flex items-center justify-between rounded-2xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-semibold">
+              <div className="mb-3 flex items-center justify-between rounded-2xl border border-ink/15 bg-white px-4 py-2.5 text-sm font-semibold">
                 <span>{POINTS} points available</span>
                 <Button size="sm" data-sound="toggle" onClick={() => setUsePoints((u) => !u)} className="!px-3.5 bg-ink text-white hover:bg-ink/90">{usePoints ? "Remove" : "Use points"}</Button>
               </div>
@@ -157,7 +157,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
 
 function Opt({ on, onClick, icon: Icon, title, sub }: { on: boolean; onClick: () => void; icon: typeof Store; title: string; sub?: string }) {
   return (
-    <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-2xl border-2 border-ink p-3.5 text-left transition hover:-translate-y-0.5 ${on ? "bg-butter shadow-[3px_3px_0_#0b130f]" : "bg-white"}`}>
+    <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-2xl border border-ink/15 p-3.5 text-left transition  ${on ? "bg-butter" : "bg-white"}`}>
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${on ? "bg-forest text-white" : "bg-neutral-100"}`}><Icon size={18} /></span>
       <span><b className="block text-sm">{title}</b>{sub && <span className="text-xs font-medium text-ink/70">{sub}</span>}</span>
     </button>

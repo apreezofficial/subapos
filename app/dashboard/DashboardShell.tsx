@@ -1,36 +1,51 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useEffect, useState } from "react";
-import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Boxes, Users, CalendarClock, Receipt, Settings as Cog, Warehouse, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Boxes, Users, CalendarClock, Receipt, Settings as Cog, Warehouse, UtensilsCrossed, Palette, QrCode, Wallet, ShoppingBag, type LucideIcon } from "lucide-react";
 import Logo from "@/components/Logo";
 import SessionProvider, { useSession } from "@/components/SessionProvider";
 import SoundToggle from "@/components/SoundToggle";
+import PageGuide from "@/components/PageGuide";
+import { Separator } from "@/components/ui/separator";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset,
+  SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarRail, SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { enableNotifications, listen, notify } from "@/lib/realtime";
 import { startBeams } from "@/lib/beams";
 import { roleLabel } from "@/lib/roles";
-import PageGuide from "@/components/PageGuide";
 
-/** Groups in the side menu, so a person sees the few things they need first. */
-const GROUP_START: Record<string, string> = { "/dashboard": "Every day", "/dashboard/menu": "Manage", "/dashboard/reports": "Money", "/dashboard/settings": "Setup" };
+type NavItem = readonly [href: string, label: string, Icon: LucideIcon];
 
-const nav = [
-  ["/dashboard", "Sell", LayoutGrid],
-  ["/dashboard/kitchen", "Kitchen", ChefHat],
-  ["/dashboard/tables", "Tables", Armchair],
-  ["/dashboard/pickup", "Collect orders", PackageCheck],
-  ["/dashboard/reports", "Reports", BarChart3],
-  ["/dashboard/menu", "Menu", UtensilsCrossed],
-  ["/dashboard/stock", "Stock", Boxes],
-  ["/dashboard/inventory", "Ingredients", Warehouse],
-  ["/dashboard/expenses", "Expenses", Receipt],
-  ["/dashboard/reservations", "Table bookings", CalendarClock],
-  ["/dashboard/team", "Staff", Users],
-  ["/dashboard/settings", "Settings", Cog],
-  ["/dashboard/payments", "Payments", Wallet],
-  ["/dashboard/builder", "Online shop", Palette],
-  ["/dashboard/qr", "QR codes", QrCode],
-] as const;
+/** The side menu, in sections, so a person sees the few things they need first. */
+const SECTIONS: { title: string; items: NavItem[] }[] = [
+  { title: "Every day", items: [
+    ["/dashboard", "Sell", LayoutGrid],
+    ["/dashboard/kitchen", "Kitchen", ChefHat],
+    ["/dashboard/tables", "Tables", Armchair],
+    ["/dashboard/pickup", "Collect orders", PackageCheck],
+  ] },
+  { title: "Money", items: [
+    ["/dashboard/reports", "Reports", BarChart3],
+  ] },
+  { title: "Manage", items: [
+    ["/dashboard/menu", "Menu", UtensilsCrossed],
+    ["/dashboard/stock", "Stock", Boxes],
+    ["/dashboard/inventory", "Ingredients", Warehouse],
+    ["/dashboard/expenses", "Expenses", Receipt],
+    ["/dashboard/reservations", "Table bookings", CalendarClock],
+    ["/dashboard/team", "Staff", Users],
+  ] },
+  { title: "Setup", items: [
+    ["/dashboard/settings", "Settings", Cog],
+    ["/dashboard/payments", "Payments", Wallet],
+    ["/dashboard/builder", "Online shop", Palette],
+    ["/dashboard/qr", "QR codes", QrCode],
+  ] },
+];
+const nav: NavItem[] = SECTIONS.flatMap((s) => s.items);
 
 /** What each role can open. Laravel enforces this on every request; this only hides what would be refused anyway. */
 const ACCESS: Record<string, string[] | "all"> = {
@@ -59,11 +74,6 @@ function useActiveOrders(slug: string, enabled: boolean) {
   return n;
 }
 
-function Badge({ n }: { n: number }) {
-  if (!n) return null;
-  return <span key={n} aria-label={`${n} active orders`} className="pop ml-auto flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ink bg-tangerine px-1.5 text-xs font-extrabold text-white">{n}</span>;
-}
-
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
@@ -72,8 +82,11 @@ function Shell({ children }: { children: React.ReactNode }) {
   const [perm, setPerm] = useState<string>("default");
 
   const allowed = ACCESS[user.role] ?? ACCESS.cashier;
-  const items = nav.filter(([href]) => allowed === "all" || allowed.includes(href));
-  const canOpen = allowed === "all" || allowed.includes(path);
+  const visible = (href: string) => allowed === "all" || allowed.includes(href);
+  const items = nav.filter(([href]) => visible(href));
+  const sections = SECTIONS.map((s) => ({ title: s.title, items: s.items.filter(([href]) => visible(href)) })).filter((s) => s.items.length > 0);
+  const canOpen = visible(path);
+  const here = nav.find(([href]) => href === path);
 
   // The platform administrator has no restaurant here: their console is /platform.
   useEffect(() => { if (user.role === "platform") router.replace("/platform"); }, [user.role, router]);
@@ -100,59 +113,83 @@ function Shell({ children }: { children: React.ReactNode }) {
     router.replace(laravel ? "/login" : "/");
   }
 
-  if (!canOpen) return <div className="flex h-dvh items-center justify-center bg-cream font-bold text-ink/70">Loading…</div>;
+  if (!canOpen) return <div className="flex h-dvh items-center justify-center bg-cream font-semibold text-ink/70">Loading…</div>;
 
   return (
-    <div className="flex h-dvh bg-cream text-ink print:block print:h-auto">
-      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r-2 border-ink bg-white p-5 md:flex print:hidden">
-        <Link href="/"><Logo /></Link>
-        <p className="mb-2 mt-9 px-3 text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Workspace</p>
-        <nav className="space-y-1.5">
-          {items.map(([href, label, Icon]) => {
-            const on = path === href;
-            const head = GROUP_START[href];
-            return (
-              <Fragment key={href}>
-              {head && <p className="mt-4 px-4 pb-1 text-[11px] font-extrabold uppercase tracking-widest text-ink/55">{head}</p>}
-              <Link key={href} href={href} className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-bold transition ${on ? "border-ink bg-butter shadow-[3px_3px_0_#0b130f]" : "border-transparent text-ink/75 hover:bg-cream hover:text-ink"}`}>
-                <Icon size={18} /> {label}
-                {href === "/dashboard/kitchen" && <Badge n={active} />}
-              </Link>
-              </Fragment>
-            );
-          })}
-        </nav>
-        <div className="mt-auto space-y-3 pt-6">
-          <Link href={`/s/${business.slug}`} target="_blank" className="flex items-center justify-between rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-extrabold transition hover:-translate-y-0.5">
-            View live store <ExternalLink size={15} />
+    <SidebarProvider className="h-dvh min-h-0 bg-cream text-ink print:block print:h-auto">
+      <Sidebar collapsible="icon" className="print:hidden">
+        <SidebarHeader>
+          <Link href="/" aria-label="PastaPOS home" className="flex h-10 items-center px-2">
+            <span className="group-data-[collapsible=icon]:hidden"><Logo /></span>
+            <span className="hidden size-8 items-center justify-center rounded-lg bg-forest text-white group-data-[collapsible=icon]:flex"><ShoppingBag size={16} /></span>
           </Link>
-          <div className="px-1"><PageGuide path={path} icon /></div>
-          <div className="flex items-center gap-3 rounded-2xl bg-cream p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-tangerine font-extrabold text-white">{user.name[0]?.toUpperCase()}</span>
-            <div className="min-w-0 flex-1 leading-tight"><p className="truncate text-sm font-extrabold">{user.name}</p><p className="truncate text-xs font-medium text-ink/70">{roleLabel(user.role)} · {business.name}</p></div>
+        </SidebarHeader>
+
+        <SidebarContent>
+          {sections.map((section) => (
+            <SidebarGroup key={section.title}>
+              <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {section.items.map(([href, label, Icon]) => (
+                    <SidebarMenuItem key={href}>
+                      <SidebarMenuButton asChild isActive={path === href} tooltip={label}>
+                        <Link href={href}><Icon /><span>{label}</span></Link>
+                      </SidebarMenuButton>
+                      {href === "/dashboard/kitchen" && active > 0 && <SidebarMenuBadge className="bg-tangerine text-white">{active}</SidebarMenuBadge>}
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </SidebarContent>
+
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="View live store">
+                <Link href={`/s/${business.slug}`} target="_blank"><ExternalLink /><span>View live store</span></Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            {perm === "default" && (
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Turn on order alerts" onClick={async () => { const p = await enableNotifications(); setPerm(p); if (p === "granted") void startBeams(business.slug); }}>
+                  <BellRing /><span>Turn on order alerts</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg" tooltip={`${user.name}: sign out`} onClick={signOut}>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-semibold text-white">{user.name[0]?.toUpperCase()}</span>
+                <span className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">{user.name}</span>
+                  <span className="truncate text-xs text-muted-foreground">{roleLabel(user.role)} · {business.name}</span>
+                </span>
+                <LogOut className="ml-auto size-4 text-muted-foreground" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
+
+      <SidebarInset className="min-h-0 min-w-0 overflow-hidden bg-cream print:block print:overflow-visible">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border/60 bg-white/90 px-3 backdrop-blur print:hidden">
+          <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mr-1 h-5" />
+          <p className="truncate text-sm font-semibold">{here?.[1] ?? "Dashboard"}</p>
+          <div className="ml-auto flex items-center gap-2">
+            <PageGuide path={path} icon />
             <SoundToggle className="!h-9 !w-9" />
           </div>
-          {perm === "default" && (
-            <button onClick={async () => { const p = await enableNotifications(); setPerm(p); if (p === "granted") void startBeams(business.slug); }} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-white px-3 py-2 text-xs font-extrabold transition hover:-translate-y-0.5"><BellRing size={14} /> Turn on order alerts</button>
-          )}
-          <button onClick={signOut} className="flex w-full items-center justify-center gap-2 rounded-2xl px-3 py-2 text-xs font-bold text-ink/70 transition hover:bg-cream hover:text-ink"><LogOut size={14} /> Sign out</button>
-        </div>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col print:block">
-        <div className="flex items-center gap-2 overflow-x-auto border-b-2 border-ink bg-white p-2 md:hidden print:hidden">
-          {items.map(([href, label]) => (
-            <Link key={href} href={href} className={`shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${path === href ? "border-ink bg-butter" : "border-transparent text-ink/75"}`}>{label}{href === "/dashboard/kitchen" && active > 0 && <span className="ml-1.5 rounded-full bg-tangerine px-1.5 text-[11px] font-extrabold text-white">{active}</span>}</Link>
-          ))}
-          <PageGuide path={path} icon />
-          <SoundToggle className="ml-auto !h-9 !w-9 shrink-0" />
-          <button onClick={signOut} aria-label="Sign out" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink/70"><LogOut size={16} /></button>
-        </div>
+        </header>
         <div className="min-h-0 flex-1 overflow-y-auto print:overflow-visible">{children}</div>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return <SessionProvider><Shell>{children}</Shell></SessionProvider>;
+  return <SessionProvider><TooltipProvider delayDuration={200}><Shell>{children}</Shell></TooltipProvider></SessionProvider>;
 }

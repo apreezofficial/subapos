@@ -13,7 +13,7 @@ export default function FeatureSection({
     <section className={`${bg} flex min-h-[100svh] items-center px-5 pb-16 pt-28 sm:pb-20`}>
       <div className={`mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16 ${flip ? "lg:[&>*:first-child]:order-2" : ""}`}>
         <Reveal>
-          <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-widest">
+          <span className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-widest">
             {n && <span className="text-tangerine">{String(n).padStart(2, "0")}</span>} {tag}
           </span>
           <h2 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{title}</h2>
@@ -22,7 +22,7 @@ export default function FeatureSection({
           <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
             {points.map((p) => (
               <li key={p} className="flex items-center gap-2.5 text-sm font-bold">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-leaf"><Check size={11} strokeWidth={3.5} /></span>{p}
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-leaf"><Check size={11} strokeWidth={3.5} /></span>{p}
               </li>
             ))}
           </ul>

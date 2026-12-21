@@ -38,7 +38,7 @@ export default function Invite() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-cream p-4">
-      <div className="w-full max-w-md rounded-3xl border-2 border-ink bg-white p-6 sm:p-8">
+      <div className="w-full max-w-md rounded-3xl border border-ink/15 bg-white p-6 sm:p-8">
         <Logo />
         {bad ? (
           <>

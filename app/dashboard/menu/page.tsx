@@ -157,16 +157,16 @@ export default function Menu() {
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Menu</h1>
           <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Add the dishes you sell. They show up on the terminal, your storefront and QR codes straight away.</p>
         </div>
-        <button onClick={() => open({ ...blank, categoryId: cats[0]?.id ?? "" })} className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5"><Plus size={16} /> {newDraft ? "Continue draft" : "Add dish"}</button>
+        <button onClick={() => open({ ...blank, categoryId: cats[0]?.id ?? "" })} className="flex items-center gap-2 rounded-2xl border border-ink/15 bg-butter px-4 py-2.5 text-sm font-extrabold transition "><Plus size={16} /> {newDraft ? "Continue draft" : "Add dish"}</button>
       </div>
 
-      {err && <p className="pop mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {err}</p>}
+      {err && <p className="pop mt-4 flex items-center gap-2 rounded-xl border border-ink/15 bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {err}</p>}
 
       {loaded && !err && products.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <label className="relative min-w-48 flex-1 sm:max-w-xs"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/70" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" aria-label="Search dishes" className="!rounded-xl !py-2 !pl-9 text-sm" /></label>
           {[["all", "All"], ...cats.map((c) => [c.id, c.name]), ["extras", "Extras"]].map(([id, label]) => (
-            <button key={id} onClick={() => setCat(id)} className={`rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold ${cat === id ? "bg-ink text-white" : "bg-white"}`}>{label}</button>
+            <button key={id} onClick={() => setCat(id)} className={`rounded-full border border-ink/15 px-3 py-1 text-xs font-extrabold ${cat === id ? "bg-ink text-white" : "bg-white"}`}>{label}</button>
           ))}
         </div>
       )}
@@ -175,7 +175,7 @@ export default function Menu() {
         <Card className="mt-8 flex flex-col items-center px-6 py-12 text-center p-4">
           <p className="text-lg font-extrabold">No dishes yet</p>
           <p className="mt-1 max-w-sm text-sm font-medium text-ink/75">Add your first dish with a name, price and photo. Then it is ready to sell on the terminal and your storefront.</p>
-          <button onClick={() => open({ ...blank })} className="mt-5 flex items-center gap-2 rounded-2xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_#0b130f]"><Plus size={16} /> Add your first dish</button>
+          <button onClick={() => open({ ...blank })} className="mt-5 flex items-center gap-2 rounded-2xl border border-ink/15 bg-butter px-4 py-2.5 text-sm font-extrabold"><Plus size={16} /> Add your first dish</button>
           <button onClick={async () => { const r = await fetch("/api/x/menu/sample", { method: "POST" }); if (r.ok) { play("success"); load(); } else { play("error"); setErr((await r.json().catch(() => ({}))).error ?? "Could not add the sample menu."); } }} className="mt-3 text-sm font-extrabold underline">Or start with 9 sample dishes</button>
         </Card>
       )}
@@ -183,7 +183,7 @@ export default function Menu() {
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((p) => (
           <div key={p.id} className={`nb flex gap-3 bg-white p-3 !rounded-2xl ${p.isAvailable ? "" : "opacity-60"}`}>
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-ink bg-cream">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-ink/15 bg-cream">
               {p.image ? <img src={p.image} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-2xl font-extrabold text-ink/25">{p.name.slice(0, 1)}</div>}
             </div>
             <div className="min-w-0 flex-1">
@@ -193,9 +193,9 @@ export default function Menu() {
                 {p.category && <span>{p.category}</span>}{p.isExtra && <span className="rounded bg-butter px-1.5">Extra</span>}{!p.isAvailable && <span className="rounded bg-blush px-1.5">Hidden</span>}{p.stock !== null && <span>{p.stock} left</span>}
               </div>
               <div className="mt-2 flex items-center gap-1.5">
-                <button onClick={() => edit(p)} aria-label={`Edit ${p.name}`} className="flex items-center gap-1 rounded-lg border-2 border-ink px-2 py-1 text-xs font-extrabold hover:bg-cream"><Pencil size={12} /> Edit</button>
-                <button onClick={() => toggle(p)} className="rounded-lg border-2 border-ink px-2 py-1 text-xs font-extrabold hover:bg-cream">{p.isAvailable ? "Hide" : "Show"}</button>
-                <button onClick={() => remove(p)} aria-label={`Delete ${p.name}`} className="ml-auto rounded-lg border-2 border-ink p-1.5 text-ink/75 hover:bg-blush hover:text-ink"><Trash2 size={13} /></button>
+                <button onClick={() => edit(p)} aria-label={`Edit ${p.name}`} className="flex items-center gap-1 rounded-lg border border-ink/15 px-2 py-1 text-xs font-extrabold hover:bg-cream"><Pencil size={12} /> Edit</button>
+                <button onClick={() => toggle(p)} className="rounded-lg border border-ink/15 px-2 py-1 text-xs font-extrabold hover:bg-cream">{p.isAvailable ? "Hide" : "Show"}</button>
+                <button onClick={() => remove(p)} aria-label={`Delete ${p.name}`} className="ml-auto rounded-lg border border-ink/15 p-1.5 text-ink/75 hover:bg-blush hover:text-ink"><Trash2 size={13} /></button>
               </div>
             </div>
           </div>
@@ -204,10 +204,10 @@ export default function Menu() {
 
       {form && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-4">
-          <div className="pop max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-2 border-ink bg-white p-5 sm:rounded-3xl">
+          <div className="pop max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-ink/15 bg-white p-5 sm:rounded-3xl">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold">{form.id ? "Edit dish" : "Add dish"}</h2>
-              <button onClick={() => setForm(null)} aria-label="Close, keeping the draft" className="rounded-full border-2 border-ink p-1.5"><X size={14} /></button>
+              <button onClick={() => setForm(null)} aria-label="Close, keeping the draft" className="rounded-full border border-ink/15 p-1.5"><X size={14} /></button>
             </div>
             <p className="mt-1 text-[11px] font-bold text-ink/70">Drafts save automatically on this device.{restored && <> Draft restored. <button onClick={discard} className="underline">Discard draft</button></>}</p>
 
@@ -217,7 +217,7 @@ export default function Menu() {
               </button>
               <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
               <div className="min-w-0 flex-1 space-y-2">
-                <button type="button" onClick={() => file.current?.click()} className="rounded-xl border-2 border-ink px-3 py-1.5 text-xs font-extrabold hover:bg-cream">{form.image ? "Change photo" : "Upload photo"}</button>
+                <button type="button" onClick={() => file.current?.click()} className="rounded-xl border border-ink/15 px-3 py-1.5 text-xs font-extrabold hover:bg-cream">{form.image ? "Change photo" : "Upload photo"}</button>
                 {form.image && <button type="button" onClick={() => set("image", "")} className="ml-2 text-xs font-bold text-ink/70 underline">Remove</button>}
                 <Input value={form.image.startsWith("data:") ? "" : form.image} onChange={(e) => set("image", e.target.value)} placeholder="or paste an image link" aria-label="Image link" className="!rounded-xl !py-2 text-sm" />
               </div>
@@ -236,7 +236,7 @@ export default function Menu() {
               <label className="block sm:col-span-2"><span className="text-xs font-extrabold">Description</span><textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={2} placeholder="What is in it, how it is served" className="field mt-1 !rounded-xl !py-2 text-sm" /></label>
               <div className="block"><span className="text-xs font-extrabold">Barcode (optional)</span>
                 <div className="mt-1 flex gap-1.5"><Input value={form.barcode} onChange={(e) => set("barcode", e.target.value)} inputMode="numeric" className="min-w-0 flex-1 !rounded-xl !py-2 text-sm" />
-                  <button type="button" onClick={() => setScanning(true)} aria-label="Scan a barcode with the camera" className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-ink bg-butter px-3 text-xs font-extrabold"><ScanBarcode size={15} /> Scan</button></div>
+                  <button type="button" onClick={() => setScanning(true)} aria-label="Scan a barcode with the camera" className="flex shrink-0 items-center gap-1 rounded-xl border border-ink/15 bg-butter px-3 text-xs font-extrabold"><ScanBarcode size={15} /> Scan</button></div>
               </div>
               <label className="block"><span className="text-xs font-extrabold">Stock (blank = not tracked)</span><Input value={form.stock} onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="mt-1 !rounded-xl !py-2 text-sm" /></label>
             </div>
@@ -246,9 +246,9 @@ export default function Menu() {
               <label className="flex items-center gap-2"><input type="checkbox" checked={form.isAvailable} onChange={(e) => set("isAvailable", e.target.checked)} className="h-4 w-4" /> Available to order</label>
             </div>
 
-            {note && !formErr && <p className="mt-4 rounded-xl border-2 border-ink bg-sky px-3 py-2 text-sm font-bold">{note}</p>}
-            {formErr && <p className="mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {formErr}</p>}
-            <button onClick={save} disabled={busy} className="mt-5 w-full rounded-2xl border-2 border-ink bg-butter py-3 text-sm font-extrabold shadow-[3px_3px_0_#0b130f] transition hover:-translate-y-0.5 disabled:opacity-60">{busy ? "Saving…" : form.id ? "Save changes" : "Add dish"}</button>
+            {note && !formErr && <p className="mt-4 rounded-xl border border-ink/15 bg-sky px-3 py-2 text-sm font-bold">{note}</p>}
+            {formErr && <p className="mt-4 flex items-center gap-2 rounded-xl border border-ink/15 bg-blush px-3 py-2 text-sm font-bold"><AlertCircle size={15} /> {formErr}</p>}
+            <button onClick={save} disabled={busy} className="mt-5 w-full rounded-2xl border border-ink/15 bg-butter py-3 text-sm font-extrabold transition  disabled:opacity-60">{busy ? "Saving…" : form.id ? "Save changes" : "Add dish"}</button>
           </div>
         </div>
       )}

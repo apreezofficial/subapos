@@ -38,7 +38,7 @@ export default function Stock() {
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Stock</h1>
       <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Count what is on the shelf and update it here. Every change is recorded with your name. Leave a count empty on the menu page if you do not track an item.</p>
 
-      <label className="mt-5 flex max-w-sm items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2.5">
+      <label className="mt-5 flex max-w-sm items-center gap-2 rounded-xl border border-ink/15 bg-white px-3 py-2.5">
         <Search size={16} className="text-ink/70" />
         <span className="sr-only">Search items</span>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search items" className="w-full bg-transparent text-sm font-semibold outline-none" />
@@ -53,12 +53,12 @@ export default function Stock() {
           const low = it.stock !== null && it.stock <= 5;
           const val = draft[it.id] ?? (it.stock === null ? "" : String(it.stock));
           return (
-            <li key={it.id} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-ink bg-white p-3">
+            <li key={it.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink/15 bg-white p-3">
               <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                 <p className="truncate font-extrabold">{it.name}</p>
                 <p className="text-xs font-semibold text-ink/70">{it.category}{it.stock === null ? " · not tracked" : low ? " · low stock" : ""}</p>
               </div>
-              <button type="button" aria-label={`Remove one ${it.name}`} onClick={() => save(it, (it.stock ?? 0) - 1)} disabled={!it.stock} className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink disabled:opacity-30"><Minus size={16} /></button>
+              <button type="button" aria-label={`Remove one ${it.name}`} onClick={() => save(it, (it.stock ?? 0) - 1)} disabled={!it.stock} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 disabled:opacity-30"><Minus size={16} /></button>
               <input
                 inputMode="numeric" aria-label={`${it.name} count`} value={val} placeholder="0"
                 onChange={(e) => setDraft((d) => ({ ...d, [it.id]: e.target.value.replace(/\D/g, "") }))}
@@ -66,7 +66,7 @@ export default function Stock() {
                 onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
                 className={`w-16 rounded-lg border-2 px-2 py-1.5 text-center text-base font-extrabold outline-none ${low ? "border-red-600 text-red-700" : "border-ink"}`}
               />
-              <button type="button" aria-label={`Add one ${it.name}`} onClick={() => save(it, (it.stock ?? 0) + 1)} className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-tangerine text-white"><Plus size={16} /></button>
+              <button type="button" aria-label={`Add one ${it.name}`} onClick={() => save(it, (it.stock ?? 0) + 1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-tangerine text-white"><Plus size={16} /></button>
               <span className="ml-auto w-4 sm:ml-0">{saved === it.id && <Check size={16} className="text-forest" aria-label="Saved" />}</span>
             </li>
           );

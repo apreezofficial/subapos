@@ -263,3 +263,18 @@ body { background: var(--color-cream); color: var(--color-ink); font-family: var
   --ring: #02c27f;
 }
 
+
+/* Dashboard sidebar: our own palette on the shadcn sidebar */
+:root {
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b130f;
+  --sidebar-primary: #0c513f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f3ec;
+  --sidebar-accent-foreground: #08382b;
+  --sidebar-border: rgb(11 19 15 / .08);
+  --sidebar-ring: #0c513f;
+}
+@media print {
+  [data-slot="sidebar"], [data-slot="sidebar-gap"], [data-slot="sidebar-container"] { display: none !important; }
+}

@@ -103,13 +103,13 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
       <div className="drift absolute -left-20 top-10 h-72 w-72 rounded-full bg-tangerine" />
       <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-forest/10" style={{ animationDelay: "-4s" }} />
 
-      <Card className="pop relative w-full max-w-md p-7 shadow-[8px_8px_0_#ffc501] p-4">
+      <Card className="pop relative w-full max-w-md p-7 p-4">
         <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-forest"><ShieldCheck size={13} /> Secure payment</p>
         <p className="mt-1 text-4xl font-extrabold tracking-tight">{ghs(s.intent.totalMinor)}</p>
 
         {st === "paid" && (
           <div className="mt-6 text-center">
-            <span className="pop mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-ink bg-leaf"><Check size={38} strokeWidth={3} /></span>
+            <span className="pop mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-ink/15 bg-leaf"><Check size={38} strokeWidth={3} /></span>
             <h1 className="mt-4 text-2xl font-extrabold">Payment confirmed</h1>
             <p className="mt-1 text-sm font-medium text-ink/75">Your order is with the kitchen. Taking you to live tracking…</p>
           </div>
@@ -117,7 +117,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
 
         {st === "pending" && (
           <div className="mt-6 text-center">
-            <span className="pulse-ring mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink bg-sun"><Method size={26} /></span>
+            <span className="pulse-ring mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-ink/15 bg-sun"><Method size={26} /></span>
             <h1 className="mt-4 text-xl font-extrabold"><Loader2 size={18} className="mr-1.5 inline animate-spin" />{returned ? "Confirming your payment" : "Waiting for payment"}</h1>
             <p className="mt-1 text-sm font-medium text-ink/75">{returned ? "Checking with Paystack. This usually takes a few seconds." : s.attempt?.provider === "paystack" ? "Finish paying on the Paystack page. You will come back here automatically." : s.attempt?.method === "card" ? "Complete the card payment in the secure window." : "Approve the payment prompt on your phone."} We update this page automatically.</p>
             {s.attempt?.provider === "paystack" && s.attempt.checkoutUrl && <a href={s.attempt.checkoutUrl} className="btn btn-green mt-4 w-full">{returned ? "Not finished? Continue on Paystack" : "Continue to Paystack"}</a>}
@@ -127,7 +127,7 @@ export default function Pay({ params }: { params: Promise<{ slug: string; intent
 
         {(st === "awaiting_payment") && (
           <div className="mt-6">
-            {failed && <p className="mb-3 flex items-center gap-2 rounded-xl border-2 border-ink bg-blush px-3 py-2 text-sm font-bold"><XCircle size={16} /> That payment didn&apos;t go through. You were not charged for this order. Try again.</p>}
+            {failed && <p className="mb-3 flex items-center gap-2 rounded-xl border border-ink/15 bg-blush px-3 py-2 text-sm font-bold"><XCircle size={16} /> That payment didn&apos;t go through. You were not charged for this order. Try again.</p>}
             <p className="mb-3 text-sm font-bold">{failed ? "Choose how to retry" : "Choose how to pay"}</p>
             <div className="grid gap-2">
               <Button disabled={busy} onClick={() => start("momo")}><Smartphone size={16} /> Mobile money</Button>

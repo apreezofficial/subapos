@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 type Dispute = { id: number; status: string; reason: string | null; amount_minor: number; source: string; evidence: string | null; due_at: string | null; resolution_note: string | null; order?: { id: number; code: string } | null };
 type OrderOpt = { dbId: number; code: string };
 
-const field = "rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
+const field = "rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-semibold outline-none focus:ring-4 focus:ring-forest/20";
 const TONE: Record<string, string> = { open: "bg-blush", evidence_submitted: "bg-sun/60", won: "bg-forest/20", lost: "bg-ink/10" };
 
 /** Customer payment disputes. They are kept apart from the order and the payment, so history is never rewritten. */
@@ -27,7 +27,7 @@ export default function DisputesPanel({ orders }: { orders: OrderOpt[] }) {
   async function call(url: string, body: unknown) { const r = await api(url, "POST", body); if (!r.ok) { play("error"); setErr(r.error); return false; } play("pop"); setErr(""); load(); return true; }
 
   return (
-    <section className="rounded-2xl border-2 border-ink bg-white p-4 xl:col-span-2">
+    <section className="rounded-2xl border border-ink/15 bg-white p-4 xl:col-span-2">
       <h2 className="flex items-center gap-2 font-extrabold"><Scale size={16} /> Customer payment disputes</h2>
       <p className="mt-1 text-xs font-medium text-ink/70">When a customer disputes a payment with their bank or card network, record it here. The order and payment stay exactly as they were; only the dispute and its outcome are added.</p>
       {err && <p role="alert" className="mt-2 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
@@ -38,8 +38,8 @@ export default function DisputesPanel({ orders }: { orders: OrderOpt[] }) {
       </form>
       <ul className="mt-3 space-y-3">
         {rows.map((d) => (
-          <li key={d.id} className="rounded-xl border-2 border-ink/20 p-3 text-sm">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><b>{d.order?.code ?? "Order"}</b><span>{ghs(d.amount_minor)}</span><span className="min-w-0 flex-1 text-xs font-semibold text-ink/75">{d.reason}{d.source === "paystack" ? " (from Paystack)" : ""}{d.due_at ? ` · reply by ${new Date(d.due_at).toLocaleDateString()}` : ""}</span><span className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-extrabold ${TONE[d.status] ?? ""}`}>{d.status.replace("_", " ")}</span></div>
+          <li key={d.id} className="rounded-xl border border-ink/15/20 p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><b>{d.order?.code ?? "Order"}</b><span>{ghs(d.amount_minor)}</span><span className="min-w-0 flex-1 text-xs font-semibold text-ink/75">{d.reason}{d.source === "paystack" ? " (from Paystack)" : ""}{d.due_at ? ` · reply by ${new Date(d.due_at).toLocaleDateString()}` : ""}</span><span className={`rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-extrabold ${TONE[d.status] ?? ""}`}>{d.status.replace("_", " ")}</span></div>
             {d.evidence && <p className="mt-2 whitespace-pre-line rounded-lg bg-cream p-2 text-xs font-medium">{d.evidence}</p>}
             {d.resolution_note && <p className="mt-1 text-xs font-semibold text-ink/75">Outcome: {d.resolution_note}</p>}
             {["open", "evidence_submitted"].includes(d.status) && (

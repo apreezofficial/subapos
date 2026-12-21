@@ -36,8 +36,8 @@ export default function Home() {
               <Button asChild variant="outline" size="lg" className="h-12 w-full rounded-xl bg-white px-6 text-base sm:w-auto"><Link href="/s/a-plus-restaurant">See a live store</Link></Button>
             </div>
             <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: ".3s" }}>
-              <div className="rounded-2xl border-2 border-ink bg-white px-4 py-2.5"><b className="text-lg">GH₵300</b><span className="ml-1 text-xs font-semibold text-ink/75">/ month</span></div>
-              <div className="rounded-2xl border-2 border-ink bg-forest px-4 py-2.5 text-white"><b className="text-lg">GH₵3,000</b><span className="ml-1 text-xs font-semibold text-white/70">/ year</span><span className="ml-2 rounded-full bg-sun px-2 py-0.5 text-[10px] font-extrabold text-ink">SAVE 17%</span></div>
+              <div className="rounded-2xl border border-ink/15 bg-white px-4 py-2.5"><b className="text-lg">GH₵300</b><span className="ml-1 text-xs font-semibold text-ink/75">/ month</span></div>
+              <div className="rounded-2xl border border-ink/15 bg-forest px-4 py-2.5 text-white"><b className="text-lg">GH₵3,000</b><span className="ml-1 text-xs font-semibold text-white/70">/ year</span><span className="ml-2 rounded-full bg-sun px-2 py-0.5 text-[10px] font-extrabold text-ink">SAVE 17%</span></div>
             </div>
           </div>
 
