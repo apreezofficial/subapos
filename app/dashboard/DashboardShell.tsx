@@ -9,6 +9,7 @@ import SoundToggle from "@/components/SoundToggle";
 import { enableNotifications, listen, notify } from "@/lib/realtime";
 import { startBeams } from "@/lib/beams";
 import { roleLabel } from "@/lib/roles";
+import PageGuide from "@/components/PageGuide";
 
 const nav = [
   ["/dashboard", "Sell", LayoutGrid],
@@ -118,6 +119,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <Link href={`/s/${business.slug}`} target="_blank" className="flex items-center justify-between rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-extrabold transition hover:-translate-y-0.5">
             View live store <ExternalLink size={15} />
           </Link>
+          <div className="px-1"><PageGuide path={path} /></div>
           <div className="flex items-center gap-3 rounded-2xl bg-cream p-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-tangerine font-extrabold text-white">{user.name[0]?.toUpperCase()}</span>
             <div className="min-w-0 flex-1 leading-tight"><p className="truncate text-sm font-extrabold">{user.name}</p><p className="truncate text-xs font-medium text-ink/70">{roleLabel(user.role)} · {business.name}</p></div>
@@ -134,6 +136,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           {items.map(([href, label]) => (
             <Link key={href} href={href} className={`shrink-0 rounded-full border-2 px-4 py-2 text-sm font-bold ${path === href ? "border-ink bg-butter" : "border-transparent text-ink/75"}`}>{label}{href === "/dashboard/kitchen" && active > 0 && <span className="ml-1.5 rounded-full bg-tangerine px-1.5 text-[11px] font-extrabold text-white">{active}</span>}</Link>
           ))}
+          <PageGuide path={path} />
           <SoundToggle className="ml-auto !h-9 !w-9 shrink-0" />
           <button onClick={signOut} aria-label="Sign out" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink/70"><LogOut size={16} /></button>
         </div>
