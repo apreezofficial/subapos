@@ -25,14 +25,18 @@ export const GUIDES: Record<string, Guide> = {
   "/dashboard/qr": { title: "QR codes", what: "Codes customers scan to see the menu.", steps: ["Print a code for each table.", "Stick it on the table. Customers scan it with their phone camera.", "They see the menu and can order from their phone."] },
 };
 
-export default function PageGuide({ path }: { path: string }) {
+export default function PageGuide({ path, icon = false }: { path: string; icon?: boolean }) {
   const [open, setOpen] = useState(false);
   const g = GUIDES[path];
   if (!g) return null;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5 rounded-full"><CircleHelp size={15} /> How to use this page</Button>
+        {icon ? (
+          <button type="button" aria-label={`Help: how to use ${g.title}`} title="How to use this page" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-white text-ink/70 shadow-sm transition hover:border-forest hover:text-forest"><CircleHelp size={16} /></button>
+        ) : (
+          <Button variant="outline" size="sm" className="gap-1.5 rounded-full"><CircleHelp size={15} /> How to use this page</Button>
+        )}
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
