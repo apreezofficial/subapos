@@ -2,12 +2,8 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { LogIn } from "lucide-react";
-import Logo from "@/components/Logo";
+import AuthShell, { AUTH_BUTTON, AUTH_INPUT, AUTH_LABEL } from "@/components/AuthShell";
 import { play } from "@/lib/sounds";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 
 function LoginForm() {
   const next = useSearchParams().get("next");
@@ -40,36 +36,41 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-cream px-4 py-10">
-      <Card className="pop w-full max-w-sm p-7 p-4">
-        <Link href="/"><Logo /></Link>
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight">Sign in</h1>
-        <p className="mt-1 text-sm font-medium text-ink/75">Open your terminal, kitchen and storefront.</p>
-        {demo ? (
-          <div className="mt-5 rounded-2xl bg-butter p-4 text-sm font-semibold">
-            This copy is running in demo mode, so there is no sign-in. <Link href="/dashboard" className="font-semibold underline">Open the dashboard</Link>.
-          </div>
-        ) : (
-          <form onSubmit={submit} className="mt-5 space-y-3">
-            {challenge ? (
-              <>
-                <p className="text-sm font-semibold text-ink/70">Open your authenticator app and type the 6-digit code. Lost your phone? Use one of your recovery codes instead.</p>
-                <Input className="text-center text-lg tracking-widest" inputMode="text" autoComplete="one-time-code" autoFocus placeholder="123456" aria-label="Authenticator code" value={code} onChange={(e) => setCode(e.target.value)} required />
-              </>
-            ) : (
-              <>
-                <Input  type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                <Input  type="password" autoComplete="current-password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-              </>
-            )}
-            {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
-            <Button disabled={busy || (challenge ? !code : !email || !password)} className="w-full !py-3.5" data-sound="off"><LogIn size={16} /> {busy ? "Signing in…" : challenge ? "Verify and sign in" : "Sign in"}</Button>
-            {challenge && <button type="button" onClick={() => { setChallenge(""); setCode(""); setErr(""); }} className="w-full text-center text-sm font-bold text-ink/75 underline">Back</button>}
-          </form>
-        )}
-        <p className="mt-5 text-center text-sm font-medium text-ink/75">New here? <Link href="/setup" className="font-semibold text-forest underline">Set up your business</Link></p>
-      </Card>
-    </div>
+    <AuthShell
+      title="Welcome back"
+      subtitle="Open your terminal, kitchen and storefront."
+      footer={<>New here? <Link href="/setup" className="font-semibold text-forest underline decoration-forest/30 underline-offset-4 hover:decoration-forest">Set up your business</Link></>}
+    >
+      {demo ? (
+        <div className="rounded-2xl bg-[#f7f6f1] p-4 text-sm font-medium">
+          This copy is running in demo mode, so there is no sign-in. <Link href="/dashboard" className="font-semibold underline">Open the dashboard</Link>.
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-4">
+          {challenge ? (
+            <div>
+              <p className="mb-3 text-sm text-ink/60">Open your authenticator app and type the 6-digit code. Lost your phone? Use one of your recovery codes instead.</p>
+              <label htmlFor="code" className={AUTH_LABEL}>Authenticator code</label>
+              <input id="code" className={`${AUTH_INPUT} text-center text-lg tracking-widest`} inputMode="text" autoComplete="one-time-code" autoFocus placeholder="123456" value={code} onChange={(e) => setCode(e.target.value)} required />
+            </div>
+          ) : (
+            <>
+              <div>
+                <label htmlFor="email" className={AUTH_LABEL}>Email</label>
+                <input id="email" className={AUTH_INPUT} type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+              <div>
+                <label htmlFor="password" className={AUTH_LABEL}>Password</label>
+                <input id="password" className={AUTH_INPUT} type="password" autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              </div>
+            </>
+          )}
+          {err && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{err}</p>}
+          <button disabled={busy || (challenge ? !code : !email || !password)} className={AUTH_BUTTON} data-sound="off">{busy ? "Signing in…" : challenge ? "Verify and sign in" : "Sign in"}</button>
+          {challenge && <button type="button" onClick={() => { setChallenge(""); setCode(""); setErr(""); }} className="w-full text-center text-sm font-medium text-ink/60 underline">Back</button>}
+        </form>
+      )}
+    </AuthShell>
   );
 }
 
