@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Nav from "@/components/Nav";
-import SnapScroll from "@/components/SnapScroll";
 import { CtaSection, FaqSection, FeatureGrid, Footer, PricingSection, StackCards } from "@/components/marketing";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -11,9 +10,8 @@ export default function Home() {
   return (
     <main className="overflow-x-clip bg-white text-ink">
       <Nav />
-      <SnapScroll />
 
-      <section className="relative isolate flex min-h-[100svh] snap-start items-center justify-center overflow-hidden bg-white px-5 pb-24 pt-28 text-center md:min-h-[820px]">
+      <section className="relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-white px-5 pb-24 pt-28 text-center md:min-h-[820px]">
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-white">
           <div className="hero-pan absolute -inset-[3%] bg-cover bg-center grayscale" style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&fm=jpg&q=75&w=2200")' }} />
           <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/65 to-white" />

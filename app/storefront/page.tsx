@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
-import SnapScroll from "@/components/SnapScroll";
 import FeatureSection from "@/components/FeatureSection";
 import { CtaSection, Footer, PageHero } from "@/components/marketing";
 import { BuilderMock, OnlineMock, QrMock } from "@/components/mockups";
@@ -13,7 +12,6 @@ export default function Storefront() {
   return (
     <main className="overflow-x-clip">
       <Nav />
-      <SnapScroll />
       <PageHero tag="Storefront" title={<>Your own branded <span className="text-forest">website.</span></>} sub="Design it in minutes, then take orders online. No developer needed.">
         <Link href="/setup" className="inline-flex h-11 items-center rounded-md bg-forest px-5 text-sm font-medium text-white hover:bg-forest-deep">Build my store</Link>
         <Link href="/s/a-plus-restaurant" className="text-sm font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink">See a live store</Link>
