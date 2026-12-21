@@ -129,13 +129,13 @@ class DashboardTest extends ApiTestCase
         $h = $this->owner();
         $cat = $this->postJson('/api/dashboard/categories', ['name' => 'Specials'], $h)->assertCreated()->json('data.id');
         $photo = 'data:image/jpeg;base64,'.base64_encode(str_repeat('x', 500));
-        $p = $this->postJson('/api/dashboard/products', ['name' => 'Kelewele', 'price' => 25, 'category_id' => $cat, 'station' => 'wok', 'image_url' => $photo], $h)
+        $p = $this->postJson('/api/dashboard/products', ['name' => 'Test Photo Dish', 'price' => 25, 'category_id' => $cat, 'station' => 'wok', 'image_url' => $photo], $h)
             ->assertCreated()->json('data');
         $this->assertSame($photo, $p['image_url']);
 
-        $this->getJson('/api/stores/a-plus-restaurant')->assertOk()->assertJsonFragment(['name' => 'Kelewele']);
+        $this->getJson('/api/stores/a-plus-restaurant')->assertOk()->assertJsonFragment(['name' => 'Test Photo Dish']);
         $this->putJson("/api/dashboard/products/{$p['id']}", ['price' => 30, 'is_available' => false], $h)->assertOk()->assertJsonPath('data.price', '30.00');
-        $this->getJson('/api/stores/a-plus-restaurant')->assertJsonMissing(['name' => 'Kelewele']);
+        $this->getJson('/api/stores/a-plus-restaurant')->assertJsonMissing(['name' => 'Test Photo Dish']);
         $this->deleteJson("/api/dashboard/products/{$p['id']}", [], $h)->assertOk();
     }
 

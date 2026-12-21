@@ -283,3 +283,8 @@ body { background: var(--color-cream); color: var(--color-ink); font-family: var
 @keyframes hero-pan { from { transform: scale(1.02) translateX(-.35%); } to { transform: scale(1.07) translateX(.35%); } }
 .hero-pan { animation: hero-pan 42s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .hero-pan { animation: none; } }
+
+/* On-scroll drawing: paths inside .draw start undrawn and trace themselves once visible */
+.draw .stroke { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s cubic-bezier(.65, 0, .35, 1) var(--d, 0s); }
+.draw[data-drawn="true"] .stroke { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) { .draw .stroke { stroke-dashoffset: 0; transition: none; } }

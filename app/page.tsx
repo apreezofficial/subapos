@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Nav from "@/components/Nav";
+import { Scribble } from "@/components/Draw";
 import { CtaSection, FaqSection, FeatureGrid, Footer, PricingSection, StackCards } from "@/components/marketing";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -20,7 +21,7 @@ export default function Home() {
         <div className="relative z-10 mx-auto -mt-8 max-w-[960px]">
           <p className="rise text-xs font-semibold uppercase tracking-[0.22em] text-forest">Built for restaurants in Ghana</p>
           <h1 className="rise mt-5 text-balance text-[clamp(2.7rem,6.6vw,5.7rem)] font-semibold leading-[0.98] tracking-[-0.065em]" style={{ animationDelay: ".06s" }}>
-            Run your whole restaurant <span className="md:block">from one screen.</span>
+            Run your whole restaurant <span className="md:block"><Scribble>from one screen.</Scribble></span>
           </h1>
           <p className="rise mx-auto mt-6 max-w-xl text-base leading-7 text-ink/70 md:text-lg" style={{ animationDelay: ".12s" }}>
             Orders, kitchen, online store, QR codes and a WhatsApp AI agent that sells 24/7. Built for how restaurants in Ghana really work.

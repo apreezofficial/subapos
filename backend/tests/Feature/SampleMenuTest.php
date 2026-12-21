@@ -15,9 +15,9 @@ class SampleMenuTest extends ApiTestCase
     {
         $this->register(['sample_menu' => true])->assertCreated();
         $mine = Business::where('slug', 'kofi-chop-bar')->firstOrFail();
-        $this->assertSame(9, $mine->products()->where('is_extra', false)->count());
-        $this->assertSame(4, $mine->products()->where('is_extra', true)->count());
-        $this->assertCount(9, $this->getJson('/api/stores/kofi-chop-bar')->json('products'));
+        $this->assertSame(45, $mine->products()->where('is_extra', false)->count());
+        $this->assertSame(15, $mine->products()->where('is_extra', true)->count());
+        $this->assertCount(45, $this->getJson('/api/stores/kofi-chop-bar')->json('products'));
 
         $this->register(['business_name' => 'Empty Kitchen', 'sample_menu' => false])->assertCreated();
         $this->assertSame(0, Business::where('slug', 'empty-kitchen')->firstOrFail()->products()->count());
@@ -31,6 +31,6 @@ class SampleMenuTest extends ApiTestCase
         $this->app['auth']->forgetGuards();
         $this->postJson('/api/dashboard/products/sample', [], $h)->assertStatus(409);
         $this->app['auth']->forgetGuards();
-        $this->assertSame(13, $this->getJson('/api/dashboard/products', $h)->assertOk()->json('data') ? count($this->getJson('/api/dashboard/products', $h)->json('data')) : 0);
+        $this->assertSame(60, $this->getJson('/api/dashboard/products', $h)->assertOk()->json('data') ? count($this->getJson('/api/dashboard/products', $h)->json('data')) : 0);
     }
 }

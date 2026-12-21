@@ -31,7 +31,7 @@ class FreshStartTest extends \Tests\TestCase
         $this->assertSame(1, Business::count());
         $this->assertSame('platform', User::where('email', 'boss@ggs.test')->value('role'));
         $b = Business::firstOrFail();
-        $this->assertSame(9, $b->products()->where('is_extra', false)->count());
+        $this->assertSame(45, $b->products()->where('is_extra', false)->count()); // 30 dishes and 15 small chops
         $this->assertSame(8, $b->users()->count());
         $this->assertCount(8, $b->floorTables);
         $this->postJson('/api/auth/login', ['email' => 'cashier@demo.pastapos.com', 'password' => 'demo-pass-1'])->assertOk()->assertJsonStructure(['token']);

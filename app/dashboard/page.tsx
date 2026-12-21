@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { AlertCircle, BellRing, Eye, EyeOff, Banknote, Bike, Check, CreditCard, Drumstick, FlaskConical, LayoutGrid, Loader2, Minus, Percent, Plus, ScanBarcode, Search, ShieldCheck, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat, Wallet, X } from "lucide-react";
+import { AlertCircle, BellRing, Eye, EyeOff, Banknote, Bike, Check, CreditCard, Drumstick, Cookie, Egg, FlaskConical, LayoutGrid, Loader2, Minus, Percent, Plus, ScanBarcode, Search, ShieldCheck, ShoppingBag, Smartphone, Soup, Store, Trash2, UtensilsCrossed, Utensils, Wheat, Wallet, X } from "lucide-react";
 import type { MenuItem, Order, TableRow } from "@/lib/db";
 import { ghs } from "@/lib/cart";
 import { play } from "@/lib/sounds";
@@ -19,7 +19,7 @@ const STORE_KEY = "pastapos:pos-lines";
 const HIDE_KEY = "pastapos:hide-sales";
 const COLS_KEY = "pastapos:pos-cols";
 const COLS = [2, 3, 4, 5] as const;
-const CAT_ICON: Record<string, typeof Soup> = { All: LayoutGrid, Chicken: Drumstick, Noodles: Soup, Rice: Wheat, Local: UtensilsCrossed };
+const CAT_ICON: Record<string, typeof Soup> = { All: LayoutGrid, Rice: Wheat, Soups: Soup, Grills: Drumstick, "Small chops": Cookie, Snacks: Cookie, Pastries: Cookie, Breakfast: Egg, "Local dishes": UtensilsCrossed };
 const TYPES = [["dine_in", "Dine-in", Utensils], ["takeaway", "Takeaway", ShoppingBag], ["delivery", "Delivery", Bike]] as const;
 const PAY = [["cash", "Cash", Banknote], ["momo", "MoMo", Smartphone], ["card", "Card", CreditCard]] as const;
 const TABLE_TONE: Record<string, string> = { available: "bg-white", reserved: "bg-lilac", occupied: "bg-tangerine/70", cleaning: "bg-sky", unavailable: "bg-neutral-200 text-ink/70" };

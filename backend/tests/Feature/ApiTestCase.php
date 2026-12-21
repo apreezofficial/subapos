@@ -16,6 +16,19 @@ abstract class ApiTestCase extends TestCase
     {
         parent::setUp();
         $this->seed(DemoSeeder::class);
+
+        // Test-only fixtures: fixed names, prices and stations, so tests do not depend on the starter menu.
+        $biz = \App\Models\Business::where('slug', 'a-plus-restaurant')->firstOrFail();
+        $fixtures = [
+            ['1/4 Fried Chicken', 80, 'grill'], ['1/4 Grilled Chicken', 82, 'grill'], ['Assorted Meat Noodles', 160, 'wok'], ['Assorted Meat Jollof', 120, 'pots'],
+            ['Banku', 40, 'pots'], ['Beef Waakye', 70, 'pots'], ['Beef & Green Pepper Noodles', 110, 'wok'], ['Beef & Green Pepper Sauce', 95, 'pots'], ['Beef Stew', 60, 'pots'],
+        ];
+        foreach ($fixtures as $i => [$name, $price, $station]) {
+            $biz->products()->updateOrCreate(['name' => $name], ['price' => $price, 'station' => $station, 'is_extra' => false, 'sort_order' => 200 + $i, 'barcode' => \App\Support\SampleMenu::ean13('600900000'.str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT))]);
+        }
+        foreach ([['Pepper', 3], ['Fried Egg', 5], ['Extra Rice', 15], ['Plantain', 10]] as $i => [$name, $price]) {
+            $biz->products()->updateOrCreate(['name' => $name], ['price' => $price, 'is_extra' => true, 'sort_order' => 300 + $i]);
+        }
     }
 
     /** Bearer headers for a user. Resets the cached guard so switching users inside one test really switches. */

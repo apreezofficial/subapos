@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Bot, ChefHat, QrCode, Check, Store } from "lucide-react";
 import Logo from "./Logo";
 import Reveal from "./Reveal";
+import { Rings, Scribble, Waves } from "./Draw";
 import FeatureCards from "./FeatureCards";
 
 export const marquee = ["Kitchen app", "Waiter app", "QR codes", "Online checkout", "Spin-to-win games", "WhatsApp AI agent", "Loyalty points", "Works offline", "Receipts & invoices", "Audit logs"];
@@ -70,10 +71,11 @@ export function Marquee() {
 
 export function StackCards({ id }: { id?: string }) {
   return (
-    <section className="bg-white px-5 py-14 sm:py-24" id={id}>
-      <div className="mx-auto max-w-6xl">
+    <section className="relative overflow-hidden bg-white px-5 py-14 sm:py-24" id={id}>
+      <Rings className="-left-16 -top-16 h-72 w-72 rotate-180 sm:h-[26rem] sm:w-[26rem]" />
+      <div className="relative mx-auto max-w-6xl">
         <Reveal>
-          <h2 className="mx-auto max-w-2xl text-balance text-center text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Sell in-store, online and on WhatsApp.</h2>
+          <h2 className="mx-auto max-w-2xl text-balance text-center text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Sell in-store, online and on <Scribble>WhatsApp.</Scribble></h2>
           <p className="mx-auto mt-4 max-w-xl text-center text-base leading-7 text-ink/65 sm:text-lg">One place for every order.</p>
         </Reveal>
         <div className="mt-14 divide-y divide-ink/10 border-y border-ink/10">
@@ -101,10 +103,11 @@ export function StackCards({ id }: { id?: string }) {
 
 export function FeatureGrid() {
   return (
-    <section className="bg-cream py-14 sm:py-24">
-      <div className="mx-auto max-w-6xl px-5 md:px-10">
+    <section className="relative overflow-hidden bg-cream py-14 sm:py-24">
+      <Waves className="top-0 h-40 sm:h-56" />
+      <div className="relative mx-auto max-w-6xl px-5 md:px-10">
         <Reveal>
-          <h2 className="max-w-xl text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Built for the whole floor.</h2>
+          <h2 className="max-w-xl text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Built for the <Scribble>whole floor.</Scribble></h2>
           <p className="mt-3 max-w-lg text-base leading-7 text-ink/65 sm:text-lg">From the table to the kitchen to the customer&apos;s phone.</p>
         </Reveal>
         <FeatureCards />
@@ -119,12 +122,13 @@ export function PricingSection({ id, heading = true }: { id?: string; heading?: 
     { name: "Yearly", price: "GH₵3,000", per: "/year", note: "Save 17%", items: ["Everything in monthly", "2 months free", "Priority support"], cta: "Choose yearly", featured: true },
   ];
   return (
-    <section id={id} className="bg-white px-5 py-14 sm:py-24">
-      <div className="mx-auto max-w-4xl">
+    <section id={id} className="relative overflow-hidden bg-white px-5 py-14 sm:py-24">
+      <Rings className="-bottom-20 -right-20 h-72 w-72 sm:h-[26rem] sm:w-[26rem]" />
+      <div className="relative mx-auto max-w-4xl">
         {heading && (
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">One price. No surprises.</h2>
+              <h2 className="text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">One price. <Scribble>No surprises.</Scribble></h2>
               <p className="mt-3 text-base leading-7 text-ink/65 sm:text-lg">Everything is included. Pay monthly, or save with a year.</p>
             </div>
           </Reveal>
@@ -153,7 +157,7 @@ export function FaqSection({ id, limit, heading = true }: { id?: string; limit?:
   return (
     <section id={id} className="bg-cream px-5 py-14 sm:py-24">
       <div className="mx-auto max-w-3xl">
-        {heading && <Reveal><h2 className="text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Questions, answered.</h2></Reveal>}
+        {heading && <Reveal><h2 className="text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Questions, <Scribble>answered.</Scribble></h2></Reveal>}
         <div className="mt-8 divide-y divide-ink/10 border-y border-ink/10 sm:mt-10">
           {faqs.slice(0, limit).map(([q, a]) => (
             <details key={q} className="group py-5 [&_summary::-webkit-details-marker]:hidden">

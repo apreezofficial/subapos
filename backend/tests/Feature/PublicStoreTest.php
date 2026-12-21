@@ -11,8 +11,8 @@ class PublicStoreTest extends ApiTestCase
     public function test_store_lists_menu_and_extras_separately(): void
     {
         $res = $this->getJson('/api/stores/a-plus-restaurant')->assertOk();
-        $this->assertCount(9, $res->json('products'));
-        $this->assertCount(4, $res->json('extras'));
+        $this->assertCount(54, $res->json('products')); // 45 starter meals + 9 test fixtures
+        $this->assertCount(18, $res->json('extras')); // 15 starter extras + 3 test fixtures
         $res->assertJsonPath('store.primary_color', '#0c513f');
     }
 

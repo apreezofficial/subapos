@@ -27,12 +27,15 @@ export default function Nav() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors ${scrolled || open ? "border-ink/10 bg-white/85" : "border-transparent bg-white/50"}`}>
-        <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 md:px-10">
+      <header className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-all duration-300 ${scrolled || open ? "border-ink/10 bg-white/85 shadow-[0_1px_12px_rgba(11,19,15,0.04)]" : "border-transparent bg-white/50"}`}>
+        <nav aria-label="Main" className={`mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 transition-[height] duration-300 md:px-10 ${scrolled || open ? "h-14" : "h-16"}`}>
           <Link href="/" aria-label="PastaPOS home"><Logo size={32} /></Link>
-          <div className="hidden items-center gap-6 text-sm font-medium lg:flex">
+          <div className="hidden items-center gap-1 text-sm font-medium lg:flex">
             {links.map(([label, href]) => (
-              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`transition-colors hover:text-ink ${path === href ? "text-ink" : "text-ink/60"}`}>{label}</Link>
+              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`group relative rounded-full px-3.5 py-2 transition-colors hover:bg-ink/5 hover:text-ink ${path === href ? "text-ink" : "text-ink/60"}`}>
+                {label}
+                <span className={`absolute inset-x-3.5 bottom-1 h-0.5 origin-left rounded-full bg-forest transition-transform duration-300 ${path === href ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
+              </Link>
             ))}
           </div>
           <div className="hidden items-center gap-5 lg:flex">

@@ -1,13 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 import { Bot, Check, ChefHat, CloudOff, Gift, Search, Send, Star, Wifi } from "lucide-react";
 
-const ph = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=300&q=60`;
 const DISH = {
-  noodles: ph("photo-1569718212165-3a8278d5f624"),
-  chicken: ph("photo-1598103442097-8b74394b95c6"),
-  jollof: ph("photo-1604329760661-e71dc83f8f26"),
-  waakye: ph("photo-1547592180-85f173990554"),
-  fried: ph("photo-1626645738196-c2a7c87a8f58"),
+  noodles: "https://deeskitchengh.com/hero-images/grilled-fish-banku.jpg",
+  chicken: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/25/23/ce/7b/grilled-chicken.jpg?h=-1&s=1&w=600",
+  jollof: "https://accrabites.com/images/JollofChickenClassic-2-p-800.png",
+  waakye: "https://images.bolt.eu/store/2025/2025-10-29/e0570d57-a7c1-40f6-8b8f-23e4ba2e3765.png",
+  fried: "https://marwako.vercel.app/marwako/friedricechicken.JPG",
 };
 
 /* ---------- device frames ---------- */
@@ -46,9 +45,9 @@ export function WaiterMock() {
         <div className="mx-2.5 rounded-xl bg-ink px-3 py-2 text-center font-bold text-white">+ New order</div>
       </Phone>
       <Phone className="hidden sm:block" tilt={3}>
-        <Bar><span>Table 4</span><span className="text-forest">GH₵ 322</span></Bar>
+        <Bar><span>Table 4</span><span className="text-forest">GH₵ 180</span></Bar>
         <div className="space-y-1.5 p-2.5">
-          {[[DISH.noodles, "Meat Noodles", "2"], [DISH.chicken, "Grilled Chicken", "1"], [DISH.waakye, "Beef Waakye", "1"]].map(([i, n, q]) => (
+          {[[DISH.jollof, "Jollof Rice", "2"], [DISH.chicken, "Grilled Chicken", "1"], [DISH.waakye, "Waakye", "1"]].map(([i, n, q]) => (
             <div key={n} className="flex items-center gap-2 rounded-xl border border-ink/15 p-1.5"><img src={i} alt="" className="h-9 w-9 rounded-lg object-cover" /><b className="flex-1">{n}</b><span className="rounded-full bg-butter px-2 font-semibold">×{q}</span></div>
           ))}
         </div>
@@ -72,7 +71,7 @@ export function KitchenMock() {
     <Tablet>
       <Bar><span className="flex items-center gap-1.5"><ChefHat size={13} /> Kitchen display</span><span className="rounded-full bg-mint px-2 py-0.5 text-forest">● 5 active</span></Bar>
       <div className="flex gap-2 p-2.5">
-        {col("Placed", "bg-sun", [["ORD-098071", "2× Noodles", "Table 4"], ["ORD-098072", "1× Jollof", "Pickup"]])}
+        {col("Placed", "bg-sun", [["ORD-098071", "2× Jollof", "Table 4"], ["ORD-098072", "1× Banku", "Pickup"]])}
         {col("Preparing", "bg-tangerine", [["ORD-098069", "3× Fried Chicken", "Table 2"]])}
         {col("Ready", "bg-leaf", [["ORD-098068", "1× Waakye", "Pickup"]])}
       </div>
@@ -95,7 +94,7 @@ export function QrMock() {
       <Phone tilt={3}>
         <div className="relative h-24"><img src={DISH.fried} alt="" className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent" /><b className="absolute bottom-2 left-3 text-sm text-white">A Plus Restaurant</b></div>
         <div className="flex gap-1 px-2.5 py-2">{["All", "Chicken", "Rice"].map((c, i) => <span key={c} className={`rounded-full border border-ink/15 px-2 py-0.5 font-bold ${i === 0 ? "bg-forest text-white" : ""}`}>{c}</span>)}</div>
-        <div className="grid grid-cols-2 gap-1.5 px-2.5">{[[DISH.jollof, "Jollof", "120"], [DISH.waakye, "Waakye", "70"]].map(([i, n, p]) => <div key={n} className="overflow-hidden rounded-xl border border-ink/15"><img src={i} alt="" className="h-14 w-full object-cover" /><p className="px-1.5 pt-1 font-bold">{n}</p><p className="px-1.5 pb-1 font-semibold text-forest">GH₵{p}</p></div>)}</div>
+        <div className="grid grid-cols-2 gap-1.5 px-2.5">{[[DISH.jollof, "Jollof", "55"], [DISH.waakye, "Waakye", "45"]].map(([i, n, p]) => <div key={n} className="overflow-hidden rounded-xl border border-ink/15"><img src={i} alt="" className="h-14 w-full object-cover" /><p className="px-1.5 pt-1 font-bold">{n}</p><p className="px-1.5 pb-1 font-semibold text-forest">GH₵{p}</p></div>)}</div>
         <div className="absolute inset-x-3 bottom-3 rounded-full bg-forest py-2 text-center font-bold text-white">View cart · 2</div>
       </Phone>
     </div>
@@ -118,7 +117,7 @@ export function OnlineMock() {
         <div className="mx-2.5 rounded-full bg-forest py-2 text-center font-bold text-white">Place order</div>
       </Phone>
       <Phone className="hidden sm:block" tilt={3}>
-        <div className="p-3"><p className="text-[8px] font-semibold uppercase tracking-widest text-forest">Order ORD-098070</p><p className="text-sm font-semibold">Assorted Meat Noodles</p>
+        <div className="p-3"><p className="text-[8px] font-semibold uppercase tracking-widest text-forest">Order ORD-098070</p><p className="text-sm font-semibold">Jollof Rice with Chicken</p>
           <ol className="mt-4 space-y-3">{steps.map(([s, d]) => <li key={s} className={`flex items-center gap-2 font-bold ${d ? "" : "opacity-35"}`}><span className={`flex h-5 w-5 items-center justify-center rounded-full border border-ink/15 ${d ? "bg-leaf" : "bg-white"}`}>{d && <Check size={10} strokeWidth={3} />}</span>{s}</li>)}</ol></div>
       </Phone>
     </div>
@@ -153,7 +152,7 @@ export function LoyaltyMock() {
 
 /* ---------- 6. Inventory ---------- */
 export function InventoryMock() {
-  const rows = [["Assorted Meat Noodles", 42, "bg-leaf"], ["1/4 Grilled Chicken", 18, "bg-sun"], ["Beef Waakye", 6, "bg-tangerine"], ["Banku", 55, "bg-leaf"], ["Extra Rice", 3, "bg-tangerine"]] as const;
+  const rows = [["Jollof Rice with Chicken", 42, "bg-leaf"], ["Grilled Chicken", 18, "bg-sun"], ["Waakye with Beef and Egg", 6, "bg-tangerine"], ["Banku with Grilled Tilapia", 55, "bg-leaf"], ["Gari", 3, "bg-tangerine"]] as const;
   return (
     <Tablet>
       <Bar><span>Inventory</span><span className="flex items-center gap-1 rounded-full bg-white px-2 py-0.5 ring-1 ring-ink/20"><Search size={11} /> Scan barcode</span></Bar>
@@ -179,12 +178,12 @@ export function ReceiptMock() {
         <p className="text-center text-xs font-semibold">A PLUS RESTAURANT</p>
         <p className="text-center text-[8px] opacity-60">Accra · 0545514179</p>
         <div className="my-2 border-t border-dashed border-ink/40" />
-        {[["2× Meat Noodles", "320.00"], ["1× Grilled Chicken", "82.00"], ["1× Waakye", "70.00"]].map(([a, b]) => <div key={a} className="flex justify-between py-0.5"><span>{a}</span><span>{b}</span></div>)}
+        {[["2× Banku and Tilapia", "170.00"], ["1× Grilled Chicken", "25.00"], ["1× Waakye", "45.00"]].map(([a, b]) => <div key={a} className="flex justify-between py-0.5"><span>{a}</span><span>{b}</span></div>)}
         <div className="my-2 border-t border-dashed border-ink/40" />
-        <div className="flex justify-between"><span>Subtotal</span><span>472.00</span></div>
-        <div className="flex justify-between"><span>VAT 15%</span><span>61.57</span></div>
-        <div className="flex justify-between"><span>Discount</span><span>-47.20</span></div>
-        <div className="mt-1 flex justify-between text-xs font-semibold"><span>TOTAL</span><span>GH₵ 425.00</span></div>
+        <div className="flex justify-between"><span>Subtotal</span><span>240.00</span></div>
+        <div className="flex justify-between"><span>VAT 15%</span><span>31.30</span></div>
+        <div className="flex justify-between"><span>Discount</span><span>-24.00</span></div>
+        <div className="mt-1 flex justify-between text-xs font-semibold"><span>TOTAL</span><span>GH₵ 216.00</span></div>
         <div className="mt-3 flex justify-center gap-1"><span className="rounded-full bg-forest px-2 py-1 font-sans text-[8px] font-bold text-white">Print</span><span className="rounded-full bg-sun px-2 py-1 font-sans text-[8px] font-bold">WhatsApp</span></div>
       </div>
     </Phone>
@@ -214,7 +213,7 @@ export function OfflineMock() {
       <Phone tilt={-3}>
         <div className="flex items-center gap-1.5 bg-tangerine px-3 py-1.5 font-semibold"><CloudOff size={12} /> You&apos;re offline. Sales are saved.</div>
         <div className="space-y-1.5 p-2.5">
-          {["ORD-098071 · GH₵ 160", "ORD-098072 · GH₵ 82", "ORD-098073 · GH₵ 120"].map((o) => <div key={o} className="flex items-center justify-between rounded-xl border border-ink/15 p-2 font-bold">{o}<span className="rounded-full bg-sun px-1.5 text-[8px]">queued</span></div>)}
+          {["ORD-098071 · GH₵ 55", "ORD-098072 · GH₵ 45", "ORD-098073 · GH₵ 85"].map((o) => <div key={o} className="flex items-center justify-between rounded-xl border border-ink/15 p-2 font-bold">{o}<span className="rounded-full bg-sun px-1.5 text-[8px]">queued</span></div>)}
         </div>
         <div className="mx-2.5 rounded-xl bg-butter p-2 text-center font-bold">3 sales waiting to sync</div>
       </Phone>
@@ -237,9 +236,9 @@ export function WhatsappMock() {
       <div className="flex items-center gap-2 bg-forest px-3 py-2 text-white"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20"><Bot size={14} /></span><div><p className="font-semibold">A Plus · AI agent</p><p className="text-[8px] opacity-70">online</p></div></div>
       <div className="h-full space-y-1.5 bg-[#efe7dc] p-2.5">
         {m(true, "Hi, what's good today?")}
-        {m(false, "Welcome! Try our Assorted Meat Noodles (GH₵160) or Grilled Chicken (GH₵82).")}
+        {m(false, "Welcome! Try our Jollof Rice with Chicken (GH₵55) or Waakye with Beef and Egg (GH₵45).")}
         {m(true, "1 noodles for pickup please")}
-        {m(false, "Your cart is GH₵160. Pay securely here to confirm: pay.pastapos.com/ci_8f3a. We start cooking once it is paid.")}
+        {m(false, "Your cart is GH₵55. Pay securely here to confirm: pay.pastapos.com/ci_8f3a. We start cooking once it is paid.")}
         <div className="flex items-center gap-1.5 pt-1"><span className="flex-1 rounded-full bg-white px-3 py-1.5 text-ink/70">Message</span><span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-white"><Send size={11} /></span></div>
       </div>
     </Phone>

@@ -4,34 +4,51 @@ namespace App\Support;
 
 use App\Models\Business;
 
-/** The starter menu a new business can begin with: 9 Ghanaian favourites and 4 extras. Prices are only a starting point. */
+/**
+ * The starter menu a new business can begin with: Ghanaian dishes, small chops and extras, from
+ * database/data/ghanaian_menu.json. Prices (GH₵) are a starting point only. The photos are links to
+ * public pages and their reuse rights are not verified, so each business should replace them with its own.
+ */
 final class SampleMenu
 {
-    private const DISHES = [
-        ['1/4 Fried Chicken', 80, 'Chicken', 'photo-1626645738196-c2a7c87a8f58', 'Crispy fried quarter chicken with pepper sauce.'],
-        ['1/4 Grilled Chicken', 82, 'Chicken', 'photo-1598103442097-8b74394b95c6', 'Charcoal grilled quarter chicken.'],
-        ['Assorted Meat Noodles', 160, 'Noodles', 'photo-1569718212165-3a8278d5f624', 'Noodles with beef, chicken and sausage.'],
-        ['Assorted Meat Jollof', 120, 'Rice', 'photo-1604329760661-e71dc83f8f26', 'Smoky jollof with assorted meat.'],
-        ['Banku', 40, 'Local', 'photo-1606850780554-b55ea4dd0b70', 'Banku with hot pepper and tilapia.'],
-        ['Beef Waakye', 70, 'Rice', 'photo-1547592180-85f173990554', 'Waakye with beef, egg and gari.'],
-        ['Beef & Green Pepper Noodles', 110, 'Noodles', 'photo-1582878826629-29b7ad1cdc43', 'Stir-fried noodles with beef strips.'],
-        ['Beef & Green Pepper Sauce', 95, 'Local', 'photo-1544025162-d76694265947', 'Beef in green pepper sauce.'],
-        ['Beef Stew', 60, 'Local', 'photo-1547592166-23ac45744acd', 'Rich tomato beef stew.'],
-    ];
+    /** A real EAN-13: 12 digits plus the check digit, so printed codes actually scan. */
+    public static function ean13(string $base12): string
+    {
+        $sum = 0;
+        foreach (str_split($base12) as $i => $d) $sum += (int) $d * ($i % 2 ? 3 : 1);
+
+        return $base12.((10 - $sum % 10) % 10);
+    }
+
+    /** @return list<array{name:string, description:string, price:int|float, type:string, category:string, image_url:?string, is_available:bool}> */
+    public static function items(): array
+    {
+        return json_decode(file_get_contents(database_path('data/ghanaian_menu.json')), true, 512, JSON_THROW_ON_ERROR)['items'];
+    }
 
     public static function install(Business $b): void
     {
-        $cats = collect(['Chicken', 'Noodles', 'Rice', 'Local'])->mapWithKeys(
+        $items = self::items();
+        $meals = array_values(array_filter($items, fn ($i) => $i['type'] !== 'extra'));
+        $extras = array_values(array_filter($items, fn ($i) => $i['type'] === 'extra'));
+
+        $cats = collect($meals)->pluck('category')->unique()->values()->mapWithKeys(
             fn ($name, $i) => [$name => $b->categories()->updateOrCreate(['name' => $name], ['sort_order' => $i])->id]
         );
-        foreach (self::DISHES as $i => [$name, $price, $cat, $photo, $desc]) {
-            $b->products()->updateOrCreate(['name' => $name], [
-                'price' => $price, 'category_id' => $cats[$cat], 'image_url' => "https://images.unsplash.com/$photo?auto=format&fit=crop&w=600&q=70",
-                'description' => $desc, 'sort_order' => $i, 'station' => ['Chicken' => 'grill', 'Noodles' => 'wok'][$cat] ?? 'pots',
+
+        foreach ($meals as $i => $m) {
+            $b->products()->updateOrCreate(['name' => $m['name']], [
+                'price' => $m['price'], 'category_id' => $cats[$m['category']], 'image_url' => $m['image_url'] ?: null, 'description' => $m['description'],
+                'sort_order' => $i, 'is_available' => $m['is_available'] ?? true, 'is_extra' => false,
+                'barcode' => self::ean13('6001000000'.str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)),
+                'station' => $m['category'] === 'Grills' ? 'grill' : 'pots',
             ]);
         }
-        foreach ([['Pepper', 3], ['Fried Egg', 5], ['Extra Rice', 15], ['Plantain', 10]] as $i => [$name, $price]) {
-            $b->products()->updateOrCreate(['name' => $name], ['price' => $price, 'is_extra' => true, 'sort_order' => 100 + $i]);
+        foreach ($extras as $i => $e) {
+            $b->products()->updateOrCreate(['name' => $e['name']], [
+                'price' => $e['price'], 'image_url' => $e['image_url'] ?: null, 'description' => $e['description'],
+                'is_extra' => true, 'sort_order' => 100 + $i, 'is_available' => $e['is_available'] ?? true,
+            ]);
         }
     }
 }

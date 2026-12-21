@@ -1,0 +1,547 @@
+{
+ "currency": "GHS",
+ "price_note": "Suggested budget-to-midrange menu prices, not specific restaurant quotations. Prices vary with location, portion and vendor.",
+ "image_note": "Direct external image URLs collected from public image search; rights and ongoing availability are not guaranteed. Use images you own or have permission to reuse for production.",
+ "items": [
+  {
+   "name": "Waakye with Beef and Egg",
+   "description": "Rice and beans with beef, boiled egg, spaghetti and shito.",
+   "price": 45,
+   "type": "dish",
+   "category": "Rice",
+   "image_url": "https://images.bolt.eu/store/2025/2025-10-29/e0570d57-a7c1-40f6-8b8f-23e4ba2e3765.png",
+   "is_available": true
+  },
+  {
+   "name": "Ghanaian Jollof Rice with Chicken",
+   "description": "Tomato and pepper rice with seasoned chicken.",
+   "price": 55,
+   "type": "dish",
+   "category": "Rice",
+   "image_url": "https://accrabites.com/images/JollofChickenClassic-2-p-800.png",
+   "is_available": true
+  },
+  {
+   "name": "Banku with Grilled Tilapia",
+   "description": "Fermented maize and cassava dough with grilled tilapia and pepper.",
+   "price": 85,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://deeskitchengh.com/hero-images/grilled-fish-banku.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Fufu with Goat Light Soup",
+   "description": "Pounded cassava and plantain with spicy goat light soup.",
+   "price": 65,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://images.bolt.eu/store/2024/2024-09-01/1227ae29-6ce4-4067-985d-7a05c7334ab8.jpeg",
+   "is_available": true
+  },
+  {
+   "name": "Kenkey with Fried Fish",
+   "description": "Fermented maize dumplings with fried fish and pepper.",
+   "price": 35,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://afrotools.com/assets/img/kitchen/ga-kenkey-fried-fish-gh.webp",
+   "is_available": true
+  },
+  {
+   "name": "Red Red with Fried Plantain",
+   "description": "Black-eyed bean stew with ripe fried plantain.",
+   "price": 30,
+   "type": "dish",
+   "category": "Beans",
+   "image_url": "https://i.pinimg.com/736x/4a/63/dd/4a63ddda57351809e9ae0c82ca312ead.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Tuo Zaafi with Ayoyo Soup",
+   "description": "Soft maize dough with smooth ayoyo leaf soup.",
+   "price": 40,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://afrotools.com/assets/img/kitchen/tuo-zaafi-gh.webp",
+   "is_available": true
+  },
+  {
+   "name": "Omo Tuo with Groundnut Soup",
+   "description": "Soft rice balls with peanut soup.",
+   "price": 50,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://images.bolt.eu/store/2023/2023-08-25/feb30594-07c3-4298-be7d-f96444cb3b7c.jpeg",
+   "is_available": true
+  },
+  {
+   "name": "Ampesi with Kontomire Stew",
+   "description": "Boiled yam and plantain with cocoyam leaf stew.",
+   "price": 40,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://travelandmunchies.com/wp-content/uploads/2022/12/IMG_9858-scaled.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Kelewele",
+   "description": "Spiced ripe plantain pieces fried until golden.",
+   "price": 20,
+   "type": "dish",
+   "category": "Snacks",
+   "image_url": "https://images.squarespace-cdn.com/content/v1/65cfd1369377d32bcd0051fa/34764d34-bba3-4c87-bbaf-57438fee7616/362886327_658675622814247_3440017675938964884_n%281%29.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Fried Rice with Chicken",
+   "description": "Vegetable fried rice served with seasoned chicken.",
+   "price": 50,
+   "type": "dish",
+   "category": "Rice",
+   "image_url": "https://www.mecsmacstm.com/assets/fried-rice-LWQRBLNC.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Gari Foto",
+   "description": "Gari tossed in tomato stew with vegetables and egg.",
+   "price": 30,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://images.squarespace-cdn.com/content/v1/521d01afe4b091b0c32c703c/1428737359328-HSC82ST9TA6BX25RKFUO/image-asset.jpeg?format=1000w",
+   "is_available": true
+  },
+  {
+   "name": "Akple with Okro Soup",
+   "description": "Maize dumplings with savory okro soup.",
+   "price": 40,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://v0-ghana-travel-hub.vercel.app/images/food/akple.png",
+   "is_available": true
+  },
+  {
+   "name": "Kokonte with Groundnut Soup",
+   "description": "Cassava flour dough served with peanut soup.",
+   "price": 40,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://images.bolt.eu/store/2024/2024-05-11/2f00bfed-0a81-4ebf-bb55-209af90e5b9b.jpeg",
+   "is_available": true
+  },
+  {
+   "name": "Fufu with Palm Nut Soup",
+   "description": "Pounded fufu served with rich palm nut soup.",
+   "price": 60,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://mariamshittu.com/wp-content/uploads/2019/01/img_3335.jpg?h=559&w=600",
+   "is_available": true
+  },
+  {
+   "name": "Banku with Okro Stew",
+   "description": "Soft banku served with seasoned okro stew.",
+   "price": 45,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://crstafoods.com/cdn/shop/files/IMG_8480.png?v=1773189998&width=3840",
+   "is_available": true
+  },
+  {
+   "name": "Boiled Yam with Garden Egg Stew",
+   "description": "Boiled yam served with garden egg stew.",
+   "price": 40,
+   "type": "dish",
+   "category": "Yam",
+   "image_url": "https://i.pinimg.com/originals/e0/64/d0/e064d0a63fae7a0f91942a29fa32e9f5.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Angwa Mo with Fried Egg",
+   "description": "Traditional onion oil rice with fried egg.",
+   "price": 30,
+   "type": "dish",
+   "category": "Rice",
+   "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/25/2e/7a/da/angwamo.jpg?h=500&s=1&w=800",
+   "is_available": true
+  },
+  {
+   "name": "Ghanaian Vegetable Rice",
+   "description": "Seasoned rice with mixed vegetables.",
+   "price": 35,
+   "type": "dish",
+   "category": "Rice",
+   "image_url": "https://www.washingtonpost.com/wp-apps/imrs.php?h=1800&src=https%3A%2F%2Farc-anglerfish-washpost-prod-washpost.s3.amazonaws.com%2Fpublic%2FOFTVXCAFXEI6ZM6EYRRLD3OPZA.jpg&w=1800",
+   "is_available": true
+  },
+  {
+   "name": "Fried Yam with Turkey Tail",
+   "description": "Golden fried yam with seasoned turkey tail.",
+   "price": 45,
+   "type": "dish",
+   "category": "Street food",
+   "image_url": "https://135409956.cdn6.editmysite.com/uploads/1/3/5/4/135409956/OEKIIVTXGW4TILVCVFDVVJNU.jpeg",
+   "is_available": true
+  },
+  {
+   "name": "Chinchinga",
+   "description": "Spiced Ghanaian grilled meat skewers.",
+   "price": 20,
+   "type": "dish",
+   "category": "Grills",
+   "image_url": "https://i.pinimg.com/originals/55/30/16/5530161d142d4e78fd1ead197d1e3baa.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Hausa Koko with Koose",
+   "description": "Spiced millet porridge with bean fritters.",
+   "price": 15,
+   "type": "dish",
+   "category": "Breakfast",
+   "image_url": "https://i.pinimg.com/originals/d0/2e/71/d02e71f2c691e98feb6bc5c5330cbdc7.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Tom Brown Porridge",
+   "description": "Warm roasted grain porridge.",
+   "price": 15,
+   "type": "dish",
+   "category": "Breakfast",
+   "image_url": "https://redpendaily.files.wordpress.com/2023/06/img_1813.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Tubaani",
+   "description": "Steamed bean pudding served with pepper and oil.",
+   "price": 20,
+   "type": "dish",
+   "category": "Beans",
+   "image_url": "https://i0.wp.com/greenviewsresidential.com/wp-content/uploads/2025/06/Ghanaian-Tubaani-dish.jpg?resize=1080%2C1005&ssl=1",
+   "is_available": true
+  },
+  {
+   "name": "Tatale with Bambara Beans",
+   "description": "Ripe plantain pancakes served with Bambara beans.",
+   "price": 25,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://media.licdn.com/dms/image/sync/v2/D4E27AQH-fwbtedGw5g/articleshare-shrink_800/articleshare-shrink_800/0/1741968698452?e=2147483647&t=3claPeiXfE4mFthgrW-OmKLNlA8O9Y6kgX-ATfqqMyc&v=beta",
+   "is_available": true
+  },
+  {
+   "name": "Aboboi",
+   "description": "Seasoned Bambara bean stew.",
+   "price": 25,
+   "type": "dish",
+   "category": "Beans",
+   "image_url": "https://image.api.sportal365.com/process/smp-images-production/pulse.com.gh/24072024/d2fa9539-7ca8-46e8-8190-7968c445a737?operations=autocrop%28700%3A467%29",
+   "is_available": true
+  },
+  {
+   "name": "Aprapransa",
+   "description": "Roasted maize flour cooked in palm nut soup.",
+   "price": 40,
+   "type": "dish",
+   "category": "Local dishes",
+   "image_url": "https://sportal365images.com/process/smp-images-production/pulse.com.gh/04032025/751fe400-73a4-4b1a-8077-d83d72204983.jpg?operations=fit%28770%3A%29",
+   "is_available": true
+  },
+  {
+   "name": "Ghanaian Chicken Light Soup",
+   "description": "Spiced light tomato-based soup with chicken.",
+   "price": 45,
+   "type": "dish",
+   "category": "Soups",
+   "image_url": "https://eatwellabi.com/wp-content/uploads/2022/03/Ghana-light-soup-7.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Ghanaian Meat Pie",
+   "description": "Flaky baked pastry with seasoned meat filling.",
+   "price": 15,
+   "type": "dish",
+   "category": "Pastries",
+   "image_url": "https://tasteit.com/uploads/1200x630/recipes/0/3009.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Bofrot",
+   "description": "Soft golden Ghanaian fried dough balls.",
+   "price": 10,
+   "type": "dish",
+   "category": "Snacks",
+   "image_url": "https://tasteit.com/uploads/recipes/0/2880.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Boiled Egg",
+   "description": "One hard-boiled egg.",
+   "price": 5,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://styleafrique.com/wp-content/uploads/2023/08/18Komolafe-promo-lzgh-mediumSquareAt3X.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Fried Egg",
+   "description": "One pan-fried egg.",
+   "price": 8,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://ellegourmet.ca/wp-content/uploads/2023/04/perfect-fried-eggs.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Grilled Chicken",
+   "description": "One seasoned grilled chicken portion.",
+   "price": 25,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/25/23/ce/7b/grilled-chicken.jpg?h=-1&s=1&w=1200",
+   "is_available": true
+  },
+  {
+   "name": "Fried Chicken",
+   "description": "One crispy fried chicken portion.",
+   "price": 22,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://marwako.vercel.app/marwako/friedricechicken.JPG",
+   "is_available": true
+  },
+  {
+   "name": "Beef Stew Portion",
+   "description": "One portion of beef in tomato stew.",
+   "price": 20,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://i0.wp.com/biscuitsandladles.com/wp-content/uploads/2017/03/beef-stew.jpg?resize=708%2C531&ssl=1",
+   "is_available": true
+  },
+  {
+   "name": "Goat Meat",
+   "description": "One portion of cooked goat meat.",
+   "price": 25,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://tyitelle.wordpress.com/wp-content/uploads/2015/12/800px-ghanaian_roast_goat_cuisine_dish_food.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Fried Fish",
+   "description": "One portion of seasoned fried fish.",
+   "price": 20,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://images.bolt.eu/store/2025/2025-11-21/f8892002-754e-44f4-96c4-2455562178d2.jpeg",
+   "is_available": true
+  },
+  {
+   "name": "Grilled Tilapia",
+   "description": "One small grilled tilapia.",
+   "price": 45,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://i0.wp.com/www.jamrock.com.gh/wp-content/uploads/2023/02/grilled_tilapia_regular_with_banku_a.jpg?fit=500%2C510&ssl=1",
+   "is_available": true
+  },
+  {
+   "name": "Smoked Fish",
+   "description": "One portion of smoked fish.",
+   "price": 15,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://www.elviadelices.fr/cdn/shop/files/Silivi_Fum.jpg?v=1743029163&width=1445",
+   "is_available": true
+  },
+  {
+   "name": "Fried Turkey Tail",
+   "description": "One portion of seasoned fried turkey tail.",
+   "price": 20,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://i.ebayimg.com/images/g/YyoAAOSwrvRm9qkZ/s-l1600.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Sausage",
+   "description": "One grilled sausage.",
+   "price": 10,
+   "type": "extra",
+   "category": "Protein",
+   "image_url": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/grilled_sausages.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Shito",
+   "description": "One small serving of Ghanaian black pepper sauce.",
+   "price": 5,
+   "type": "extra",
+   "category": "Sauces",
+   "image_url": "https://theafrikanstore.com/cdn/shop/articles/shito_PCmealsbymavis_9531b3a8-73d7-49e3-a429-7ea9a5b51673_1024x1024.png?v=1688105730",
+   "is_available": true
+  },
+  {
+   "name": "Fried Plantain",
+   "description": "One serving of golden ripe plantain.",
+   "price": 12,
+   "type": "extra",
+   "category": "Sides",
+   "image_url": "https://images.bolt.eu/store/2025/2025-11-06/fff7ef71-79ce-46e5-afe6-9160d0ea2897.webp",
+   "is_available": true
+  },
+  {
+   "name": "Gari",
+   "description": "One small portion of cassava granules.",
+   "price": 3,
+   "type": "extra",
+   "category": "Sides",
+   "image_url": "https://www.arinka.ca/cdn/shop/products/yellow-garigarri-arinka-623315.jpg?v=1746068041",
+   "is_available": true
+  },
+  {
+   "name": "Coleslaw",
+   "description": "One serving of creamy shredded cabbage and carrot.",
+   "price": 8,
+   "type": "extra",
+   "category": "Sides",
+   "image_url": "https://www.texaghanaeatz.com/assets/coleslaw-BWzSh1TA.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Vegetable Spring Rolls",
+   "description": "Three crisp rolls filled with vegetables.",
+   "price": 18,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://www.thewok.us/assets/images/spring_rolls.png",
+   "is_available": true
+  },
+  {
+   "name": "Chicken Samosas",
+   "description": "Three pastries with spiced chicken filling.",
+   "price": 20,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://www.homemadetohome.com/wp-content/uploads/2025/07/chicken-samosas-featured-1024x1024.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Beef Samosas",
+   "description": "Three crisp pastries with minced beef filling.",
+   "price": 20,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://pamojaeats.com/images/samosas.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Mini Puff Puff",
+   "description": "Five bite-sized fried dough balls.",
+   "price": 12,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://d1w7312wesee68.cloudfront.net/aowDl54jfJHhciPU4848FQJUETFIdBe4nDOugWleNlA/resize%3Afit%3A720%3A720/plain/s3%3A/toasttab/restaurants/restaurant-70860000000000000/menu/items/8/item-5740010592677648_1630777156.png",
+   "is_available": true
+  },
+  {
+   "name": "Mini Meat Pies",
+   "description": "Three bite-sized meat-filled pastries.",
+   "price": 20,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://cloudfront-eu-central-1.images.arcpublishing.com/williamreed/DTNGEHFNOFKPLAXSCUOEQE7RYM.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Mini Sausage Rolls",
+   "description": "Three small flaky sausage rolls.",
+   "price": 18,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://image.api.sportal365.com/process/smp-images-production/pulse.com.gh/12082024/d03ec41b-275e-41e0-a9c2-72f4564d5dac?operations=autocrop%281200%3A630%29",
+   "is_available": true
+  },
+  {
+   "name": "Chicken Wings",
+   "description": "Four seasoned fried chicken wings.",
+   "price": 30,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://pub-5bcc3edf34304d04b59dc91e1ad9d2fd.r2.dev/tortoisepath.com/uploads/2023/09/03134226/Pizzaman-Chickenman-Tafo-Truck-Kumasi-Kumasi-Ghana-TortoisePathcom-12-1024x705.webp",
+   "is_available": true
+  },
+  {
+   "name": "Chicken Skewers",
+   "description": "Two bite-sized grilled chicken skewers.",
+   "price": 25,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://i0.wp.com/mealsbymavis.com/wp-content/uploads/2020/05/chichinga_1.png?fit=1200%2C800&ssl=1",
+   "is_available": true
+  },
+  {
+   "name": "Mini Beef Kebabs",
+   "description": "Two small seasoned beef skewers.",
+   "price": 25,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://i0.wp.com/thisafricancooks.com/wp-content/uploads/2019/08/IMG_6143.jpg?fit=850%2C567&ssl=1",
+   "is_available": true
+  },
+  {
+   "name": "Yam Chips",
+   "description": "A small portion of crisp fried yam sticks.",
+   "price": 15,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://noxgrill.com/img/yam-chips.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Plantain Chips",
+   "description": "A small portion of crunchy plantain chips.",
+   "price": 10,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://sportal365images.com/process/smp-images-production/pulse.ng/06032026/de0bc453-88b4-4b0d-8c5d-24b8e074fba1.jpg?operations=autocrop%281200%3A675%29",
+   "is_available": true
+  },
+  {
+   "name": "Chin Chin",
+   "description": "A small serving of crunchy fried pastry cubes.",
+   "price": 10,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://cdn.shopify.com/s/files/1/0807/4903/5848/files/Air_Fryer_Chin_Chin.jpg?v=1738278282",
+   "is_available": true
+  },
+  {
+   "name": "Fish Rolls",
+   "description": "Three fried pastries with fish filling.",
+   "price": 18,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://www.nigerianfoodtv.com/wp-content/uploads/2019/12/Nigerian-fish-rolls-how-to-make-nigerian-fish-rolls-2.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Koose",
+   "description": "Three seasoned black-eyed bean fritters.",
+   "price": 12,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://s3.us-east-2.amazonaws.com/pfimg1/013/86/1a/861ae697520da6924e91867a50083cb2_500x500.jpg",
+   "is_available": true
+  },
+  {
+   "name": "Coconut Candy",
+   "description": "A small serving of sweet toasted coconut pieces.",
+   "price": 10,
+   "type": "small_chop",
+   "category": "Small chops",
+   "image_url": "https://www.foodrepublic.com/img/gallery/13-iconic-ghanaian-dishes-you-need-to-try-at-least-once/kube-cake-1742413069.jpg",
+   "is_available": true
+  }
+ ]
+}
