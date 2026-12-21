@@ -3,30 +3,53 @@ import { siteUrl } from "@/lib/seo";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-type Card = { tag: string; title: string; sub: string; accent: string; bg?: string; footer?: string };
+type Card = { tag: string; title: string; sub: string; accent?: string; bg?: string; footer?: string };
 
-/** Branded 1200x630 share card. Every marketing page passes its own tag, headline and accent so previews look distinct. */
-export function ogCard({ tag, title, sub, accent, bg = "#0c513f", footer }: Card) {
+const TICKETS = [
+  ["Placed", "2x Jollof, 1x Waakye", "Table 4", "#f5c542"],
+  ["Preparing", "3x Fried chicken", "Table 2", "#f0a27a"],
+  ["Ready", "1x Banku and tilapia", "Pickup", "#bfe5d0"],
+] as const;
+
+/** Branded 1200x630 share card: light, with the headline on the left and a small preview of the POS on the right. */
+export function ogCard({ tag, title, sub, footer }: Card) {
   const host = footer ?? siteUrl().replace(/^https?:\/\//, "");
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: `linear-gradient(135deg, ${bg} 0%, #062d23 100%)`, color: "#fff", position: "relative" }}>
-        <div style={{ position: "absolute", right: -140, top: -140, width: 520, height: 520, borderRadius: 520, background: accent, opacity: 0.22, display: "flex" }} />
-        <div style={{ position: "absolute", right: 90, bottom: -170, width: 340, height: 340, borderRadius: 340, background: accent, opacity: 0.14, display: "flex" }} />
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: accent, display: "flex", alignItems: "center", justifyContent: "center", color: "#062d23", fontSize: 34, fontWeight: 800 }}>P</div>
-          <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: -0.5 }}>PastaPOS</div>
-          <div style={{ marginLeft: 12, padding: "8px 20px", borderRadius: 999, border: `2px solid ${accent}`, color: accent, fontSize: 24, fontWeight: 700, display: "flex" }}>{tag}</div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 960 }}>
-          <div style={{ fontSize: title.length > 38 ? 68 : 82, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, display: "flex" }}>{title}</div>
-          <div style={{ fontSize: 34, lineHeight: 1.3, color: "#cfe8de", display: "flex" }}>{sub}</div>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 26, color: "#9ccdbd" }}>
-          <div style={{ display: "flex" }}>{host}</div>
-          <div style={{ display: "flex", gap: 10 }}>
-            {[accent, "#ffffff", accent].map((c, i) => <div key={i} style={{ width: 14, height: 14, borderRadius: 14, background: c, opacity: i === 1 ? 0.5 : 1, display: "flex" }} />)}
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#ffffff", color: "#0b130f", padding: "56px 64px" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 600, paddingRight: 24 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ width: 52, height: 52, borderRadius: 14, background: "#0c513f", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 30, fontWeight: 800 }}>P</div>
+            <div style={{ display: "flex", fontSize: 32, fontWeight: 800, letterSpacing: -1 }}>Pasta<span style={{ color: "#0c513f" }}>POS</span></div>
+            <div style={{ marginLeft: 8, display: "flex", padding: "8px 18px", borderRadius: 999, background: "#e6f3ec", color: "#08382b", fontSize: 20, fontWeight: 700 }}>{tag}</div>
           </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ fontSize: title.length > 38 ? 56 : 66, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2.5, display: "flex" }}>{title}</div>
+            <div style={{ fontSize: 28, lineHeight: 1.35, color: "#0b130f99", display: "flex" }}>{sub}</div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+            <div style={{ display: "flex", padding: "16px 34px", borderRadius: 999, background: "#0c513f", color: "#fff", fontSize: 26, fontWeight: 700 }}>Get started</div>
+            <div style={{ display: "flex", fontSize: 24, color: "#0b130f99" }}>{host}</div>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "center", gap: 16, paddingLeft: 24 }}>
+          <div style={{ display: "flex", flexDirection: "column", padding: 26, borderRadius: 28, background: "#f7f7f4" }}>
+            <div style={{ display: "flex", fontSize: 18, color: "#0b130f99", fontWeight: 600 }}>Today&apos;s sales</div>
+            <div style={{ display: "flex", fontSize: 50, fontWeight: 800, letterSpacing: -2, marginTop: 4 }}>GHS 2,450.00</div>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 64, marginTop: 14 }}>
+              {[28, 40, 34, 52, 44, 62, 56].map((h, i) => <div key={i} style={{ display: "flex", width: 34, height: h, borderRadius: 8, background: i === 5 ? "#0c513f" : "#bfe5d0" }} />)}
+            </div>
+          </div>
+          {TICKETS.map(([stage, items, where, color]) => (
+            <div key={stage} style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 22px", borderRadius: 22, background: "#ffffff", border: "2px solid #0b130f14" }}>
+              <div style={{ display: "flex", padding: "6px 14px", borderRadius: 999, background: color, fontSize: 18, fontWeight: 700 }}>{stage}</div>
+              <div style={{ display: "flex", flex: 1, fontSize: 20, fontWeight: 600 }}>{items}</div>
+              <div style={{ display: "flex", fontSize: 18, color: "#0b130f80" }}>{where}</div>
+            </div>
+          ))}
         </div>
       </div>
     ),
