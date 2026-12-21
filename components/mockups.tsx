@@ -48,7 +48,7 @@ export function WaiterMock() {
         <Bar><span>Table 4</span><span className="text-forest">GH₵ 180</span></Bar>
         <div className="space-y-1.5 p-2.5">
           {[[DISH.jollof, "Jollof Rice", "2"], [DISH.chicken, "Grilled Chicken", "1"], [DISH.waakye, "Waakye", "1"]].map(([i, n, q]) => (
-            <div key={n} className="flex items-center gap-2 rounded-xl border border-ink/15 p-1.5"><img src={i} alt="" className="h-9 w-9 rounded-lg object-cover" /><b className="flex-1">{n}</b><span className="rounded-full bg-butter px-2 font-semibold">×{q}</span></div>
+            <div key={n} className="flex items-center gap-2 rounded-xl border border-ink/15 p-1.5"><img referrerPolicy="no-referrer" src={i} alt="" className="h-9 w-9 rounded-lg object-cover" /><b className="flex-1">{n}</b><span className="rounded-full bg-butter px-2 font-semibold">×{q}</span></div>
           ))}
         </div>
         <div className="mx-2.5 rounded-full bg-forest py-2 text-center font-bold text-white">Send to kitchen</div>
@@ -92,9 +92,9 @@ export function QrMock() {
         <p className="mt-2 rounded-full bg-sun px-2 py-1 text-[10px] font-semibold">Table 4 · Order here</p>
       </div>
       <Phone tilt={3}>
-        <div className="relative h-24"><img src={DISH.fried} alt="" className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent" /><b className="absolute bottom-2 left-3 text-sm text-white">A Plus Restaurant</b></div>
+        <div className="relative h-24"><img referrerPolicy="no-referrer" src={DISH.fried} alt="" className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent" /><b className="absolute bottom-2 left-3 text-sm text-white">A Plus Restaurant</b></div>
         <div className="flex gap-1 px-2.5 py-2">{["All", "Chicken", "Rice"].map((c, i) => <span key={c} className={`rounded-full border border-ink/15 px-2 py-0.5 font-bold ${i === 0 ? "bg-forest text-white" : ""}`}>{c}</span>)}</div>
-        <div className="grid grid-cols-2 gap-1.5 px-2.5">{[[DISH.jollof, "Jollof", "55"], [DISH.waakye, "Waakye", "45"]].map(([i, n, p]) => <div key={n} className="overflow-hidden rounded-xl border border-ink/15"><img src={i} alt="" className="h-14 w-full object-cover" /><p className="px-1.5 pt-1 font-bold">{n}</p><p className="px-1.5 pb-1 font-semibold text-forest">GH₵{p}</p></div>)}</div>
+        <div className="grid grid-cols-2 gap-1.5 px-2.5">{[[DISH.jollof, "Jollof", "55"], [DISH.waakye, "Waakye", "45"]].map(([i, n, p]) => <div key={n} className="overflow-hidden rounded-xl border border-ink/15"><img referrerPolicy="no-referrer" src={i} alt="" className="h-14 w-full object-cover" /><p className="px-1.5 pt-1 font-bold">{n}</p><p className="px-1.5 pb-1 font-semibold text-forest">GH₵{p}</p></div>)}</div>
         <div className="absolute inset-x-3 bottom-3 rounded-full bg-forest py-2 text-center font-bold text-white">View cart · 2</div>
       </Phone>
     </div>
@@ -261,8 +261,8 @@ export function BuilderMock() {
           <div className="rounded-full bg-sun py-1.5 text-center font-semibold">Publish</div>
         </div>
         <div className="overflow-hidden">
-          <div className="relative h-16"><img src={DISH.chicken} alt="" className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent" /><b className="absolute bottom-1.5 left-2.5 text-white">A Plus Restaurant</b></div>
-          <div className="grid grid-cols-3 gap-1.5 p-2">{[DISH.noodles, DISH.waakye, DISH.jollof].map((i) => <div key={i} className="overflow-hidden rounded-lg border border-ink/15 bg-white"><img src={i} alt="" className="h-10 w-full object-cover" /><div className="m-1 rounded-full bg-forest py-0.5 text-center font-bold text-white">+ Add</div></div>)}</div>
+          <div className="relative h-16"><img referrerPolicy="no-referrer" src={DISH.chicken} alt="" className="h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent" /><b className="absolute bottom-1.5 left-2.5 text-white">A Plus Restaurant</b></div>
+          <div className="grid grid-cols-3 gap-1.5 p-2">{[DISH.noodles, DISH.waakye, DISH.jollof].map((i) => <div key={i} className="overflow-hidden rounded-lg border border-ink/15 bg-white"><img referrerPolicy="no-referrer" src={i} alt="" className="h-10 w-full object-cover" /><div className="m-1 rounded-full bg-forest py-0.5 text-center font-bold text-white">+ Add</div></div>)}</div>
         </div>
       </div>
     </Tablet>

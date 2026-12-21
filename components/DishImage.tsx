@@ -8,5 +8,5 @@ export default function DishImage({ src, name, className = "" }: { src?: string 
   if (!src || failed) {
     return <div aria-hidden className={`flex items-center justify-center bg-butter text-2xl font-semibold text-ink/25 ${className}`}>{name.slice(0, 1).toUpperCase()}</div>;
   }
-  return <img src={src} alt={name} loading="lazy" onError={() => setFailed(true)} className={className} />;
+  return <img src={src} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className={className} />;
 }

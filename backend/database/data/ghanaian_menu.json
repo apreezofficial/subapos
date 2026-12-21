@@ -45,7 +45,7 @@
    "price": 35,
    "type": "dish",
    "category": "Local dishes",
-   "image_url": "https://afrotools.com/assets/img/kitchen/ga-kenkey-fried-fish-gh.webp",
+   "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ga_kenkey_and_shito_in_asanka.jpg?width=800",
    "is_available": true
   },
   {
@@ -63,7 +63,7 @@
    "price": 40,
    "type": "dish",
    "category": "Local dishes",
-   "image_url": "https://afrotools.com/assets/img/kitchen/tuo-zaafi-gh.webp",
+   "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tuo_Zaafi_and_ayoyo_soup.jpg?width=800",
    "is_available": true
   },
   {
