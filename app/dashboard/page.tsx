@@ -13,6 +13,7 @@ import { useSession } from "@/components/SessionProvider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import SetupGuide from "@/components/SetupGuide";
 
 const STORE_KEY = "pastapos:pos-lines";
 const HIDE_KEY = "pastapos:hide-sales";
@@ -272,6 +273,7 @@ export default function Terminal() {
       </div>
 
       {/* LEFT: menu (compact) */}
+      <SetupGuide />
       <section className="min-w-0 p-3 sm:p-5 lg:overflow-y-auto">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="mr-auto text-xl font-extrabold tracking-tight sm:text-2xl">New order</h1>
