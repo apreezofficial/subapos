@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DEMO_STORE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
@@ -33,7 +34,7 @@ export default function Features() {
       {sections.map((s, i) => (
         <FeatureSection key={s.tag} n={i + 1} tag={s.tag} title={s.title} sub={s.sub} body={s.body} points={s.points} bg={s.bg} flip={s.flip}>{s.mock}</FeatureSection>
       ))}
-      <CtaSection title="Ready to see it in action?" secondary={{ href: "/s/a-plus-restaurant", label: "Open a live store" }} />
+      <CtaSection title="Ready to see it in action?" secondary={{ href: DEMO_STORE_URL, label: "Open a live store" }} />
       <Footer />
     </main>
   );

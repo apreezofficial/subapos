@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEMO_STORE_URL } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
 import { Footer, PageHero } from "@/components/marketing";
@@ -33,7 +34,7 @@ export default function HowItWorks() {
         </ol>
         <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center gap-6">
           <Button asChild size="lg" className="h-12 rounded-md px-6"><Link href="/setup">Start your store</Link></Button>
-          <Link href="/s/a-plus-restaurant" className="text-sm font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink">See a live store</Link>
+          <Link href={DEMO_STORE_URL} className="text-sm font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink">See a live store</Link>
         </div>
       </section>
       <Footer />
