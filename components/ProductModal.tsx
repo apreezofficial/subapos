@@ -1,4 +1,5 @@
 "use client";
+import DishImage from "@/components/DishImage";
 import { useState } from "react";
 import { Check, Minus, Plus, X, Flame, Egg, Wheat, Banana } from "lucide-react";
 import type { MenuItem } from "@/lib/db";
@@ -39,8 +40,7 @@ export default function ProductModal({
           <X size={18} />
         </button>
         <div className="relative h-56 md:h-auto md:p-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.image} alt={item.name} className="h-full w-full object-cover md:rounded-3xl" />
+          <DishImage src={item.image} name={item.name} className="h-full w-full object-cover md:rounded-3xl" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 md:inset-x-6 md:bottom-6 md:rounded-b-3xl">
             <p className="font-serif text-3xl italic leading-tight text-white">{item.name}</p>
             <p className="mt-1 text-sm font-semibold text-white/80">{ghs(item.price)}</p>

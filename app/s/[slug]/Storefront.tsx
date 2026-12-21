@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import DishImage from "@/components/DishImage";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Search, ShoppingBag, Clock, Gift } from "lucide-react";
@@ -109,7 +110,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
               style={{ animation: `rise .55s ${Math.min(i, 8) * 0.05}s both` }}
             >
               <div className="relative overflow-hidden">
-                <img src={m.image} alt={m.name} className="h-36 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-44" />
+                <DishImage src={m.image} name={m.name} className="h-36 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-44" />
                 {m.soldOut ? (
                   <span className="absolute bottom-2 right-2 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-extrabold">Sold out</span>
                 ) : (

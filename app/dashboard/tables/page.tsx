@@ -265,7 +265,7 @@ export default function Tables() {
       )}
 
       {!editing && !showLayout && live.tables.length > 0 && (
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid gap-3 min-[900px]:grid-cols-2 min-[1180px]:grid-cols-3">
           {[...live.tables].sort((a, b) => Number(a.label) - Number(b.label)).map((t) => {
             const now = t.state ?? "available";
             return (

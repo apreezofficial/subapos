@@ -101,7 +101,7 @@ export default function Team() {
         </section>
       )}
 
-      <section className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="mt-5 grid gap-3 min-[900px]:grid-cols-2 min-[1180px]:grid-cols-3">
         {d?.staff.map((m) => (
           <article key={m.id} className={`${card} ${m.is_active ? "" : "opacity-60"}`}>
             <div className="flex items-start gap-2">

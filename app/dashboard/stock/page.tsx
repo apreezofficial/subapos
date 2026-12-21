@@ -48,7 +48,7 @@ export default function Stock() {
       {!loaded && <p className="mt-6 text-sm font-semibold text-ink/70">Loading…</p>}
       {loaded && !shown.length && !err && <p className="mt-6 text-sm font-semibold text-ink/70">No items match.</p>}
 
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-5 grid gap-3 min-[900px]:grid-cols-2 min-[1180px]:grid-cols-3">
         {shown.map((it) => {
           const low = it.stock !== null && it.stock <= 5;
           const val = draft[it.id] ?? (it.stock === null ? "" : String(it.stock));

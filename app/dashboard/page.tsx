@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
+import DishImage from "@/components/DishImage";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -340,7 +340,7 @@ export default function Terminal() {
           {shown.map((m, i) => (
             <Card key={m.id} className="nb-lift group relative cursor-pointer gap-0 overflow-hidden rounded-2xl p-0 text-left" style={{ animation: `rise .5s ${Math.min(i, 8) * 0.04}s both` }} onClick={() => setOpen(m)}>
               <div className="relative overflow-hidden">
-                <img src={m.image} alt={m.name} className="h-24 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-[104px]" />
+                <DishImage src={m.image} name={m.name} className="h-24 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-[104px]" />
                 <span className="absolute left-2 top-2 rounded-full border border-ink/15 bg-white px-2 py-0.5 text-[11px] font-semibold">{ghs(m.price)}</span>
                 {inCart(m.id) > 0 && <span key={inCart(m.id)} className="pop absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full border border-ink/15 bg-forest px-1 text-[11px] font-semibold text-white">×{inCart(m.id)}</span>}
               </div>
@@ -392,7 +392,7 @@ export default function Terminal() {
           {priced.map(({ idx, line, item, ex, total: lt }) => (
             <div key={`${idx}-${line.itemId}`} className="slide-in rounded-2xl border border-ink/15 bg-cream/60 p-2.5">
               <div className="flex items-center gap-2.5">
-                {item.image ? <img src={item.image} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-butter font-semibold">+</span>}
+                <DishImage src={item.image} name={item.name} className="h-10 w-10 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-semibold leading-tight">{item.name}</p>
                   <p className="text-[11px] font-semibold text-ink/70">{ghs(item.price)} each</p>

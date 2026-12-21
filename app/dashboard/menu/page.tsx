@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- dish photos are small data URLs, next/image cannot optimise them */
+import DishImage from "@/components/DishImage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ImagePlus, Pencil, Plus, ScanBarcode, Search, Trash2, X } from "lucide-react";
 import BarcodeScanner from "@/components/BarcodeScanner";
@@ -180,11 +181,11 @@ export default function Menu() {
         </Card>
       )}
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 min-[1180px]:grid-cols-3">
         {shown.map((p) => (
           <div key={p.id} className={`nb flex gap-3 bg-white p-3 !rounded-2xl ${p.isAvailable ? "" : "opacity-60"}`}>
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-ink/15 bg-cream">
-              {p.image ? <img src={p.image} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-2xl font-semibold text-ink/25">{p.name.slice(0, 1)}</div>}
+              <DishImage src={p.image} name={p.name} className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{p.name}</p>
