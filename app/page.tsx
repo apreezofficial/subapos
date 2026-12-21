@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Nav from "@/components/Nav";
+import SnapScroll from "@/components/SnapScroll";
 import { CtaSection, FaqSection, FeatureGrid, Footer, PricingSection, StackCards } from "@/components/marketing";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -10,8 +11,9 @@ export default function Home() {
   return (
     <main className="overflow-x-clip bg-white text-ink">
       <Nav />
+      <SnapScroll />
 
-      <section className="relative isolate overflow-hidden bg-white px-5 pb-20 pt-32 text-center sm:pb-28 sm:pt-44">
+      <section className="relative isolate snap-start overflow-hidden bg-white px-5 pb-20 pt-32 text-center sm:pb-28 sm:pt-44">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,#e6f3ec_0%,rgba(255,255,255,0)_65%)]" />
         <div className="mx-auto max-w-5xl">
           <p className="rise text-xs font-semibold uppercase tracking-[0.2em] text-forest">Built for restaurants in Ghana</p>

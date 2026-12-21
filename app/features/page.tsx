@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
+import SnapScroll from "@/components/SnapScroll";
 import FeatureSection from "@/components/FeatureSection";
 import { CtaSection, Footer, Marquee, PageHero } from "@/components/marketing";
 import { InventoryMock, KitchenMock, LoyaltyMock, OfflineMock, OnlineMock, QrMock, ReceiptMock, ReportsMock, WaiterMock, WhatsappMock } from "@/components/mockups";
@@ -25,6 +26,7 @@ export default function Features() {
   return (
     <main className="overflow-x-clip">
       <Nav />
+      <SnapScroll />
       <PageHero tag="Features" title={<>From the first order to the <span className="text-forest">last receipt.</span></>} sub="Your waiters, kitchen, online shop and WhatsApp line all work off the same live order, so nothing gets lost between them.">
         <Link href="/setup" className="inline-flex h-11 items-center rounded-md bg-forest px-5 text-sm font-medium text-white hover:bg-forest-deep">Start your store</Link>
         <Link href="/pricing" className="text-sm font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink">See pricing</Link>

@@ -77,29 +77,27 @@ export default function Setup() {
   const next = () => (step === 3 ? finish() : setStep((s) => s + 1));
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className={`grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] ${step === 0 ? "h-dvh overflow-hidden" : "min-h-dvh"}`}>
       {/* Left: story panel */}
       <aside className="relative hidden overflow-hidden bg-forest p-10 text-white lg:flex lg:flex-col">
-        <div className="drift absolute -left-16 top-1/3 h-64 w-64 rounded-full bg-tangerine" />
-        <div className="drift absolute -right-10 bottom-20 h-52 w-52 rounded-full bg-forest/10" style={{ animationDelay: "-3s" }} />
-        <div className="drift absolute right-16 top-16 h-16 w-16 rounded-3xl bg-sky" style={{ animationDelay: "-5s" }} />
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.10),transparent_60%)]" />
         <Link href="/" className="relative"><Logo dark /></Link>
         <div className="relative mt-auto">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-forest">Step {step + 1} of 5</p>
-          <h2 key={step} className="rise mt-3 max-w-md text-5xl font-extrabold leading-[1.05] tracking-tight">{SIDE[step][0]}</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">Step {step + 1} of 5</p>
+          <h2 key={step} className="rise mt-3 max-w-md text-5xl font-semibold leading-[1.02] tracking-[-0.05em]">{SIDE[step][0]}</h2>
           <p key={step + "p"} className="rise mt-4 max-w-sm text-lg font-medium text-white/70" style={{ animationDelay: ".08s" }}>{SIDE[step][1]}</p>
         </div>
       </aside>
 
       {/* Right: form */}
-      <main className="flex flex-col bg-cream px-5 py-6 sm:px-12">
+      <main className={`flex flex-col bg-cream px-5 pt-5 sm:px-12 sm:pt-6 ${step === 0 ? "h-dvh" : "min-h-dvh"}`}>
         <div className="flex items-center justify-between lg:justify-end">
           <Link href="/" className="lg:hidden"><Logo size={34} /></Link>
           <Link href="/" className="text-sm font-bold text-ink/70 hover:text-ink">Exit setup</Link>
         </div>
 
         {/* progress */}
-        <div className="mt-6 flex gap-2">
+        <div className="mt-4 flex gap-2 sm:mt-6">
           {STEPS.map((s, i) => (
             <div key={s} className="h-2 flex-1 overflow-hidden rounded-full bg-ink/10">
               <div className="h-full rounded-full bg-forest transition-all duration-700 ease-out" style={{ width: i <= step ? "100%" : "0%" }} />
@@ -107,14 +105,14 @@ export default function Setup() {
           ))}
         </div>
 
-        <div className="flex flex-1 items-center">
-          <div key={step} className="slide-in mx-auto w-full max-w-lg py-8">
+        <div className={`flex flex-1 items-center ${step === 0 ? "min-h-0 overflow-y-auto" : ""}`}>
+          <div key={step} className="slide-in mx-auto w-full max-w-lg py-5 sm:py-8">
             {step === 0 && (
               <div className="space-y-4">
-                <h1 className="text-3xl font-extrabold tracking-tight">What type of business?</h1>
+                <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">What type of business?</h1>
                 {TYPES.map((t) => (
-                  <button key={t.id} onClick={() => setType(t.id)} className={`nb flex w-full items-center gap-4 p-5 text-left transition  ${type === t.id ? `${t.bg}` : "bg-white"}`}>
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-ink/15 bg-white"><t.icon size={26} /></span>
+                  <button key={t.id} onClick={() => setType(t.id)} className={`nb flex w-full items-center gap-4 p-4 text-left transition sm:p-5 ${type === t.id ? "bg-mint" : "bg-white"}`}>
+                    <span className="flex size-12 items-center justify-center rounded-xl border border-ink/10 bg-white sm:size-14"><t.icon size={24} /></span>
                     <span className="flex-1"><b className="block text-lg">{t.label}</b><span className="text-sm font-medium text-ink/75">{t.sub}</span></span>
                     {type === t.id && <span className="pop flex h-7 w-7 items-center justify-center rounded-full bg-forest text-white"><Check size={16} strokeWidth={3} /></span>}
                   </button>
@@ -124,13 +122,13 @@ export default function Setup() {
 
             {step === 1 && (
               <div className="space-y-4">
-                <h1 className="text-3xl font-extrabold tracking-tight">Business details</h1>
+                <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Business details</h1>
                 <label className="block text-sm font-bold">Business name<Input className="mt-1.5" value={name} onChange={(e) => setName(e.target.value)} placeholder="A Plus Restaurant" /></label>
                 <label className="block text-sm font-bold">Phone / WhatsApp<Input className="mt-1.5" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="054 551 4179" /></label>
                 <label className="block text-sm font-bold">City<Input className="mt-1.5" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Accra" /></label>
                 {laravel && (
                   <div className="space-y-4 border-t-2 border-dashed border-ink/20 pt-4">
-                    <h2 className="text-lg font-extrabold">Your account</h2>
+                    <h2 className="text-lg font-semibold">Your account</h2>
                     {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
                     <label className="block text-sm font-bold">Your name<Input className="mt-1.5" value={owner} onChange={(e) => setOwner(e.target.value)} autoComplete="name" /></label>
                     <label className="block text-sm font-bold">Email<Input className="mt-1.5" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
@@ -144,11 +142,11 @@ export default function Setup() {
 
             {step === 2 && (
               <div className="space-y-5">
-                <h1 className="text-3xl font-extrabold tracking-tight">Brand your store</h1>
+                <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Brand your store</h1>
                 <div>
                   <p className="mb-2 text-sm font-bold">Logo</p>
                   <label className="nb flex cursor-pointer items-center gap-4 border-dashed bg-white p-4 transition hover:bg-butter">
-                    <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-ink/15 text-2xl font-extrabold text-white" style={{ background: color }}>
+                    <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-ink/15 text-2xl font-semibold text-white" style={{ background: color }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : (name[0]?.toUpperCase() ?? "S")}
                     </span>
@@ -165,9 +163,9 @@ export default function Setup() {
                   </div>
                 </div>
                 <Card className="p-4">
-                  <p className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-ink/70">Preview</p>
+                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-ink/70">Preview</p>
                   <div className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-ink/15 font-extrabold text-white" style={{ background: color }}>
+                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-ink/15 font-semibold text-white" style={{ background: color }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : (name[0]?.toUpperCase() ?? "S")}
                     </span>
@@ -180,7 +178,7 @@ export default function Setup() {
 
             {step === 3 && (
               <div className="space-y-4">
-                <h1 className="text-3xl font-extrabold tracking-tight">How do you want to start?</h1>
+                <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">How do you want to start?</h1>
                 {[
                   [true, "Use the sample menu", "9 Ghanaian favourites with photos and prices. Edit anytime."],
                   [false, "Start with an empty menu", "Add your own dishes from the dashboard."],
@@ -199,7 +197,7 @@ export default function Setup() {
                   <span key={i} className="pointer-events-none absolute top-0 h-3 w-3 rounded-sm" style={{ left: `${(i * 37) % 100}%`, background: ["#ffc501", "#ff884d", "#02c27f", "#8c77ec", "#e11d8f"][i % 5], animation: `confetti ${1.6 + (i % 5) * 0.3}s ${(i % 6) * 0.12}s ease-in both` }} />
                 ))}
                 <span className="pop mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-ink/15 bg-leaf"><Check size={46} strokeWidth={3} /></span>
-                <h1 className="mt-6 text-4xl font-extrabold tracking-tight">You&apos;re all set{name ? `, ${name}` : ""}!</h1>
+                <h1 className="mt-6 text-4xl font-semibold tracking-tight">You&apos;re all set{name ? `, ${name}` : ""}!</h1>
                 <p className="mt-2 font-medium text-ink/75">Your storefront is live. What would you like to do first?</p>
                 <div className="mt-8 grid gap-3">
                   <Link href={`/s/${slug}`} className="btn btn-green !py-4">View my storefront</Link>
@@ -212,7 +210,7 @@ export default function Setup() {
         </div>
 
         {step < 4 && (
-          <div className="mx-auto flex w-full max-w-lg items-center justify-between pb-4">
+          <div className="sticky bottom-0 mx-auto flex w-full max-w-lg items-center justify-between bg-cream/95 pb-4 pt-3 backdrop-blur">
             <button onClick={() => setStep((s) => Math.max(0, s - 1))} className={`btn btn-white ${step === 0 ? "invisible" : ""}`}><ArrowLeft size={16} /> Back</button>
             <Button onClick={next} disabled={!canNext || busy}>{busy ? "Setting up…" : step === 3 ? "Finish setup" : "Continue"} <ArrowRight size={16} /></Button>
           </div>
