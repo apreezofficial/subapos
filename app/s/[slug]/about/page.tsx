@@ -15,8 +15,8 @@ export default async function About({ params }: { params: Promise<{ slug: string
   const brand = store.primaryColor || "#0c513f";
   return (
     <StoryShell store={store} slug={slug} active="about">
-      <p className="text-xs font-extrabold uppercase tracking-widest" style={{ color: brand }}>About us</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{store.name}</h1>
+      <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: brand }}>About us</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{store.name}</h1>
       {store.about ? (
         <div className="mt-6 space-y-4 text-lg font-medium leading-relaxed text-ink/85">
           {store.about.split(/\n+/).map((para, i) => <p key={i}>{para}</p>)}
@@ -33,7 +33,7 @@ export default async function About({ params }: { params: Promise<{ slug: string
           ))}
         </ul>
       )}
-      <a href={`/s/${slug}`} className="mt-10 inline-flex rounded-2xl px-6 py-3 font-extrabold text-white" style={{ background: brand }}>See the menu</a>
+      <a href={`/s/${slug}`} className="mt-10 inline-flex rounded-2xl px-6 py-3 font-semibold text-white" style={{ background: brand }}>See the menu</a>
     </StoryShell>
   );
 }

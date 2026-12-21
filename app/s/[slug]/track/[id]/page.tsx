@@ -45,15 +45,13 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
   const current = STEPS.findIndex(([s]) => s === order.status);
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-night p-4">
-      <div className="drift absolute -left-20 top-10 h-72 w-72 rounded-full bg-tangerine" />
-      <div className="drift absolute -right-16 bottom-10 h-60 w-60 rounded-full bg-forest/10" style={{ animationDelay: "-4s" }} />
-      <Card className="pop relative w-full max-w-md p-7 p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-cream p-4">
+      <Card className="pop relative w-full max-w-md p-6 sm:p-8">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-extrabold uppercase tracking-widest text-forest">Order {order.id}</p>
-          <span className="rounded-full border border-ink/15 bg-ink px-3 py-1 text-sm font-extrabold text-sun">#{order.tag}</span>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-forest">Order {order.id}</p>
+          <span className="rounded-full bg-forest px-3 py-1 text-sm font-semibold text-white">#{order.tag}</span>
         </div>
-        <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight">{order.lines.map((l) => l.name).join(", ")}</h1>
+        <h1 className="mt-1 text-2xl font-semibold leading-tight tracking-tight">{order.lines.map((l) => l.name).join(", ")}</h1>
         <p className="mt-1 text-xs font-semibold capitalize text-ink/70">{order.table ? `Table ${order.table}` : order.fulfilment} · paid by {order.payment}</p>
 
         <ol className="mt-7">
@@ -62,12 +60,12 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
             const active = i === current && order.status !== "picked_up";
             return (
               <li key={s} className="relative flex gap-4 pb-6 last:pb-0">
-                {i < STEPS.length - 1 && <span className={`absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 transition-colors duration-700 ${i < current ? "bg-leaf" : "bg-ink/10"}`} />}
-                <span className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/15 transition-all duration-500 ${done ? "bg-leaf" : active ? "pulse-ring bg-sun" : "bg-white text-ink/30"}`}>
+                {i < STEPS.length - 1 && <span className={`absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 transition-colors duration-700 ${i < current ? "bg-forest" : "bg-ink/10"}`} />}
+                <span className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full transition-all duration-500 ${done ? "bg-forest text-white" : active ? "bg-mint text-forest ring-4 ring-mint/70" : "bg-cream text-ink/30"}`}>
                   {done ? <Check size={18} strokeWidth={3} /> : <Icon size={18} />}
                 </span>
                 <div className={i > current ? "opacity-35" : ""}>
-                  <p className="font-extrabold">{label}</p>
+                  <p className="font-semibold">{label}</p>
                   <p className="text-sm font-medium text-ink/70">{sub}</p>
                 </div>
               </li>
@@ -76,18 +74,18 @@ export default function Track({ params }: { params: Promise<{ slug: string; id: 
         </ol>
 
         {order.collectionCode && order.status === "ready" && (
-          <div className="pop mt-6 rounded-2xl border border-ink/15 bg-sun p-4 text-center">
-            <p className="flex items-center justify-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest"><KeyRound size={13} /> Your pickup code</p>
-            <p className="mt-1 text-4xl font-extrabold tracking-[0.3em]">{order.collectionCode}</p>
+          <div className="pop mt-6 rounded-xl bg-mint p-4 text-center text-forest">
+            <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest"><KeyRound size={13} /> Your pickup code</p>
+            <p className="mt-1 text-4xl font-semibold tracking-[0.3em]">{order.collectionCode}</p>
             <p className="text-xs font-semibold text-ink/75">Show this when you collect order #{order.tag}.</p>
           </div>
         )}
 
-        <div className="mt-6 flex items-center justify-between rounded-2xl bg-butter px-4 py-3">
+        <div className="mt-6 flex items-center justify-between rounded-xl bg-cream px-4 py-3">
           <span className="text-sm font-bold">Paid</span>
           <b className="text-lg">GH₵{order.total.toFixed(2)}</b>
         </div>
-        <Link href={`/s/${slug}`} className="btn btn-white mt-4 w-full">Back to menu</Link>
+        <Link href={`/s/${slug}`} className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-md border border-ink/15 bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-ink/5">Back to menu</Link>
       </Card>
     </div>
   );

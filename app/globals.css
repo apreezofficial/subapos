@@ -245,17 +245,17 @@ body { background: var(--color-cream); color: var(--color-ink); font-family: var
 
 /* shadcn semantic colours follow the brand palette (last, so they win over the defaults above) */
 :root {
-  --background: #fff8e1;
+  --background: #f7f7f4;
   --foreground: #0b130f;
   --card: #ffffff;
   --card-foreground: #0b130f;
   --primary: #0c513f;
   --primary-foreground: #ffffff;
-  --secondary: #d9f7e8;
+  --secondary: #e6f3ec;
   --secondary-foreground: #08382b;
-  --muted: #f3f1e6;
+  --muted: #f1f3ef;
   --muted-foreground: rgb(11 19 15 / .6);
-  --accent: #ffedb3;
+  --accent: #f1f3ef;
   --accent-foreground: #0b130f;
   --destructive: #d4383a;
   --border: rgb(11 19 15 / .1);

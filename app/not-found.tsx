@@ -17,13 +17,13 @@ export default function NotFound() {
           <text x="150" y="24" fontSize="14" fontWeight="800" fill="#0b130f" className="nf-z">z</text>
           <text x="162" y="12" fontSize="10" fontWeight="800" fill="#0b130f" className="nf-z nf-z2">z</text>
         </svg>
-        <h1 className="select-none text-[8.5rem] font-extrabold leading-none tracking-tighter sm:text-[13rem]" aria-label="404">404</h1>
+        <h1 className="select-none text-[8.5rem] font-semibold leading-none tracking-tighter sm:text-[13rem]" aria-label="404">404</h1>
       </div>
-      <h2 className="mt-6 text-2xl font-extrabold tracking-tight sm:text-4xl">This page is fast asleep</h2>
+      <h2 className="mt-6 text-2xl font-semibold tracking-tight sm:text-4xl">This page is fast asleep</h2>
       <p className="mt-3 max-w-md text-base font-medium text-ink/75" aria-label={line.join(" ")}>
         {line.map((w, i) => <span key={i} aria-hidden="true" className="nf-word mr-[0.28em]" style={{ animationDelay: `${0.5 + i * 0.07}s` }}>{w}</span>)}
       </p>
-      <Link href="/" className="btn btn-green mt-8">Take me home</Link>
+      <Link href="/" className="mt-8 inline-flex h-12 items-center rounded-md bg-forest px-6 text-sm font-medium text-white transition-colors hover:bg-forest-deep">Take me home</Link>
       <style>{`
         @keyframes nf-in { from { opacity: 0; transform: translateY(0.6em); filter: blur(4px); } }
         @keyframes nf-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }

@@ -43,11 +43,11 @@ function LoginForm() {
     <div className="flex min-h-dvh items-center justify-center bg-cream px-4 py-10">
       <Card className="pop w-full max-w-sm p-7 p-4">
         <Link href="/"><Logo /></Link>
-        <h1 className="mt-6 text-2xl font-extrabold tracking-tight">Sign in</h1>
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="mt-1 text-sm font-medium text-ink/75">Open your terminal, kitchen and storefront.</p>
         {demo ? (
           <div className="mt-5 rounded-2xl bg-butter p-4 text-sm font-semibold">
-            This copy is running in demo mode, so there is no sign-in. <Link href="/dashboard" className="font-extrabold underline">Open the dashboard</Link>.
+            This copy is running in demo mode, so there is no sign-in. <Link href="/dashboard" className="font-semibold underline">Open the dashboard</Link>.
           </div>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-3">
@@ -67,7 +67,7 @@ function LoginForm() {
             {challenge && <button type="button" onClick={() => { setChallenge(""); setCode(""); setErr(""); }} className="w-full text-center text-sm font-bold text-ink/75 underline">Back</button>}
           </form>
         )}
-        <p className="mt-5 text-center text-sm font-medium text-ink/75">New here? <Link href="/setup" className="font-extrabold text-forest underline">Set up your business</Link></p>
+        <p className="mt-5 text-center text-sm font-medium text-ink/75">New here? <Link href="/setup" className="font-semibold text-forest underline">Set up your business</Link></p>
       </Card>
     </div>
   );

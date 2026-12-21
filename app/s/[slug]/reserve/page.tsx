@@ -52,7 +52,7 @@ export default function Reserve() {
     <main className="flex min-h-dvh items-start justify-center bg-cream px-4 py-10">
       <Card className="w-full max-w-md p-6 p-4">
         <Link href={`/s/${slug}`} className="text-sm font-bold underline">Back to the menu</Link>
-        <h1 className="mt-4 flex items-center gap-2 text-2xl font-extrabold tracking-tight"><CalendarClock size={22} /> Book a table</h1>
+        <h1 className="mt-4 flex items-center gap-2 text-2xl font-semibold tracking-tight"><CalendarClock size={22} /> Book a table</h1>
         {mine ? (
           <div className="mt-4 space-y-3">
             <p className="flex items-start gap-2 text-sm font-bold"><Check size={16} className="mt-0.5 shrink-0 text-forest" /> {STATUS[mine.booking.status] ?? mine.booking.status}</p>

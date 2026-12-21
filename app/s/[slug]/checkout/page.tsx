@@ -76,8 +76,8 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
   if (ready && !lines.length && menu.length)
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cream">
-        <p className="text-xl font-extrabold">Your cart is empty.</p>
-        <Link href={`/s/${slug}`} className="btn btn-green">Back to menu</Link>
+        <p className="text-xl font-semibold">Your cart is empty.</p>
+        <Link href={`/s/${slug}`} className="inline-flex h-11 items-center justify-center rounded-md bg-forest px-5 text-sm font-medium text-white transition-colors hover:bg-forest-deep">Back to menu</Link>
       </div>
     );
 
@@ -85,12 +85,12 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
     <div className="min-h-screen bg-cream px-4 py-8">
       <div className="mx-auto max-w-5xl">
         <Link href={`/s/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-ink/75 hover:text-ink"><ArrowLeft size={16} /> Back to menu</Link>
-        <h1 className="mb-1 mt-3 text-3xl font-extrabold tracking-tight">Complete your order</h1>
-        {table && <p className="mb-4 inline-block rounded-full border border-ink/15 bg-sun px-3 py-1 text-xs font-extrabold">Ordering for Table {table.table}</p>}
+        <h1 className="mb-1 mt-3 text-3xl font-semibold tracking-tight">Complete your order</h1>
+        {table && <p className="mb-4 inline-block rounded-full bg-mint px-3 py-1 text-xs font-semibold text-forest">Ordering for Table {table.table}</p>}
         <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_380px]">
           <div className="space-y-5">
             <section className="nb bg-white p-6">
-              <h2 className="mb-4 font-extrabold">1. Contact information</h2>
+              <h2 className="mb-4 font-semibold">1. Contact information</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Input  placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
                 <Input  placeholder="Phone / WhatsApp" value={phone} inputMode="tel" onChange={(e) => setPhone(e.target.value)} />
@@ -98,14 +98,14 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               </div>
             </section>
             <section className="nb bg-white p-6">
-              <h2 className="mb-4 font-extrabold">2. How do you want your order?</h2>
+              <h2 className="mb-4 font-semibold">2. How do you want your order?</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Opt on={fulfilment === "pickup"} onClick={() => setFulfilment("pickup")} icon={Store} title="Pickup" sub="Collect at the branch" />
                 <Opt on={fulfilment === "delivery"} onClick={() => setFulfilment("delivery")} icon={Bike} title="Delivery" sub="Brought to you" />
               </div>
             </section>
             <section className="nb bg-white p-6">
-              <h2 className="mb-1 font-extrabold">3. Pay now</h2>
+              <h2 className="mb-1 font-semibold">3. Pay now</h2>
               <p className="mb-4 flex items-center gap-1.5 text-xs font-semibold text-ink/70"><Lock size={12} /> Your order goes to the kitchen the moment payment is confirmed.</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Opt on={method === "momo"} onClick={() => setMethod("momo")} icon={Smartphone} title="Mobile money" sub="MTN, Telecel, AT" />
@@ -113,14 +113,14 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               </div>
             </section>
             <section className="nb bg-white p-6">
-              <h2 className="mb-4 font-extrabold">Special instructions <span className="font-medium text-ink/70">(optional)</span></h2>
+              <h2 className="mb-4 font-semibold">Special instructions <span className="font-medium text-ink/70">(optional)</span></h2>
               <textarea className="field" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="No pepper, extra napkins…" />
             </section>
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
-            <section className="nb bg-lilac p-6">
-              <h2 className="mb-4 flex items-center gap-2 font-extrabold"><Gift size={18} /> Points &amp; discounts</h2>
+            <section className="nb bg-white p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-semibold"><Gift size={18} /> Points &amp; discounts</h2>
               <div className="mb-3 flex items-center justify-between rounded-2xl border border-ink/15 bg-white px-4 py-2.5 text-sm font-semibold">
                 <span>{POINTS} points available</span>
                 <Button size="sm" data-sound="toggle" onClick={() => setUsePoints((u) => !u)} className="!px-3.5 bg-ink text-white hover:bg-ink/90">{usePoints ? "Remove" : "Use points"}</Button>
@@ -129,11 +129,11 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
                 <Ticket size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/70" />
                 <Input className="!pl-10" placeholder="Discount code (try WELCOME)" value={code} onChange={(e) => setCode(e.target.value)} />
               </div>
-              {rewardDisc > 0 && <p className="pop mt-3 rounded-xl bg-sun px-3 py-2 text-xs font-extrabold">Spin reward applied: {reward?.kind === "percent" ? `${reward.value}% off` : `GH₵${reward?.value} off`}</p>}
+              {rewardDisc > 0 && <p className="pop mt-3 rounded-xl bg-mint px-3 py-2 text-xs font-semibold text-forest">Spin reward applied: {reward?.kind === "percent" ? `${reward.value}% off` : `GH₵${reward?.value} off`}</p>}
             </section>
 
             <section className="nb nb-shadow bg-white p-6">
-              <h2 className="mb-4 font-extrabold">Order summary</h2>
+              <h2 className="mb-4 font-semibold">Order summary</h2>
               <div className="space-y-2">
                 {lines.map((l) => (
                   <div key={l.id} className="flex justify-between text-sm font-semibold"><span>{l.qty} × {l.name}</span><span>{ghs(l.price * l.qty)}</span></div>
@@ -143,7 +143,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
               <Row l="Subtotal" v={ghs(subtotal)} />
               {pts > 0 && <Row l="Points" v={`− ${ghs(pts * POINT_VALUE)}`} green />}
               {codeDisc + rewardDisc > 0 && <Row l="Discount" v={`− ${ghs(codeDisc + rewardDisc)}`} green />}
-              <div className="mt-3 flex justify-between text-xl font-extrabold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
+              <div className="mt-3 flex justify-between text-xl font-semibold"><span>Total</span><span key={total} className="pop">{ghs(total)}</span></div>
               <p className="mt-1 text-[11px] font-medium text-ink/70">The final amount is confirmed by the server before you pay.</p>
               {err && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{err}</p>}
               <Button data-sound="off" onClick={pay} disabled={busy} className="mt-5 w-full !py-4">{busy ? "Preparing payment…" : `Pay ${ghs(total)}`}</Button>
@@ -157,7 +157,7 @@ export default function Checkout({ params }: { params: Promise<{ slug: string }>
 
 function Opt({ on, onClick, icon: Icon, title, sub }: { on: boolean; onClick: () => void; icon: typeof Store; title: string; sub?: string }) {
   return (
-    <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-2xl border border-ink/15 p-3.5 text-left transition  ${on ? "bg-butter" : "bg-white"}`}>
+    <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition ${on ? "border-forest bg-mint/40 ring-1 ring-forest" : "border-ink/15 bg-white hover:bg-ink/[.03]"}`}>
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${on ? "bg-forest text-white" : "bg-neutral-100"}`}><Icon size={18} /></span>
       <span><b className="block text-sm">{title}</b>{sub && <span className="text-xs font-medium text-ink/70">{sub}</span>}</span>
     </button>

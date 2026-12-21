@@ -12,7 +12,7 @@ export default function StoryShell({ store, slug, active, children }: { store: S
     <div className="min-h-dvh bg-cream text-ink">
       <header className="border-b border-ink/10 bg-white">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <Link href={`/s/${slug}`} className="text-lg font-extrabold tracking-tight">{store.name}</Link>
+          <Link href={`/s/${slug}`} className="text-lg font-semibold tracking-tight">{store.name}</Link>
           <nav aria-label="Pages" className="flex flex-wrap gap-1">
             {link(`/s/${slug}`, "Menu", "menu")}
             {link(`/s/${slug}/about`, "About us", "about")}

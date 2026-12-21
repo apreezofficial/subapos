@@ -45,14 +45,14 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
 
       <div className="relative mx-auto -mt-16 max-w-5xl px-4">
         <Card className="flex-row flex-wrap items-center gap-4 p-4 sm:p-5">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-ink/15 text-3xl font-extrabold text-white" style={{ background: brand }}>
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-ink/15 text-3xl font-semibold text-white" style={{ background: brand }}>
             {store.logo ? <img src={store.logo} alt="" className="h-full w-full object-cover" /> : store.name[0]}
           </div>
           <div className="min-w-[9rem] flex-1">
-            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: brand }}>
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest" style={{ color: brand }}>
               <span className={`inline-block h-2 w-2 rounded-full ${store.acceptingOrders === false ? "bg-ink/40" : "pulse-ring bg-leaf"}`} /> {store.acceptingOrders === false ? "Not taking orders" : "Open for orders"}{tableInfo ? ` · Table ${tableInfo.table}` : ""}
             </p>
-            <h1 className={`text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
+            <h1 className={`text-2xl font-semibold leading-tight tracking-tight sm:text-3xl ${fonts[store.headingFont]}`}>{store.name}</h1>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-ink/75">
               {store.prepMinutes ? <span className="flex items-center gap-1"><Clock size={13} /> About {store.prepMinutes} min</span> : null}
             </p>
@@ -80,7 +80,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
       )}
       <main className="mx-auto max-w-5xl px-4 pb-32 pt-8">
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <h2 className={`mr-auto text-2xl font-extrabold tracking-tight ${fonts[store.headingFont]}`}>Our Menu</h2>
+          <h2 className={`mr-auto text-2xl font-semibold tracking-tight ${fonts[store.headingFont]}`}>Our Menu</h2>
           <div className="relative w-full sm:w-64">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/70" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search menu" className="!rounded-full !py-2.5 !pl-10" />
@@ -112,7 +112,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
               <div className="relative overflow-hidden">
                 <DishImage src={m.image} name={m.name} className="h-36 w-full object-cover transition duration-500 group-hover:scale-110 sm:h-44" />
                 {m.soldOut ? (
-                  <span className="absolute bottom-2 right-2 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-extrabold">Sold out</span>
+                  <span className="absolute bottom-2 right-2 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-semibold">Sold out</span>
                 ) : (
                   <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white transition group-hover:rotate-90" style={{ color: brand }}>
                     <Plus size={18} strokeWidth={3} />
@@ -120,9 +120,9 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
                 )}
               </div>
               <div className="p-3.5">
-                <p className="truncate font-extrabold">{m.name}</p>
+                <p className="truncate font-semibold">{m.name}</p>
                 <p className="mt-0.5 line-clamp-1 text-xs font-medium text-ink/70">{m.description}</p>
-                <p className="mt-2 font-extrabold" style={{ color: brand }}>{ghs(m.price)}</p>
+                <p className="mt-2 font-semibold" style={{ color: brand }}>{ghs(m.price)}</p>
               </div>
             </button>
           ))}
@@ -133,7 +133,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
       {!preview && count > 0 && store.acceptingOrders !== false && (
         <Link
           href={`/s/${store.slug}/checkout`}
-          className="pop btn btn-ink fixed bottom-5 left-1/2 z-40 !w-[calc(100%-2rem)] max-w-md -translate-x-1/2 !justify-between !py-4 !text-base"
+          className="pop fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between rounded-full px-5 py-4 text-base font-semibold text-white shadow-[0_8px_24px_-8px_rgba(11,19,15,0.35)]"
           style={{ background: brand }}
         >
           <span className="flex items-center gap-2"><ShoppingBag size={18} /> View cart · {count}</span>
