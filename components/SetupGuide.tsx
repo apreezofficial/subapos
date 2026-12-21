@@ -44,7 +44,7 @@ export default function SetupGuide() {
     <Card className="col-span-full mx-3 mt-3 gap-4 p-4 sm:mx-5 sm:p-5" aria-label="Get your restaurant ready">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-base font-extrabold">Get your restaurant ready</p>
+          <p className="text-base font-semibold">Get your restaurant ready</p>
           <p className="text-sm font-medium text-ink/75">Do these in order. {doneCount} of {steps.length} done.</p>
         </div>
         <button onClick={() => { try { localStorage.setItem(HIDE_KEY, "1"); } catch { /* ignore */ } setHidden(true); }} aria-label="Hide this checklist" className="rounded-lg p-1 text-ink/60 hover:bg-cream"><X size={16} /></button>
@@ -52,7 +52,7 @@ export default function SetupGuide() {
       <ol className="space-y-2">
         {steps.map((s, i) => (
           <li key={s.id} className={`flex flex-wrap items-center gap-3 rounded-xl p-3 ${s.id === next?.id ? "bg-forest/10 ring-1 ring-forest/30" : ""}`}>
-            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${s.done ? "bg-forest text-white" : "bg-white ring-1 ring-ink/20"}`}>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${s.done ? "bg-forest text-white" : "bg-white ring-1 ring-ink/20"}`}>
               {s.done ? <Check size={15} /> : i + 1}
             </span>
             <div className="min-w-[12rem] flex-1">

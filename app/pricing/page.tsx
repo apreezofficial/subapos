@@ -15,13 +15,13 @@ export default function Pricing() {
       <Nav />
       <PageHero tag="Pricing" title={<>One price. <span className="text-forest">Everything included.</span></>} sub="No setup fees, no per-order fees. Pay monthly or save 17% with a yearly plan." />
       <PricingSection heading={false} />
-      <section className="bg-butter px-4 py-16 sm:px-5 sm:py-20">
+      <section className="bg-cream px-5 py-20 sm:py-24">
         <div className="mx-auto max-w-4xl">
-          <Reveal><h2 className="text-center text-3xl font-extrabold tracking-tight sm:text-4xl">What&apos;s included</h2></Reveal>
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Reveal><h2 className="text-center text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">What&apos;s included</h2></Reveal>
+          <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {included.map((x) => (
-              <li key={x} className="flex items-center gap-3 rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm font-bold">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-leaf"><Check size={14} strokeWidth={3} /></span>{x}
+              <li key={x} className="flex items-center gap-3 border-b border-ink/10 py-3 text-sm font-medium">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-mint text-forest"><Check size={14} strokeWidth={3} /></span>{x}
               </li>
             ))}
           </ul>

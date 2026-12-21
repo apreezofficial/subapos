@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
 import { Footer, PageHero } from "@/components/marketing";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -21,20 +20,20 @@ export default function HowItWorks() {
     <main className="overflow-x-clip">
       <Nav />
       <PageHero tag="How it works" title={<>From sign-up to your first order, <span className="text-forest">in five steps.</span></>} sub="No technical skills needed. Each step tells you exactly what to press." />
-      <section className="bg-cream px-4 pb-16 sm:px-5">
-        <ol className="mx-auto grid max-w-4xl gap-4">
+      <section className="bg-white px-5 pb-20">
+        <ol className="mx-auto max-w-3xl divide-y divide-ink/10 border-y border-ink/10">
           {STEPS.map(([t, d], i) => (
             <li key={t}>
-              <Card className="flex gap-5 p-5 sm:p-6">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest text-lg font-extrabold text-white">{i + 1}</span>
-                <div><h2 className="text-lg font-extrabold">{t}</h2><p className="mt-1 font-medium text-ink/75">{d}</p></div>
-              </Card>
+              <div className="flex gap-5 py-6">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-semibold text-forest">{i + 1}</span>
+                <div><h2 className="text-lg font-semibold tracking-tight">{t}</h2><p className="mt-1 leading-7 text-ink/65">{d}</p></div>
+              </div>
             </li>
           ))}
         </ol>
-        <div className="mx-auto mt-10 flex max-w-4xl flex-wrap gap-3">
-          <Button asChild size="lg" className="h-12 rounded-xl px-6"><Link href="/setup">Start your store</Link></Button>
-          <Button asChild variant="outline" size="lg" className="h-12 rounded-xl bg-white px-6"><Link href="/s/a-plus-restaurant">See a live store</Link></Button>
+        <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center gap-6">
+          <Button asChild size="lg" className="h-12 rounded-md px-6"><Link href="/setup">Start your store</Link></Button>
+          <Link href="/s/a-plus-restaurant" className="text-sm font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink">See a live store</Link>
         </div>
       </section>
       <Footer />

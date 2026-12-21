@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
 import { Footer, PageHero } from "@/components/marketing";
-import { Card } from "@/components/ui/card";
 import { ShieldCheck, KeyRound, Receipt, Users } from "lucide-react";
 
 export const metadata: Metadata = pageMeta({ title: "Security and payments", description: "How PastaPOS keeps your money, your customers' details and your staff accounts safe.", path: "/security" });
@@ -19,14 +18,14 @@ export default function Security() {
     <main className="overflow-x-clip">
       <Nav />
       <PageHero tag="Security" title={<>Your money and your customers&apos; details, <span className="text-forest">kept safe.</span></>} sub="Plain answers about how PastaPOS protects your restaurant." />
-      <section className="bg-cream px-4 pb-16 sm:px-5">
-        <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-2">
+      <section className="bg-white px-5 pb-20">
+        <div className="mx-auto grid max-w-4xl gap-x-12 gap-y-10 sm:grid-cols-2">
           {POINTS.map(([Icon, t, d]) => (
-            <Card key={t as string} className="gap-3 p-6">
-              <Icon size={26} className="text-forest" />
-              <h2 className="text-lg font-extrabold">{t as string}</h2>
-              <p className="font-medium text-ink/75">{d as string}</p>
-            </Card>
+            <div key={t as string}>
+              <span className="flex size-10 items-center justify-center rounded-lg bg-mint text-forest"><Icon size={20} /></span>
+              <h2 className="mt-4 text-lg font-semibold tracking-tight">{t as string}</h2>
+              <p className="mt-2 leading-7 text-ink/65">{d as string}</p>
+            </div>
           ))}
         </div>
       </section>

@@ -61,17 +61,17 @@ export default function Builder() {
     if (!r.ok) return setMsg((await r.json().catch(() => ({}))).error ?? "Could not restore.");
     window.location.reload();
   };
-  const label = "mb-2 mt-6 block text-[10px] font-extrabold uppercase tracking-widest text-ink/70";
+  const label = "mb-2 mt-6 block text-[10px] font-semibold uppercase tracking-widest text-ink/70";
   const input = "w-full rounded-2xl border border-ink/15 bg-white px-3 py-2.5 text-sm font-medium outline-none transition focus:border-ink";
 
   return (
     <div className="flex h-full flex-col lg:flex-row">
-      <aside className="w-full shrink-0 overflow-y-auto border-b-2 border-ink bg-white p-6 lg:w-80 lg:border-b-0 lg:border-r-2">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-extrabold">Online shop</h1>
-      <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">How your online page looks: logo, colours and header picture. Publish when you are happy.</p>
-          <a href={`/s/${SLUG}`} target="_blank" className="flex items-center gap-1 text-xs font-bold text-ink/70 hover:text-ink">View <ExternalLink size={12} /></a>
+      <aside className="w-full shrink-0 overflow-y-auto border-b border-ink/20 bg-white p-6 lg:w-80 lg:border-b-0 lg:border-r">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-xl font-semibold tracking-[-0.02em]">Online shop</h1>
+          <a href={`/s/${SLUG}`} target="_blank" className="flex shrink-0 items-center gap-1 text-xs font-semibold text-ink/70 hover:text-ink">View <ExternalLink size={12} /></a>
         </div>
+        <p className="mt-1 text-sm text-ink/65">How your online page looks: logo, colours and header picture. Publish when you are happy.</p>
         <label className={label}>Store name</label>
         <input className={input} value={store.name} onChange={(e) => set("name", e.target.value)} />
         <label className={label}>Logo</label>
@@ -118,7 +118,7 @@ export default function Builder() {
                 <li key={h.id} className="flex items-center gap-2 text-xs font-semibold">
                   <span className="h-4 w-4 shrink-0 rounded-full border border-ink/30" style={{ background: h.snapshot.primary_color }} />
                   <span className="min-w-0 flex-1 truncate">{h.label ?? "Published"} · {new Date(h.created_at).toLocaleDateString()}</span>
-                  <button onClick={() => restore(h.id)} className="font-extrabold underline">Restore</button>
+                  <button onClick={() => restore(h.id)} className="font-semibold underline">Restore</button>
                 </li>
               ))}
             </ul>

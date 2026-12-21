@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import Logo from "./Logo";
-import SoundToggle from "./SoundToggle";
 
 const links = [
   ["Features", "/features"],
@@ -16,56 +15,49 @@ const links = [
   ["Contact", "/contact"],
 ];
 
+/** Fixed, lightly blurred header. One solid button, plain text links. */
 export default function Nav() {
   const path = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
-  const isHome = path === "/";
+  const [scrolled, setScrolled] = useState(false);
 
-  // Home: always visible. Other pages: hide while scrolling down, reveal as soon as you scroll up.
   useEffect(() => {
-    let last = window.scrollY;
-    const on = () => {
-      const y = window.scrollY;
-      setScrolled(y > 20);
-      if (!isHome) setHidden(y > last && y > 90);
-      last = y;
-    };
+    const on = () => setScrolled(window.scrollY > 8);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
-  }, [isHome]);
-  const away = hidden && !isHome && !open;
+  }, []);
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 transition-transform duration-300 ease-out sm:px-4 sm:pt-4 ${away ? "-translate-y-[140%]" : "translate-y-0"}`}>
-      <nav className={`flex w-full max-w-5xl items-center justify-between rounded-full border border-ink/15 bg-white px-2.5 py-2 transition-all duration-300 ${scrolled ? "shadow-[4px_4px_0_#0b130f]" : ""}`}>
-        <Link href="/" className="pl-1"><Logo size={34} /></Link>
-        <div className="hidden items-center gap-1 md:flex">
-          {links.map(([l, h]) => (
-            <Link key={l} href={h} className={`rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-butter ${path === h ? "bg-butter" : ""}`}>{l}</Link>
-          ))}
-        </div>
-        <div className="hidden items-center gap-2 md:flex">
-          <SoundToggle className="!h-9 !w-9 !border-transparent hover:!bg-butter" />
-          <Link href="/dashboard" className="rounded-full px-4 py-2 text-sm font-semibold hover:bg-butter">Log in</Link>
-          <Link href="/setup" className="btn btn-green btn-sm">Get started</Link>
-        </div>
-        <button className="rounded-full p-2 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
-          {open ? <X /> : <Menu />}
-        </button>
-      </nav>
+    <>
+      <header className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors ${scrolled || open ? "border-ink/10 bg-white/85" : "border-transparent bg-white/50"}`}>
+        <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 md:px-10">
+          <Link href="/" aria-label="PastaPOS home"><Logo size={32} /></Link>
+          <div className="hidden items-center gap-6 text-sm font-medium lg:flex">
+            {links.map(([label, href]) => (
+              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`transition-colors hover:text-ink ${path === href ? "text-ink" : "text-ink/60"}`}>{label}</Link>
+            ))}
+          </div>
+          <div className="hidden items-center gap-5 lg:flex">
+            <Link href="/dashboard" className="text-sm font-medium text-ink/60 transition-colors hover:text-ink">Log in</Link>
+            <Link href="/setup" className="inline-flex h-10 items-center rounded-md bg-forest px-4 text-sm font-medium text-white transition-colors hover:bg-forest-deep">Get started</Link>
+          </div>
+          <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-ink/5 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-nav">
+            {open ? <X size={19} /> : <Menu size={19} />}
+          </button>
+        </nav>
+      </header>
       {open && (
-        <div className="pop absolute left-3 right-3 top-[68px] rounded-3xl border border-ink/15 bg-white p-3 sm:left-4 sm:right-4 md:hidden">
-          {links.map(([l, h]) => (
-            <Link key={l} href={h} onClick={() => setOpen(false)} className={`block rounded-2xl px-4 py-3 font-semibold hover:bg-butter ${path === h ? "bg-butter" : ""}`}>{l}</Link>
-          ))}
-          <Link href="/dashboard" onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 font-semibold hover:bg-butter">Log in</Link>
-          <div className="flex items-center justify-between rounded-2xl px-4 py-2 font-semibold">Sounds <SoundToggle /></div>
-          <Link href="/setup" onClick={() => setOpen(false)} className="btn btn-green mt-2 w-full">Get started</Link>
-        </div>
+        <nav id="mobile-nav" aria-label="Mobile" className="fixed inset-x-0 top-16 z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-ink/10 bg-white px-5 pb-5 pt-2 lg:hidden">
+          <div className="mx-auto flex max-w-6xl flex-col">
+            {links.map(([label, href]) => (
+              <Link key={href} href={href} onClick={() => setOpen(false)} className={`py-3 text-base ${path === href ? "font-semibold text-ink" : "text-ink/70"}`}>{label}</Link>
+            ))}
+            <Link href="/dashboard" onClick={() => setOpen(false)} className="py-3 text-base text-ink/70">Log in</Link>
+            <Link href="/setup" onClick={() => setOpen(false)} className="mt-3 inline-flex h-11 items-center justify-center rounded-md bg-forest text-base font-medium text-white">Get started</Link>
+          </div>
+        </nav>
       )}
-    </header>
+    </>
   );
 }

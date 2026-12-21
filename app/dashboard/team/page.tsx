@@ -55,14 +55,14 @@ export default function Team() {
 
   return (
     <div className="p-4 sm:p-7">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Staff</h1>
+      <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Staff</h1>
       <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Invite people, choose what each person can do and where, and turn access off. A change signs that person out everywhere, so it takes effect at once.</p>
 
       {err && <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p>}
       {note && !err && <p role="status" className="mt-4 flex items-center gap-2 text-sm font-bold text-forest"><Check size={16} /> {note}</p>}
 
       <section className={`${card} mt-5`}>
-        <h2 className="flex items-center gap-2 font-extrabold"><MailPlus size={17} /> Invite someone</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><MailPlus size={17} /> Invite someone</h2>
         <form onSubmit={invite} className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           <Input className={field} placeholder="Name (optional)" aria-label="Name" value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} />
           <Input className={field} type="email" required placeholder="Email" aria-label="Email" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} />
@@ -76,7 +76,7 @@ export default function Team() {
           <Button size="sm" className="sm:col-span-2 xl:col-span-4 xl:w-fit">Create invitation</Button>
         </form>
         {link && (
-          <div className="mt-4 rounded-xl border-2 border-dashed border-ink/40 bg-cream p-3">
+          <div className="mt-4 rounded-xl border border-dashed border-ink/40 bg-cream p-3">
             <p className="text-xs font-bold text-ink/75">Send this link to them. It works once and expires in 7 days. It is shown only now.</p>
             <div className="mt-2 flex items-center gap-2">
               <input readOnly value={link} aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} className="w-full min-w-0 rounded-lg border border-ink/15 bg-white px-2 py-1.5 font-mono text-xs" />
@@ -88,7 +88,7 @@ export default function Team() {
 
       {!!d?.invitations.length && (
         <section className={`${card} mt-5`}>
-          <h2 className="font-extrabold">Waiting to join</h2>
+          <h2 className="font-semibold">Waiting to join</h2>
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
             {d.invitations.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
@@ -106,10 +106,10 @@ export default function Team() {
           <article key={m.id} className={`${card} ${m.is_active ? "" : "opacity-60"}`}>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-extrabold">{m.name}{m.email === me.email && <span className="ml-1 text-xs font-bold text-ink/70">(you)</span>}</p>
+                <p className="truncate font-semibold">{m.name}{m.email === me.email && <span className="ml-1 text-xs font-bold text-ink/70">(you)</span>}</p>
                 <p className="truncate text-xs font-semibold text-ink/70">{m.email}</p>
               </div>
-              <span className={`rounded-full border border-ink/15 px-2 py-0.5 text-[11px] font-extrabold ${m.is_active ? "bg-sun/60" : "bg-blush"}`}>{m.is_active ? roleLabel(m.role) : "Off"}</span>
+              <span className={`rounded-full border border-ink/15 px-2 py-0.5 text-[11px] font-semibold ${m.is_active ? "bg-sun/60" : "bg-blush"}`}>{m.is_active ? roleLabel(m.role) : "Off"}</span>
             </div>
             {mayEdit(m) ? (
               <div className="mt-3 space-y-2">
@@ -139,7 +139,7 @@ export default function Team() {
       </section>
 
       <section className={`${card} mt-5`}>
-        <h2 className="font-extrabold">Branches</h2>
+        <h2 className="font-semibold">Branches</h2>
         <p className="mt-1 text-xs font-medium text-ink/70">Staff set to one branch see only that branch&apos;s orders and till. Menus, prices and settings are shared by every branch. Your plan sets how many branches you can have.</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {d?.branches.map((b) => <li key={b.id} className="rounded-full border border-ink/15 bg-cream px-3 py-1 text-sm font-bold">{b.name}{b.is_default ? " · main" : ""}{b.is_active ? "" : " · off"}</li>)}

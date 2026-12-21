@@ -54,13 +54,13 @@ export default function Settings() {
 
   return (
     <div className="p-4 sm:p-7">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Settings</h1>
+      <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Settings</h1>
       <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">How online ordering, opening hours, tax, table bookings and the Spin-to-win game work.</p>
       {err && <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={16} /> {err}</p>}
       {note && !err && <p role="status" className="mt-4 flex items-center gap-2 text-sm font-bold text-forest"><Check size={16} /> {note}</p>}
 
       <section className={`${card} mt-5`}>
-        <h2 className="font-extrabold">Online ordering</h2>
+        <h2 className="font-semibold">Online ordering</h2>
         <p className="mt-1 text-sm font-semibold">{o.state.open ? "Customers can order right now." : `Customers cannot order right now. ${WHY[o.state.reason ?? ""] ?? ""}`}</p>
         <p className="mt-1 text-xs font-medium text-ink/70">Staff at the terminal can still sell when online ordering is paused or closed.</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -71,7 +71,7 @@ export default function Settings() {
       </section>
 
       <section className={`${card} mt-4`}>
-        <h2 className="font-extrabold">Opening hours</h2>
+        <h2 className="font-semibold">Opening hours</h2>
         <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={useHours} onChange={(e) => { setUseHours(e.target.checked); if (!e.target.checked) save({ opening_hours: null }, "Always open (no hours)."); }} /> Only take online orders during opening hours</label>
         {useHours && (
           <div className="mt-3 space-y-2">
@@ -88,7 +88,7 @@ export default function Settings() {
                 </div>
               );
             })}
-            <div className="border-t-2 border-dashed border-ink/20 pt-3">
+            <div className="border-t border-dashed border-ink/20 pt-3">
               <p className="text-xs font-bold text-ink/75">Holidays and special days (replace that weekday)</p>
               {Object.entries(holidays).map(([d, w]) => (
                 <p key={d} className="mt-1 flex items-center gap-2 text-sm font-semibold">{d}: {w.length ? w.map((x) => `${x.open}–${x.close}`).join(", ") : "closed all day"}<button type="button" onClick={() => { const h = { ...holidays }; delete h[d]; setHolidays(h); }} className="font-bold text-ink/70">remove</button></p>
@@ -108,13 +108,13 @@ export default function Settings() {
       <div className="mt-4"><PageTextPanel /></div>
 
       <section className={`${card} mt-4`}>
-        <h2 className="font-extrabold">Spin-to-win game</h2>
+        <h2 className="font-semibold">Spin-to-win game</h2>
         <p className="mt-1 text-xs font-medium text-ink/70">A reward wheel customers can spin after ordering. It is off until you turn it on. Prizes are set by the server and each one is used once.</p>
         <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={!!o.spin_enabled} onChange={(e) => save({ spin_enabled: e.target.checked }, e.target.checked ? "Spin-to-win game is on your storefront now." : "Spin-to-win game is off.")} /> Show the Spin-to-win game on my storefront</label>
       </section>
 
       <section className={`${card} mt-4`}>
-        <h2 className="font-extrabold">Table bookings</h2>
+        <h2 className="font-semibold">Table bookings</h2>
         <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="h-5 w-5" checked={o.reservations_enabled} onChange={(e) => save({ reservations_enabled: e.target.checked }, e.target.checked ? "Guests can now ask for a table." : "Table requests are off.")} /> Let guests ask for a table on your page</label>
         {o.reservations_enabled && (
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -127,7 +127,7 @@ export default function Settings() {
       </section>
 
       <section className={`${card} mt-4`}>
-        <h2 className="font-extrabold">Tax</h2>
+        <h2 className="font-semibold">Tax</h2>
         <p className="mt-1 text-xs font-medium text-ink/70">Ask your accountant for the rates. &ldquo;Included&rdquo; means your menu prices already contain the tax; &ldquo;added&rdquo; puts it on top at checkout. Each order keeps the tax that applied on the day. To change a rate, end the old rule and add a new one.</p>
         <ul className="mt-3 divide-y-2 divide-dashed divide-ink/15 text-sm">
           {taxes.map((t) => (

@@ -26,8 +26,8 @@ export default function Features() {
     <main className="overflow-x-clip">
       <Nav />
       <PageHero tag="Features" title={<>From the first order to the <span className="text-forest">last receipt.</span></>} sub="Your waiters, kitchen, online shop and WhatsApp line all work off the same live order, so nothing gets lost between them.">
-        <Link href="/setup" className="btn btn-green">Start your store</Link>
-        <Link href="/pricing" className="btn btn-white">See pricing</Link>
+        <Link href="/setup" className="inline-flex h-11 items-center rounded-md bg-forest px-5 text-sm font-medium text-white hover:bg-forest-deep">Start your store</Link>
+        <Link href="/pricing" className="text-sm font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink">See pricing</Link>
       </PageHero>
       <Marquee />
       {sections.map((s, i) => (

@@ -89,7 +89,7 @@ export default function HeroDemo() {
     <div className="relative">
       <div ref={box} onPointerDown={takeOver} className="relative mx-auto w-full max-w-[640px] cursor-pointer select-none rounded-[1.8rem] border-[3px] border-ink bg-night p-2.5 sm:rounded-[2.2rem] sm:p-3 sm:shadow-[10px_10px_0_#0b130f]">
         <div className="overflow-hidden rounded-[1.4rem] bg-cream sm:rounded-[1.6rem]">
-          <div className="flex items-center gap-2 border-b-2 border-ink/10 bg-white px-3 py-2.5 sm:px-4">
+          <div className="flex items-center gap-2 border-b border-ink/10 bg-white px-3 py-2.5 sm:px-4">
             <span className="h-2.5 w-2.5 rounded-full bg-tangerine" /><span className="h-2.5 w-2.5 rounded-full bg-sun" /><span className="h-2.5 w-2.5 rounded-full bg-leaf" />
             <span className="ml-2 truncate text-xs font-bold text-ink/75">A Plus Restaurant · {view === "pos" ? "Terminal" : "Kitchen"}</span>
             <span className="ml-auto flex items-center gap-1 rounded-full bg-mint px-2.5 py-0.5 text-[10px] font-bold text-forest"><span className="pulse-ring h-1.5 w-1.5 rounded-full bg-leaf" /> Live</span>
@@ -109,10 +109,10 @@ export default function HeroDemo() {
                     {DISHES.map((d) => (
                       <button key={d.id} ref={setTarget(d.id)} onClick={() => add(d.id)} className="relative rounded-2xl border border-ink/15 bg-white p-1.5 text-left transition active:scale-95">
                         <img src={d.src} alt="" className="h-[68px] w-full rounded-xl object-cover sm:h-20" />
-                        {counts[d.id] ? <span key={counts[d.id]} className="pop absolute right-2.5 top-2.5 flex h-5 min-w-5 items-center justify-center rounded-full border border-ink/15 bg-forest px-1 text-[10px] font-extrabold text-white">×{counts[d.id]}</span> : null}
+                        {counts[d.id] ? <span key={counts[d.id]} className="pop absolute right-2.5 top-2.5 flex h-5 min-w-5 items-center justify-center rounded-full border border-ink/15 bg-forest px-1 text-[10px] font-semibold text-white">×{counts[d.id]}</span> : null}
                         <p className="mt-1.5 truncate px-1 text-[11px] font-bold">{d.name}</p>
                         <div className="flex items-center justify-between px-1 pb-0.5">
-                          <span className="text-[11px] font-extrabold text-forest">GH₵{d.price}</span>
+                          <span className="text-[11px] font-semibold text-forest">GH₵{d.price}</span>
                           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white"><Plus size={12} /></span>
                         </div>
                       </button>
@@ -120,25 +120,25 @@ export default function HeroDemo() {
                   </div>
                 </div>
                 <div className="flex min-w-0 flex-col rounded-2xl border border-ink/15 bg-white p-2.5 sm:p-3">
-                  <p className="text-xs font-extrabold">Table 4 · Dine-in</p>
+                  <p className="text-xs font-semibold">Table 4 · Dine-in</p>
                   <div className="mt-2 flex-1 space-y-1.5 overflow-hidden text-[10px] sm:text-[11px]">
                     {!lines.length && <p className="pt-6 text-center font-semibold text-ink/70">Tap a dish to add it</p>}
                     {lines.map((l) => (
                       <div key={l.id} className="slide-in flex justify-between gap-1"><span className="truncate">{l.qty}× {l.name}</span><b>{l.price * l.qty}</b></div>
                     ))}
                   </div>
-                  <div className="my-2 border-t-2 border-dashed border-ink/20" />
-                  <div className="flex justify-between gap-2 text-xs font-extrabold"><span>Total</span><span key={total} className="pop">GH₵{total}</span></div>
+                  <div className="my-2 border-t border-dashed border-ink/20" />
+                  <div className="flex justify-between gap-2 text-xs font-semibold"><span>Total</span><span key={total} className="pop">GH₵{total}</span></div>
                   <button ref={setTarget("send")} onClick={send} className={`mt-2 rounded-full py-2 text-center text-[11px] font-bold text-white transition ${count ? "bg-forest" : "bg-forest/40"}`}>Send to kitchen</button>
                 </div>
               </div>
             ) : (
               <div key="kitchen" className="slide-in h-full p-2.5 sm:p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold"><ChefHat size={14} /> Kitchen display</div>
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold"><ChefHat size={14} /> Kitchen display</div>
                 <div className="grid h-[calc(100%-1.75rem)] grid-cols-3 gap-2">
                   {([["placed", "Placed", "bg-sun"], ["preparing", "Preparing", "bg-tangerine"], ["ready", "Ready", "bg-leaf"]] as const).map(([s, label, bg]) => (
                     <div key={s} className="rounded-xl bg-white/70 p-1.5">
-                      <p className={`mb-1.5 rounded-full border border-ink/15 px-1 py-0.5 text-center text-[10px] font-extrabold ${bg}`}>{label}</p>
+                      <p className={`mb-1.5 rounded-full border border-ink/15 px-1 py-0.5 text-center text-[10px] font-semibold ${bg}`}>{label}</p>
                       {status === s && (
                         <div key={s} className="pop rounded-xl border border-ink/15 bg-white p-1.5 text-[10px]">
                           <b className="text-forest">ORD-098075</b>
@@ -167,19 +167,19 @@ export default function HeroDemo() {
       {/* floating stickers that react to the flow */}
       <div key={stickerA.join()} className="pop absolute -left-6 -top-6 hidden rounded-2xl border border-ink/15 bg-white px-4 py-3 sm:block" style={{ rotate: "-5deg" }}>
         <p className="text-[10px] font-bold uppercase tracking-wider text-forest">{stickerA[0]}</p>
-        <p className="text-sm font-extrabold">{stickerA[1]}</p>
+        <p className="text-sm font-semibold">{stickerA[1]}</p>
       </div>
       {view === "kitchen" && status === "ready" && (
-        <div className="pop absolute -right-3 bottom-16 hidden items-center gap-1.5 rounded-2xl border border-ink/15 bg-sun px-4 py-3 text-sm font-extrabold sm:flex" style={{ rotate: "4deg" }}>
+        <div className="pop absolute -right-3 bottom-16 hidden items-center gap-1.5 rounded-2xl border border-ink/15 bg-sun px-4 py-3 text-sm font-semibold sm:flex" style={{ rotate: "4deg" }}>
           <BellRing size={16} /> Guest notified
         </div>
       )}
       {view === "kitchen" && status !== "ready" && (
-        <div className="pop absolute -right-3 bottom-16 hidden items-center gap-1.5 rounded-2xl border border-ink/15 bg-sun px-4 py-3 text-sm font-extrabold sm:flex" style={{ rotate: "4deg" }}>
+        <div className="pop absolute -right-3 bottom-16 hidden items-center gap-1.5 rounded-2xl border border-ink/15 bg-sun px-4 py-3 text-sm font-semibold sm:flex" style={{ rotate: "4deg" }}>
           <Gift size={16} /> +{Math.floor(total / 10)} points earned
         </div>
       )}
-      <div className="float absolute -bottom-6 left-10 hidden items-center gap-2 rounded-full border border-ink/15 bg-leaf px-4 py-2 text-sm font-extrabold sm:flex">
+      <div className="float absolute -bottom-6 left-10 hidden items-center gap-2 rounded-full border border-ink/15 bg-leaf px-4 py-2 text-sm font-semibold sm:flex">
         <MessageCircle size={16} /> WhatsApp agent online
       </div>
 

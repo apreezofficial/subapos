@@ -58,8 +58,8 @@ export default function Kitchen() {
   const ticketTitle = (o: Order) => (o.table ? `Table ${o.table}` : o.fulfilment === "delivery" ? "Delivery" : "Takeaway");
 
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-7">
-      <h1 className="text-3xl font-extrabold tracking-tight">Kitchen</h1>
+    <div className="max-w-3xl p-4 sm:p-7">
+      <h1 className="text-3xl font-semibold tracking-tight">Kitchen</h1>
       <p className="mt-1 text-base font-medium text-ink/75">Paid orders appear here. Press the big button when you start, and again when the food is ready.</p>
 
       {!toCook.length && !toHand.length && (
@@ -72,7 +72,7 @@ export default function Kitchen() {
 
       {!!toCook.length && (
         <section className="mt-8">
-          <h2 className="text-xl font-extrabold">Cook these now ({toCook.length})</h2>
+          <h2 className="text-xl font-semibold">Cook these now ({toCook.length})</h2>
           <div className="mt-3 space-y-4">
             {toCook.map(({ order: o, ticket: t }) => {
               const m = mins({ order: o, ticket: t });
@@ -80,15 +80,15 @@ export default function Kitchen() {
               return (
                 <Card key={`${o.id}-${t.station}`} className="gap-4 p-5">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-2xl bg-ink px-4 py-2 text-3xl font-extrabold text-sun">#{tagOf(o)}</span>
-                    <span className="text-2xl font-extrabold">{ticketTitle(o)}</span>
+                    <span className="rounded-2xl bg-ink px-4 py-2 text-3xl font-semibold text-sun">#{tagOf(o)}</span>
+                    <span className="text-2xl font-semibold">{ticketTitle(o)}</span>
                     <span className="ml-auto rounded-full bg-cream px-3 py-1 text-base font-bold">{started ? "Cooking" : "New"} · {m} min ago</span>
                   </div>
                   <ul className="space-y-1 text-xl font-bold">
                     {t.lines.map((l, i) => <li key={i}><span className="text-tangerine">{l.qty} ×</span> {l.name}</li>)}
                   </ul>
                   {o.note && <p className="rounded-xl bg-butter px-4 py-3 text-base font-bold">Note: {o.note}</p>}
-                  <Button data-sound="off" onClick={() => advance(o, t)} className="h-16 w-full text-xl font-extrabold">
+                  <Button data-sound="off" onClick={() => advance(o, t)} className="h-16 w-full text-xl font-semibold">
                     {started ? "Food is ready" : "Start cooking"}
                   </Button>
                 </Card>
@@ -100,16 +100,16 @@ export default function Kitchen() {
 
       {!!toHand.length && (
         <section className="mt-10">
-          <h2 className="text-xl font-extrabold">Ready to hand over ({toHand.length})</h2>
+          <h2 className="text-xl font-semibold">Ready to hand over ({toHand.length})</h2>
           <div className="mt-3 space-y-4">
             {toHand.map(({ order: o, ticket: t }) => (
               <Card key={`${o.id}-${t.station}`} className="gap-3 p-5">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="rounded-2xl bg-leaf px-4 py-2 text-3xl font-extrabold text-ink">#{tagOf(o)}</span>
-                  <span className="text-xl font-extrabold">{ticketTitle(o)}</span>
+                  <span className="rounded-2xl bg-leaf px-4 py-2 text-3xl font-semibold text-ink">#{tagOf(o)}</span>
+                  <span className="text-xl font-semibold">{ticketTitle(o)}</span>
                 </div>
                 {o.status === "ready" ? (
-                  <Button data-sound="off" onClick={() => callOut(o)} className="h-14 w-full bg-sun text-lg font-extrabold text-ink hover:bg-sun/90"><Megaphone size={18} /> Call out #{tagOf(o)}</Button>
+                  <Button data-sound="off" onClick={() => callOut(o)} className="h-14 w-full bg-sun text-lg font-semibold text-ink hover:bg-sun/90"><Megaphone size={18} /> Call out #{tagOf(o)}</Button>
                 ) : (
                   <p className="text-base font-bold text-ink/75">Waiting for the other part of this order.</p>
                 )}

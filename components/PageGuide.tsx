@@ -46,7 +46,7 @@ export default function PageGuide({ path, icon = false }: { path: string; icon?:
         <ol className="space-y-3">
           {g.steps.map((s, i) => (
             <li key={i} className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-extrabold text-white">{i + 1}</span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-semibold text-white">{i + 1}</span>
               <p className="pt-0.5 text-base font-medium leading-relaxed">{s}</p>
             </li>
           ))}

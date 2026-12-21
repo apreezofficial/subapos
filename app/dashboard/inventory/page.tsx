@@ -38,12 +38,12 @@ export default function Inventory() {
 
   return (
     <div className="p-4 sm:p-7">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Ingredients</h1>
+      <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Ingredients</h1>
       <p className="mt-1 max-w-2xl text-sm font-medium text-ink/75">Ingredients, what each dish uses, and what you buy. Every change is written to a ledger that cannot be edited, so the numbers can always be explained.</p>
 
       <div role="tablist" aria-label="Inventory sections" className="mt-4 flex gap-2 overflow-x-auto">
         {([["stock", "Ingredients", Package], ["recipes", "What each dish uses", ClipboardList], ["buy", "Buying from suppliers", Truck]] as const).map(([k, label, Icon]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2 text-sm font-extrabold ${tab === k ? "bg-ink text-white" : "bg-white"}`}><Icon size={15} /> {label}</button>
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold ${tab === k ? "bg-ink text-white" : "bg-white"}`}><Icon size={15} /> {label}</button>
         ))}
       </div>
 
@@ -82,8 +82,8 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
   return (
     <>
       <section className="mt-5 grid grid-cols-2 gap-3 sm:max-w-md">
-        <Card className={card}><p className="text-xs font-bold text-ink/70">Running low</p><p className={`mt-1 text-2xl font-extrabold ${summary.low ? "text-red-700" : ""}`}>{summary.low}</p></Card>
-        <Card className={card}><p className="text-xs font-bold text-ink/70">Stock value</p><p className="mt-1 text-2xl font-extrabold">{ghs(summary.value)}</p></Card>
+        <Card className={card}><p className="text-xs font-bold text-ink/70">Running low</p><p className={`mt-1 text-2xl font-semibold ${summary.low ? "text-red-700" : ""}`}>{summary.low}</p></Card>
+        <Card className={card}><p className="text-xs font-bold text-ink/70">Stock value</p><p className="mt-1 text-2xl font-semibold">{ghs(summary.value)}</p></Card>
       </section>
 
       <form onSubmit={add} className={`${card} mt-5 grid gap-2 sm:grid-cols-3 xl:grid-cols-6`}>
@@ -99,13 +99,13 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
         {ings.map((i) => (
           <li key={i.id} className={card}>
             <button className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left" aria-expanded={open === i.id} onClick={() => { setOpen(open === i.id ? null : i.id); if (open !== i.id) showHistory(i.id); }}>
-              <span className="min-w-0 flex-1 font-extrabold">{i.name}</span>
-              <span className={`text-lg font-extrabold ${i.low ? "text-red-700" : ""}`}>{num(i.stock_qty)} {i.unit}</span>
-              {i.low && <span className="rounded-full border border-ink/15 bg-blush px-2 py-0.5 text-[11px] font-extrabold">Low</span>}
+              <span className="min-w-0 flex-1 font-semibold">{i.name}</span>
+              <span className={`text-lg font-semibold ${i.low ? "text-red-700" : ""}`}>{num(i.stock_qty)} {i.unit}</span>
+              {i.low && <span className="rounded-full border border-ink/15 bg-blush px-2 py-0.5 text-[11px] font-semibold">Low</span>}
               <span className="text-xs font-semibold text-ink/70">{i.reserved ? `${num(i.reserved)} held for open checkouts · ` : ""}{i.cost_minor ? `${ghs(i.cost_minor)} per ${i.unit} · ` : ""}worth {ghs(i.value_minor)}</span>
             </button>
             {open === i.id && (
-              <div className="mt-3 grid gap-4 border-t-2 border-dashed border-ink/20 pt-3 lg:grid-cols-2">
+              <div className="mt-3 grid gap-4 border-t border-dashed border-ink/20 pt-3 lg:grid-cols-2">
                 <form onSubmit={(e) => move(i, e)} className="flex flex-wrap items-end gap-2">
                   <select className={field} aria-label="What happened" value={m.type} onChange={(e) => setM({ ...m, type: e.target.value })}>
                     <option value="receipt">Stock received</option><option value="waste">Wasted or spoiled</option><option value="count">Counted on the shelf</option><option value="adjustment">Correction (+ or −)</option>
@@ -116,7 +116,7 @@ function Stock({ ings, summary, done, bad }: { ings: Ing[]; summary: { low: numb
                   <Button size="sm">Record</Button>
                 </form>
                 <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-ink/70">History</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-ink/70">History</p>
                   <ul className="mt-1 max-h-48 divide-y-2 divide-dashed divide-ink/15 overflow-y-auto text-xs font-semibold">
                     {ledger.map((l) => (
                       <li key={l.id} className="flex flex-wrap gap-x-3 py-1.5"><span className="w-28 capitalize">{l.type.replace("_", " ")}</span><span className={Number(l.quantity) < 0 ? "text-red-700" : "text-forest"}>{Number(l.quantity) > 0 ? "+" : ""}{num(l.quantity)}</span><span className="text-ink/70">balance {num(l.balance_after)}</span><span className="min-w-0 flex-1 truncate text-ink/70">{l.reason}</span></li>
@@ -206,7 +206,7 @@ function Buying({ ings, done, bad }: { ings: Ing[] } & Cb) {
       </form>
 
       <section className={`${card} mt-4`}>
-        <h2 className="font-extrabold">New purchase order</h2>
+        <h2 className="font-semibold">New purchase order</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           <select className={field} aria-label="Supplier" value={draft.supplier} onChange={(e) => setDraft({ ...draft, supplier: e.target.value })}><option value="">Supplier</option>{sups.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
           <select className={field} aria-label="Add an ingredient" value="" onChange={(e) => { const id = Number(e.target.value); if (id) setDraft({ ...draft, lines: [...draft.lines, { ingredient_id: id, quantity: "1", cost: "" }] }); }}>
@@ -226,7 +226,7 @@ function Buying({ ings, done, bad }: { ings: Ing[] } & Cb) {
       <ul className="mt-4 space-y-3">
         {pos.map((p) => (
           <li key={p.id} className={card}>
-            <div className="flex flex-wrap items-center gap-2"><b className="flex-1">{p.reference} <span className="font-semibold text-ink/70">{p.supplier?.name}</span></b><span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-extrabold capitalize">{p.status}</span></div>
+            <div className="flex flex-wrap items-center gap-2"><b className="flex-1">{p.reference} <span className="font-semibold text-ink/70">{p.supplier?.name}</span></b><span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-semibold capitalize">{p.status}</span></div>
             <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15 text-sm">
               {p.lines.map((l) => (
                 <li key={l.id} className="flex flex-wrap items-center gap-2 py-1.5">

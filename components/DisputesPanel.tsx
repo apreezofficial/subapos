@@ -28,7 +28,7 @@ export default function DisputesPanel({ orders }: { orders: OrderOpt[] }) {
 
   return (
     <section className="rounded-2xl border border-ink/15 bg-white p-4 xl:col-span-2">
-      <h2 className="flex items-center gap-2 font-extrabold"><Scale size={16} /> Customer payment disputes</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><Scale size={16} /> Customer payment disputes</h2>
       <p className="mt-1 text-xs font-medium text-ink/70">When a customer disputes a payment with their bank or card network, record it here. The order and payment stay exactly as they were; only the dispute and its outcome are added.</p>
       {err && <p role="alert" className="mt-2 flex items-center gap-2 text-sm font-bold text-red-700"><AlertCircle size={15} /> {err}</p>}
       <form className="mt-3 flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); if (await call("/api/x/disputes", { order_id: Number(f.order), reason: f.reason })) setF({ order: "", reason: "" }); }}>
@@ -39,7 +39,7 @@ export default function DisputesPanel({ orders }: { orders: OrderOpt[] }) {
       <ul className="mt-3 space-y-3">
         {rows.map((d) => (
           <li key={d.id} className="rounded-xl border border-ink/15/20 p-3 text-sm">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><b>{d.order?.code ?? "Order"}</b><span>{ghs(d.amount_minor)}</span><span className="min-w-0 flex-1 text-xs font-semibold text-ink/75">{d.reason}{d.source === "paystack" ? " (from Paystack)" : ""}{d.due_at ? ` · reply by ${new Date(d.due_at).toLocaleDateString()}` : ""}</span><span className={`rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-extrabold ${TONE[d.status] ?? ""}`}>{d.status.replace("_", " ")}</span></div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><b>{d.order?.code ?? "Order"}</b><span>{ghs(d.amount_minor)}</span><span className="min-w-0 flex-1 text-xs font-semibold text-ink/75">{d.reason}{d.source === "paystack" ? " (from Paystack)" : ""}{d.due_at ? ` · reply by ${new Date(d.due_at).toLocaleDateString()}` : ""}</span><span className={`rounded-full border border-ink/15 px-2.5 py-0.5 text-xs font-semibold ${TONE[d.status] ?? ""}`}>{d.status.replace("_", " ")}</span></div>
             {d.evidence && <p className="mt-2 whitespace-pre-line rounded-lg bg-cream p-2 text-xs font-medium">{d.evidence}</p>}
             {d.resolution_note && <p className="mt-1 text-xs font-semibold text-ink/75">Outcome: {d.resolution_note}</p>}
             {["open", "evidence_submitted"].includes(d.status) && (

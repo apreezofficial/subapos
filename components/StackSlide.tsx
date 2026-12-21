@@ -18,7 +18,7 @@ export default function StackSlide({ children }: { children: React.ReactNode }) 
     return () => { ro.disconnect(); window.removeEventListener("resize", set); };
   }, []);
   return (
-    <div ref={ref} className="sticky top-0 rounded-t-[2rem] border-t-2 border-ink bg-cream shadow-[0_-12px_30px_rgba(11,19,15,.12)]">
+    <div ref={ref} className="sticky top-0 rounded-t-[2rem] border-t border-ink/20 bg-cream shadow-[0_-12px_30px_rgba(11,19,15,.12)]">
       <div className="overflow-hidden rounded-t-[calc(2rem-2px)]">{children}</div>
     </div>
   );

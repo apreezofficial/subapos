@@ -38,26 +38,26 @@ export default function Pickup() {
     <div className="p-4 sm:p-7">
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Collect orders</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Collect orders</h1>
           <p className="mt-1 max-w-xl text-sm font-medium text-ink/75">Ready orders waiting for collection. Ask for the customer&apos;s pickup code, then confirm the handover.</p>
         </div>
         <Button asChild variant="outline" size="sm"><a href={`/s/${SLUG}/screen`} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open public screen</a></Button>
       </div>
 
-      <h2 className="mt-6 text-xs font-extrabold uppercase tracking-widest text-ink/70">Ready · {ready.length}</h2>
+      <h2 className="mt-6 text-xs font-semibold uppercase tracking-widest text-ink/70">Ready · {ready.length}</h2>
       {!ready.length && <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-ink/70"><PackageCheck size={18} /> Nothing waiting. Ready orders show up here.</p>}
       <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {ready.map((o) => (
           <Card key={o.id} className="pop gap-3 rounded-2xl p-4">
             <div className="flex items-center gap-3">
-              <span className="rounded-2xl border border-ink/15 bg-ink px-3 py-1.5 text-3xl font-extrabold leading-none text-sun">#{o.tag}</span>
-              <div className="min-w-0 flex-1"><p className="truncate font-extrabold">{o.customer.name}</p><p className="text-xs font-semibold capitalize text-ink/70">{o.table ? `Table ${o.table}` : o.fulfilment} · {o.id}</p></div>
+              <span className="rounded-2xl border border-ink/15 bg-ink px-3 py-1.5 text-3xl font-semibold leading-none text-sun">#{o.tag}</span>
+              <div className="min-w-0 flex-1"><p className="truncate font-semibold">{o.customer.name}</p><p className="text-xs font-semibold capitalize text-ink/70">{o.table ? `Table ${o.table}` : o.fulfilment} · {o.id}</p></div>
             </div>
-            <ul className="mt-3 space-y-0.5 text-sm font-semibold">{o.lines.slice(0, 4).map((l) => <li key={l.itemId}><span className="font-extrabold text-tangerine">{l.qty}×</span> {l.name}</li>)}{o.lines.length > 4 && <li className="text-ink/70">+ {o.lines.length - 4} more</li>}</ul>
+            <ul className="mt-3 space-y-0.5 text-sm font-semibold">{o.lines.slice(0, 4).map((l) => <li key={l.itemId}><span className="font-semibold text-tangerine">{l.qty}×</span> {l.name}</li>)}{o.lines.length > 4 && <li className="text-ink/70">+ {o.lines.length - 4} more</li>}</ul>
             <div className="mt-3 flex items-center gap-2">
               <div className="relative flex-1">
                 <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/70" />
-                <Input value={codes[o.id] ?? ""} onChange={(e) => setCodes((c) => ({ ...c, [o.id]: e.target.value.replace(/\D/g, "").slice(0, 4) }))} onKeyDown={(e) => e.key === "Enter" && confirm(o)} inputMode="numeric" placeholder="Code" aria-label={`Pickup code for #${o.tag}`} className="!rounded-xl !py-2 !pl-9 text-sm font-extrabold tracking-[0.3em]" />
+                <Input value={codes[o.id] ?? ""} onChange={(e) => setCodes((c) => ({ ...c, [o.id]: e.target.value.replace(/\D/g, "").slice(0, 4) }))} onKeyDown={(e) => e.key === "Enter" && confirm(o)} inputMode="numeric" placeholder="Code" aria-label={`Pickup code for #${o.tag}`} className="!rounded-xl !py-2 !pl-9 text-sm font-semibold tracking-[0.3em]" />
               </div>
               <Button size="sm" data-sound="off" onClick={() => confirm(o)}>Confirm</Button>
             </div>
@@ -66,12 +66,12 @@ export default function Pickup() {
         ))}
       </div>
 
-      <h2 className="mt-8 text-xs font-extrabold uppercase tracking-widest text-ink/70">In the kitchen · {cooking.length}</h2>
-      <div className="mt-3 flex flex-wrap gap-2">{cooking.map((o) => <span key={o.id} className="rounded-full border border-ink/15 bg-butter px-3 py-1 text-sm font-extrabold">#{o.tag}</span>)}{!cooking.length && <span className="text-sm font-semibold text-ink/70">None</span>}</div>
+      <h2 className="mt-8 text-xs font-semibold uppercase tracking-widest text-ink/70">In the kitchen · {cooking.length}</h2>
+      <div className="mt-3 flex flex-wrap gap-2">{cooking.map((o) => <span key={o.id} className="rounded-full border border-ink/15 bg-butter px-3 py-1 text-sm font-semibold">#{o.tag}</span>)}{!cooking.length && <span className="text-sm font-semibold text-ink/70">None</span>}</div>
 
       {done.length > 0 && (
         <>
-          <h2 className="mt-8 text-xs font-extrabold uppercase tracking-widest text-ink/70">Recently collected</h2>
+          <h2 className="mt-8 text-xs font-semibold uppercase tracking-widest text-ink/70">Recently collected</h2>
           <ul className="mt-3 space-y-1.5">{done.map((o) => <li key={o.id} className="text-sm font-semibold text-ink/75">#{o.tag} · {o.customer.name} · collected {o.handover ? new Date(o.handover.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""} by {o.handover?.by}</li>)}</ul>
         </>
       )}
