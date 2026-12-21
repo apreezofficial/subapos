@@ -35,18 +35,19 @@ export default function ProductModal({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
-      <div className="pop relative grid max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-t-[2rem] bg-white sm:rounded-[2rem] md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
+      <div className="pop relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[2rem] bg-white sm:rounded-[2rem] md:grid md:h-[min(640px,90dvh)] md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
         <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 transition hover:rotate-90 md:bg-neutral-100">
           <X size={18} />
         </button>
-        <div className="relative h-56 md:h-auto md:p-6">
+        <div className="relative h-40 shrink-0 sm:h-56 md:h-auto md:p-6">
           <DishImage src={item.image} name={item.name} className="h-full w-full object-cover md:rounded-3xl" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 md:inset-x-6 md:bottom-6 md:rounded-b-3xl">
             <p className="font-serif text-3xl italic leading-tight text-white">{item.name}</p>
             <p className="mt-1 text-sm font-semibold text-white/80">{ghs(item.price)}</p>
           </div>
         </div>
-        <div className="flex max-h-[60vh] flex-col overflow-y-auto p-6 md:max-h-none md:p-8">
+        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto p-6 md:p-8">
           <h2 className="pr-10 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{item.name}</h2>
           <p className="mt-2 text-lg font-bold" style={{ color: brand }}>{ghs(item.price)}</p>
           <p className="mt-3 text-sm font-medium leading-relaxed text-ink/70">{item.description}</p>
@@ -73,7 +74,8 @@ export default function ProductModal({
             </>
           )}
 
-          <div className="mt-auto pt-6">
+        </div>
+          <div className="shrink-0 border-t border-ink/10 bg-white p-4 md:px-8">
             <div className="flex items-center justify-between rounded-full bg-neutral-100 p-1.5">
               <button data-sound="off" onClick={() => { play("tick"); setQty((q) => Math.max(1, q - 1)); }} className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition active:scale-90"><Minus size={16} /></button>
               <span key={qty} className="pop font-extrabold">{qty}</span>
