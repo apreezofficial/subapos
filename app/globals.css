@@ -278,3 +278,8 @@ body { background: var(--color-cream); color: var(--color-ink); font-family: var
 @media print {
   [data-slot="sidebar"], [data-slot="sidebar-gap"], [data-slot="sidebar-container"] { display: none !important; }
 }
+
+/* Home hero: a slow, quiet drift on the backdrop photo */
+@keyframes hero-pan { from { transform: scale(1.02) translateX(-.35%); } to { transform: scale(1.07) translateX(.35%); } }
+.hero-pan { animation: hero-pan 42s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .hero-pan { animation: none; } }
