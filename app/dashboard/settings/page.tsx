@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import MfaPanel from "@/components/MfaPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import PageTextPanel from "@/components/PageTextPanel";
 
 type Win = { open: string; close: string };
 type Hours = Record<string, Win[] | Record<string, Win[]>>;
@@ -103,6 +104,8 @@ export default function Settings() {
           </div>
         )}
       </section>
+
+      <div className="mt-4"><PageTextPanel /></div>
 
       <section className={`${card} mt-4`}>
         <h2 className="font-extrabold">Spin-to-win game</h2>

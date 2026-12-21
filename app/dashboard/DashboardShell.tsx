@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Armchair, BarChart3, BellRing, ChefHat, ExternalLink, LayoutGrid, LogOut, PackageCheck, Boxes, Users, CalendarClock, Receipt, Settings as Cog, Warehouse, UtensilsCrossed, Palette, QrCode, Wallet } from "lucide-react";
 import Logo from "@/components/Logo";
 import SessionProvider, { useSession } from "@/components/SessionProvider";
@@ -10,6 +10,9 @@ import { enableNotifications, listen, notify } from "@/lib/realtime";
 import { startBeams } from "@/lib/beams";
 import { roleLabel } from "@/lib/roles";
 import PageGuide from "@/components/PageGuide";
+
+/** Groups in the side menu, so a person sees the few things they need first. */
+const GROUP_START: Record<string, string> = { "/dashboard": "Every day", "/dashboard/menu": "Manage", "/dashboard/reports": "Money", "/dashboard/settings": "Setup" };
 
 const nav = [
   ["/dashboard", "Sell", LayoutGrid],
@@ -107,11 +110,15 @@ function Shell({ children }: { children: React.ReactNode }) {
         <nav className="space-y-1.5">
           {items.map(([href, label, Icon]) => {
             const on = path === href;
+            const head = GROUP_START[href];
             return (
+              <Fragment key={href}>
+              {head && <p className="mt-4 px-4 pb-1 text-[11px] font-extrabold uppercase tracking-widest text-ink/55">{head}</p>}
               <Link key={href} href={href} className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-bold transition ${on ? "border-ink bg-butter shadow-[3px_3px_0_#0b130f]" : "border-transparent text-ink/75 hover:bg-cream hover:text-ink"}`}>
                 <Icon size={18} /> {label}
                 {href === "/dashboard/kitchen" && <Badge n={active} />}
               </Link>
+              </Fragment>
             );
           })}
         </nav>

@@ -74,6 +74,7 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'active'])->group(functi
     Route::get('/storefront', [Dashboard\StorefrontController::class, 'show']);
     Route::put('/storefront', [Dashboard\StorefrontController::class, 'update']);
     Route::get('/storefront/theme', [Dashboard\StorefrontController::class, 'theme']);
+    Route::put('/storefront/story', [Dashboard\StorefrontController::class, 'story']);
     Route::put('/storefront/draft', [Dashboard\StorefrontController::class, 'saveDraft']);
     Route::delete('/storefront/draft', [Dashboard\StorefrontController::class, 'discardDraft']);
     Route::post('/storefront/publish', [Dashboard\StorefrontController::class, 'publish']);

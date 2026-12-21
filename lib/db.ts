@@ -20,6 +20,9 @@ export type StoreSettings = {
   reservationsEnabled?: boolean;
   /** The owner has turned the Spin-It game on. Off by default. */
   spinEnabled?: boolean;
+  /** Words the owner writes for the public page. All optional; the page hides what is empty. */
+  about?: string; highlights?: string[]; address?: string; mapLink?: string; visitNote?: string;
+  gameTitle?: string; gameText?: string; gameSound?: boolean; phone?: string; city?: string;
 };
 
 /** Order lifecycle. "placed" means paid and queued (the PRD's paid_queued). Unpaid orders never exist. */

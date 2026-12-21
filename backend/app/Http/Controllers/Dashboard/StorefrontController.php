@@ -13,6 +13,29 @@ class StorefrontController extends DashboardController
         return response()->json(['business' => $b->only(['id', 'name', 'slug', 'type', 'phone', 'city']), 'storefront' => $b->storefront]);
     }
 
+    /** Words on the public page: About, Visit and the Spin-to-win invitation. Owners and managers edit these in Settings. */
+    public function story(Request $r): JsonResponse
+    {
+        $this->allowWide($r, ['owner', 'manager']);
+        $d = $r->validate([
+            'about_text' => 'nullable|string|max:1500',
+            'highlights' => 'nullable|array|max:6',
+            'highlights.*' => 'string|max:80',
+            'address' => 'nullable|string|max:255',
+            'map_link' => ['nullable', 'url', 'max:500'],
+            'visit_note' => 'nullable|string|max:500',
+            'game_title' => 'nullable|string|max:80',
+            'game_text' => 'nullable|string|max:300',
+            'game_sound' => 'sometimes|boolean',
+        ]);
+        $b = $this->business($r);
+        $sf = $b->storefront()->firstOrCreate([]);
+        $sf->update($d);
+        $this->audit($r, 'storefront.story_updated');
+
+        return response()->json(['ok' => true]);
+    }
+
     private const THEME_FIELDS = ['logo_url', 'header_image_url', 'primary_color', 'heading_font'];
 
     private function themeRules(): array

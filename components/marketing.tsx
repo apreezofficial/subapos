@@ -201,7 +201,10 @@ export function Footer() {
           <Link className="block hover:text-sun" href="/features">Features</Link>
           <Link className="block hover:text-sun" href="/storefront">Storefront</Link>
           <Link className="block hover:text-sun" href="/pricing">Pricing</Link>
+          <Link className="block hover:text-sun" href="/how-it-works">How it works</Link>
+          <Link className="block hover:text-sun" href="/security">Security</Link>
           <Link className="block hover:text-sun" href="/faq">FAQ</Link>
+          <Link className="block hover:text-sun" href="/contact">Contact</Link>
         </div>
         <div className="space-y-2">
           <p className="font-extrabold text-white">Contact</p>

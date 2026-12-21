@@ -10,7 +10,10 @@ const links = [
   ["Features", "/features"],
   ["Storefront", "/storefront"],
   ["Pricing", "/pricing"],
+  ["How it works", "/how-it-works"],
+  ["Security", "/security"],
   ["FAQ", "/faq"],
+  ["Contact", "/contact"],
 ];
 
 export default function Nav() {

@@ -22,6 +22,8 @@ class StoreController extends Controller
                 'slug' => $b->slug, 'name' => $b->name, 'type' => $b->type,
                 'logo_url' => $b->storefront?->logo_url, 'header_image_url' => $b->storefront?->header_image_url,
                 'primary_color' => $b->storefront?->primary_color, 'heading_font' => $b->storefront?->heading_font,
+                'about' => $b->storefront?->about_text, 'highlights' => $b->storefront?->highlights ?? [], 'address' => $b->storefront?->address, 'map_link' => $b->storefront?->map_link, 'visit_note' => $b->storefront?->visit_note,
+                'game_title' => $b->storefront?->game_title, 'game_text' => $b->storefront?->game_text, 'game_sound' => $b->storefront?->game_sound ?? true, 'phone' => $b->phone, 'city' => $b->city,
                 'accepting_orders' => ($state = $b->orderingState())['open'], 'ordering_reason' => $state['reason'], 'ordering_message' => $state['message'],
                 'reservations_enabled' => (bool) $b->reservations_enabled, 'spin_enabled' => (bool) $b->spin_enabled, 'hours' => $b->opening_hours, 'timezone' => $b->timezone, 'prep_minutes' => (int) $b->prep_minutes,
             ],

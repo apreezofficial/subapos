@@ -16,6 +16,7 @@ const AREAS: Record<string, string> = {
   ordering: "/dashboard/ordering",
   reservations: "/dashboard/reservations",
   theme: "/dashboard/storefront", // theme, draft, publish, restore
+  "page-text": "/dashboard/storefront/story",
   mfa: "/auth/mfa",
 };
 const THEME_PATHS: Record<string, string> = { "": "/theme", draft: "/draft", publish: "/publish" };

@@ -63,6 +63,12 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
             </div>
           )}
         </Card>
+        {!preview && (store.about || store.address || store.phone) && (
+          <nav aria-label="More about us" className="mt-3 flex flex-wrap gap-2 text-sm font-bold">
+            {store.about && <Link href={`/s/${store.slug}/about`} className="rounded-full border border-ink/15 bg-white px-4 py-1.5 hover:border-ink/40">About us</Link>}
+            {(store.address || store.phone) && <Link href={`/s/${store.slug}/visit`} className="rounded-full border border-ink/15 bg-white px-4 py-1.5 hover:border-ink/40">Visit us</Link>}
+          </nav>
+        )}
       </div>
 
       {store.acceptingOrders === false && !preview && (
@@ -134,7 +140,7 @@ export default function Storefront({ store, menu, preview = false, tableInfo = n
         </Link>
       )}
       {open && <ProductModal item={open} extras={extras} brand={brand} onClose={() => setOpen(null)} onAdd={(ids) => !preview && addMany(ids)} />}
-      {spin && store.spinEnabled && <SpinWheel onClose={() => setSpin(false)} slug={store.slug} />}
+      {spin && store.spinEnabled && <SpinWheel onClose={() => setSpin(false)} slug={store.slug} title={store.gameTitle || "Spin-to-win"} text={store.gameText} sound={store.gameSound !== false} />}
     </div>
   );
 }
