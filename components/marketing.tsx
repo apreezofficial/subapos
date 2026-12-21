@@ -70,7 +70,7 @@ export function Marquee() {
 
 export function StackCards({ id }: { id?: string }) {
   return (
-    <section className="bg-white px-5 py-20 sm:py-28" id={id}>
+    <section className="bg-white px-5 py-14 sm:py-24" id={id}>
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <h2 className="mx-auto max-w-2xl text-balance text-center text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Sell in-store, online and on WhatsApp.</h2>
@@ -101,7 +101,7 @@ export function StackCards({ id }: { id?: string }) {
 
 export function FeatureGrid() {
   return (
-    <section className="bg-cream py-20 sm:py-28">
+    <section className="bg-cream py-14 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 md:px-10">
         <Reveal>
           <h2 className="max-w-xl text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Built for the whole floor.</h2>
@@ -119,7 +119,7 @@ export function PricingSection({ id, heading = true }: { id?: string; heading?: 
     { name: "Yearly", price: "GH₵3,000", per: "/year", note: "Save 17%", items: ["Everything in monthly", "2 months free", "Priority support"], cta: "Choose yearly", featured: true },
   ];
   return (
-    <section id={id} className="bg-white px-5 py-20 sm:py-28">
+    <section id={id} className="bg-white px-5 py-14 sm:py-24">
       <div className="mx-auto max-w-4xl">
         {heading && (
           <Reveal>
@@ -151,7 +151,7 @@ export function PricingSection({ id, heading = true }: { id?: string; heading?: 
 
 export function FaqSection({ id, limit, heading = true }: { id?: string; limit?: number; heading?: boolean }) {
   return (
-    <section id={id} className="bg-cream px-5 py-20 sm:py-28">
+    <section id={id} className="bg-cream px-5 py-14 sm:py-24">
       <div className="mx-auto max-w-3xl">
         {heading && <Reveal><h2 className="text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">Questions, answered.</h2></Reveal>}
         <div className="mt-8 divide-y divide-ink/10 border-y border-ink/10 sm:mt-10">

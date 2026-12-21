@@ -8,7 +8,7 @@ export default function FeatureSection({
   n?: number; tag: string; title: string; sub: string; body: string; points: string[]; bg?: string; flip?: boolean; children?: React.ReactNode; mock?: React.ReactNode;
 }) {
   return (
-    <section className={`${n && n % 2 === 0 ? "bg-cream" : "bg-white"} px-5 py-20 sm:py-28`}>
+    <section className={`${n && n % 2 === 0 ? "bg-cream" : "bg-white"} px-5 py-14 sm:py-24`}>
       <div className={`mx-auto grid w-full max-w-6xl items-center gap-10 md:px-5 lg:grid-cols-2 lg:gap-16 ${flip ? "lg:[&>*:first-child]:order-2" : ""}`}>
         <Reveal>
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-forest">{n ? `${String(n).padStart(2, "0")} · ` : ""}{tag}</span>
